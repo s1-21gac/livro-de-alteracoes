@@ -1933,7 +1933,7 @@
         <div class="vbar">
           <button type="button" class="vbar-act" onclick="copiarLinkLivro()" title="Copiar o link direto para este livro"><span class="icon">link</span>Link</button>
           <button type="button" id="btnEditarLivro" class="vbar-act" style="display:none;" onclick="abrirConfirmacaoEdicao()" title="Editar livro (pede um código de confirmação)"><span class="icon">edit</span>Editar</button>
-          <button type="button" id="btnPdfSalvo" class="vbar-act" style="display:none;" title="Baixar o PDF salvo no Drive"><span class="icon">cloud_download</span>PDF salvo</button>
+          <button type="button" id="btnPdfSalvo" class="vbar-act" title="Baixar o PDF da parte"><span class="icon">cloud_download</span>Baixar PDF</button>
           <button type="button" class="vbar-act" onclick="imprimirModalVisualizator()" title="Imprimir / salvar PDF"><span class="icon">print</span>Imprimir</button>
           <button type="button" id="btnWhatsLivro" class="vbar-act" title="Encaminhar pelo WhatsApp" onclick="compartilharLivroWhatsApp(livroEmVisualizacao ? cacheLivrosAnteriores.indexOf(livroEmVisualizacao) : -1)"><span class="icon">chat</span>WhatsApp</button>
         </div>
@@ -2359,7 +2359,7 @@
             <p>Cada alteração fica no livro com um <b>resumo do que mudou</b> (antes → depois), data e hora. A <b>assinatura digital</b> vale pela data e hora da <b>última</b> alteração; o registro original é preservado e o PDF do Drive é substituído pelo atualizado.</p>
           </details>
           <details><summary><span class="icon">cloud_done</span>PDF no Drive</summary>
-            <p>Ao registrar, o sistema gera o PDF da parte e guarda no Drive (pasta <b>Partes registradas</b>, por subunidade e mês). Em <b>Ver detalhes</b> aparece o botão <b>PDF salvo</b>.</p>
+            <p>Ao registrar, o sistema gera o PDF da parte e guarda no Drive (pasta <b>Partes registradas</b>, por subunidade e mês). Em <b>Ver detalhes</b> aparece o botão <b>Baixar PDF</b> (gera o PDF na hora, em até 2 folhas).</p>
           </details>
           <details><summary><span class="icon">school</span>Modo treinamento</summary>
             <p>Para praticar sem afetar o banco de dados oficial, abra o sistema no modo treinamento. Os registros vão para abas e pastas separadas e uma faixa laranja avisa o tempo todo.</p>
@@ -2639,7 +2639,7 @@
 
       // ===================== CONFIGURAÇÃO DO SISTEMA (subunidades, postos, material...) =====================
       // Valores de fábrica; quando alguém salva a configuração (Painel > Sistema > Configuração) ela vem do servidor e vale no lugar.
-      var SGT_FABRICA = { '1ª BO': 'Sargento de Dia da 1ª BO e 2ª BO', '2ª BO': 'Sargento de Dia da 1ª BO e 2ª BO', 'Bia C': 'Sargento de Dia da Bia C e DMSF', 'DMSF': 'Sargento de Dia da Bia C e DMSF' };
+      var SGT_FABRICA = { '1ª BO': 'Sargento de Dia da 1ª BO/2ª BO', '2ª BO': 'Sargento de Dia da 1ª BO/2ª BO', 'Bia C': 'Sargento de Dia da Bia C/DMSF', 'DMSF': 'Sargento de Dia da Bia C/DMSF' };
       var CHECKLIST_FABRICA = { '1ª BO': ['Controle dos Ventiladores'], 'Bia C': ['Chaves das Instalações'] };
 
       function itensParaTexto(lista) {
@@ -4760,7 +4760,8 @@
       }
 
       function obterTextoLinha1SgtDia(sub) {
-        return SGT_TEXTO_POR_SUB[sub] || 'Sargento de Dia';
+        // padroniza "da A e B" para "da A/B" (mesmo padrão do Cabo de Dia)
+        return String(SGT_TEXTO_POR_SUB[sub] || 'Sargento de Dia').replace(/(\bda\s+)(\S.*?)\s+e\s+(\S.*)$/i, '$1$2/$3');
       }
 
       // ===================== PARTE DE SERVIÇO (visualização / PDF em 1 página A4) =====================
@@ -5182,7 +5183,7 @@
         livroEmVisualizacao = livro;
         document.getElementById('btnEditarLivro').style.display = '';
         var btnPdf = document.getElementById('btnPdfSalvo');
-        if (d.pdfId) { btnPdf.style.display = ''; btnPdf.onclick = function() { baixarPdfSalvo(d.pdfId); }; } else { btnPdf.style.display = 'none'; btnPdf.onclick = null; }
+        btnPdf.style.display = ''; btnPdf.onclick = function() { baixarPdfLivro(); };
         document.getElementById('modalVisualizator').style.display = 'flex';
       }
 
@@ -6689,9 +6690,9 @@
                      });
                    } };
         }
-        function itSub(t) { return { medir: function() { return LH(fs) + 1.2; }, desenhar: function(x, y) { tx(t, x, y + 0.8, fs, 'bold', [60, 64, 56]); } }; }
+        function itSub(t) { return { cola: true, medir: function() { return LH(fs) + 1.2; }, desenhar: function(x, y) { tx(t, x, y + 0.8, fs, 'bold', [60, 64, 56]); } }; }
         function itStatus(ok, rot, val) {
-          return { medir: function(w) { return Math.max(LH(fs), 3.6) * quebrar(rot + ' ' + val, w - 5.5, fs).length + 0.8; },
+          return { cola: true, medir: function(w) { return Math.max(LH(fs), 3.6) * quebrar(rot + ' ' + val, w - 5.5, fs).length + 0.8; },
                    desenhar: function(x, y, w) {
                      var l = quebrar(rot + ' ' + val, w - 5.5, fs);
                      var cy = y + LH(fs) / 2;
@@ -6720,7 +6721,16 @@
             cels.forEach(function(c, k) { var t = (c && c.t !== undefined) ? c.t : c; m = Math.max(m, quebrar(t, lw[k] - 2, tam, ehCab ? 'bold' : (c && c.neg ? 'bold' : 'normal')).length); });
             return m * LH(tam) + 1.3;
           }
-          return { medir: function(w) {
+          return { fatiar: function(w, espaco) {
+                     var lw = larguras(w), acc = altLinha(cab, lw, true) + 1.2, n = 0;
+                     for (var r = 0; r < linhas.length; r++) {
+                       var ah = altLinha(linhas[r], lw, false);
+                       if (acc + ah <= espaco) { acc += ah; n++; } else break;
+                     }
+                     if (n < 1 || n >= linhas.length) return null;
+                     return [itTabela(cols, cab, linhas.slice(0, n), tamTab), itTabela(cols, cab, linhas.slice(n), tamTab)];
+                   },
+                   medir: function(w) {
                      var lw = larguras(w), h = altLinha(cab, lw, true);
                      linhas.forEach(function(r) { h += altLinha(r, lw, false); });
                      return h + 1.2;
@@ -6746,7 +6756,22 @@
         }
         function secao(titulo, itens) {
           var tb = LH(fs + 0.5) + 1.6;
-          return { h: 0, itens: itens, medir: function() {
+          return { h: 0, itens: itens, dividir: function(disp) {
+                     var wi = W - 2 * PAD, acc = tb + PAD, n = 0, k, ih;
+                     var base = titulo.replace(/ \(continuação\)$/, '');
+                     for (k = 0; k < itens.length; k++) {
+                       ih = itens[k].medir(wi);
+                       if (acc + ih + PAD * 0.4 <= disp) { acc += ih; n++; continue; }
+                       if (itens[k].fatiar) {
+                         var f = itens[k].fatiar(wi, disp - acc - PAD * 0.4);
+                         if (f) return [secao(titulo, itens.slice(0, k).concat([f[0]])), secao(base + ' (continuação)', [f[1]].concat(itens.slice(k + 1)))];
+                       }
+                       break;
+                     }
+                     while (n > 0 && itens[n - 1].cola) n--;
+                     if (n < 1 || n >= itens.length) return null;
+                     return [secao(titulo, itens.slice(0, n)), secao(base + ' (continuação)', itens.slice(n))];
+                   }, medir: function() {
                      var h = tb + PAD;
                      itens.forEach(function(it) { h += it.medir(W - 2 * PAD); });
                      return h + PAD * 0.4;
@@ -6764,7 +6789,7 @@
                      itens.forEach(function(it) { it.desenhar(X0 + PAD, yy, W - 2 * PAD); yy += it.medir(W - 2 * PAD); });
                    } };
         }
-        function add(b) { blocos.push({ medir: b.medir.bind(b), desenhar: b.desenhar.bind(b) }); }
+        function add(b) { blocos.push(b); }
 
         // ---- cabeçalho ----
         var sub = d.subunidade || '';
@@ -6938,13 +6963,17 @@
 
       // Distribui os blocos nas folhas; devolve o número de folhas e a posição de cada bloco
       function distribuirBlocosParte(blocos) {
-        var GAP = 2.2, TOPO = 10, FIM = 284, pg = 0, y = TOPO, pos = [];
-        blocos.forEach(function(b) {
-          var h = b.medir();
-          if (y + h > FIM && y > TOPO + 6) { pg++; y = TOPO + 5.5; }
-          pos.push({ pg: pg, y: y, b: b });
-          y += h + GAP;
-        });
+        var GAP = 2.2, TOPO = 10, FIM = 284, pg = 0, y = TOPO, pos = [], fila = blocos.slice(), guarda = 0;
+        while (fila.length && guarda++ < 400) {
+          var b = fila.shift(), h = b.medir(), disp = FIM - y;
+          if (h <= disp) { pos.push({ pg: pg, y: y, b: b }); y += h + GAP; continue; }
+          if (b.dividir && disp > 14) {
+            var r = b.dividir(disp);
+            if (r) { pos.push({ pg: pg, y: y, b: r[0] }); fila.unshift(r[1]); pg++; y = TOPO + 5.5; continue; }
+          }
+          if (y > TOPO + 6) { pg++; y = TOPO + 5.5; fila.unshift(b); continue; }
+          pos.push({ pg: pg, y: y, b: b }); y += h + GAP;
+        }
         return { paginas: pg + 1, pos: pos };
       }
 
@@ -6958,7 +6987,7 @@
           var pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
           var escolha = null;
           // prefere 1 folha com letra legível (>= 8,5); senão usa a maior letra que cabe em 2 folhas (frente e verso)
-          [[9.5, 8.5, 1], [10, 5.5, 2]].forEach(function(cfg) {
+          [[11.5, 9.5, 1], [11.5, 6.5, 2]].forEach(function(cfg) {
             for (var fs = cfg[0]; fs >= cfg[1] && !escolha; fs -= 0.25) {
               for (var k = 0, fat = [1, 0.75, 0.55]; k < fat.length && !escolha; k++) {
                 var dist = distribuirBlocosParte(montarBlocosParte(pdf, d, fotos, fs, fat[k]));
@@ -6966,7 +6995,7 @@
               }
             }
           });
-          if (!escolha) escolha = distribuirBlocosParte(montarBlocosParte(pdf, d, [], 5.5, 0.55));
+          if (!escolha) escolha = distribuirBlocosParte(montarBlocosParte(pdf, d, [], 6, 0.55));
           var total = escolha.paginas;
           for (var p = 1; p < total; p++) pdf.addPage();
           var tituloCont = 'Parte relativa ao serviço de Cabo de Dia da ' + (d.subunidade || '') + ' (continuação)';
@@ -6994,6 +7023,36 @@
             .withFailureHandler(function(erro) { aoTerminar(false, erro && erro.message ? erro.message : String(erro)); })
             .salvarPdfParte({ sub: dados.subunidade, iso: dados.dataServicoISO, cb: dados.caboEntrante, dataServicoText: dados.dataServicoText, base64: base64 }, MODO);
         }).catch(function(e) { aoTerminar(false, e && e.message ? e.message : String(e)); });
+      }
+
+      // Gera o PDF da parte na hora (vetorial, até 2 folhas) e baixa; se falhar, cai no PDF guardado no Drive
+      function baixarPdfLivro() {
+        var livro = livroEmVisualizacao;
+        if (!livro || !livro.dadosJson) return;
+        var d = livro.dadosJson, botao = document.getElementById('btnPdfSalvo');
+        botao.disabled = true;
+        fotosPendentes.then(function() {
+          var fotos = [];
+          Array.prototype.slice.call(document.querySelectorAll('#conteudoLivroHtml .foto-box')).forEach(function(box) {
+            var im = box.querySelector('img');
+            var fig = box.parentNode && box.parentNode.querySelector('figcaption');
+            if (im && im.src && /^data:image/i.test(im.src)) fotos.push({ nome: fig ? fig.innerText : '', dataUrl: im.src });
+          });
+          return gerarPdfDaParte(livro, fotos);
+        }).then(function(base64) {
+          botao.disabled = false;
+          var iso = String(d.dataServicoISO || '').split('-');
+          var dia = iso.length === 3 ? iso[2] + '-' + iso[1] + '-' + iso[0] : String(d.dataServicoText || 'servico').replace(/[^0-9A-Za-z]+/g, '-');
+          var nome = ('Parte ' + String(d.subunidade || '').replace(/\//g, '_') + ' ' + dia + ' - ' + (d.gradEntrando || '') + ' ' + String(d.nomeEntrando || d.caboEntrante || '').toUpperCase() + '.pdf').replace(/[\\:*?"<>|]/g, '_').replace(/\s+/g, ' ');
+          var url = URL.createObjectURL(base64ParaBlob(base64, 'application/pdf'));
+          var a = document.createElement('a');
+          a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function() { URL.revokeObjectURL(url); }, 10000);
+        }).catch(function(erro) {
+          botao.disabled = false;
+          if (d.pdfId) { baixarPdfSalvo(d.pdfId); return; }
+          alert('Não foi possível gerar o PDF: ' + (erro && erro.message ? erro.message : erro));
+        });
       }
 
       function baixarPdfSalvo(id) {
