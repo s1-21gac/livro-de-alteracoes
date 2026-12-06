@@ -1388,6 +1388,56 @@
 
   .ficha-opcoes { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 10px; }
   .ficha-opcoes .btn { width: 100%; justify-content: center; }
+
+  /* ---- Melhorias de telas: progresso por etapa, áreas do material, pendências ---- */
+  .app-progress { height: 6px; background: transparent; }
+  .app-progress-bar { display: none; }
+  .app-seg { display: flex; gap: 3px; height: 100%; padding: 0 8px; }
+  .app-seg i { flex: 1; border-radius: 3px; background: var(--md-outline-variant); display: block; }
+  .app-seg i.d { background: var(--md-primary); cursor: pointer; }
+  .app-seg i.c { background: var(--md-primary); box-shadow: 0 0 0 2px var(--md-primary-container); }
+  body.treino .app-seg i.d, body.treino .app-seg i.c { background: #B26A00; }
+  .tag-cb { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 8px; font: 500 10.5px/18px var(--md-font); background: var(--md-primary-container); color: var(--md-on-primary-container); vertical-align: 1px; }
+  .tag-cb.sai { background: #FFE0B2; color: #4A3000; }
+  .dica-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .dica-acoes button { border: 0; background: transparent; color: var(--md-primary); font: 500 12.5px/18px var(--md-font); padding: 2px 0; text-decoration: underline; cursor: pointer; text-align: left; }
+  .step-nav { flex-wrap: wrap; }
+  .nav-aviso { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--md-error); font: 500 13px/18px var(--md-font); margin-top: -4px; }
+  .nav-aviso .icon { font-size: 18px; }
+  .areas-dica { font: 400 13px/20px var(--md-font); color: var(--md-on-surface-variant); margin: 4px 0 8px; }
+  .areas-todas { width: 100%; justify-content: center; margin-bottom: 8px; }
+  .area-col { border: 1px solid var(--md-outline-variant); border-radius: 14px; margin: 10px 0; background: var(--md-surface-container-lowest); overflow: hidden; }
+  .area-col.st-ok { border-color: var(--md-primary); }
+  .area-col.st-alt { border-color: #C77A00; }
+  .area-h { display: flex; align-items: center; gap: 10px; padding: 12px; cursor: pointer; }
+  .area-col.st-ok > .area-h { background: #EEF7EA; }
+  .area-col.st-alt > .area-h { background: #FFF4E0; }
+  .area-t { flex: 1; min-width: 0; }
+  .area-t b { display: block; font: 500 14px/20px var(--md-font); }
+  .area-t small { display: block; font: 400 12px/16px var(--md-font); color: var(--md-on-surface-variant); }
+  .area-badge { font: 700 11px/18px var(--md-font); padding: 0 8px; border-radius: 9px; background: var(--md-surface-container); color: var(--md-on-surface-variant); white-space: nowrap; }
+  .area-badge.ok { background: var(--md-primary-container); color: #002201; }
+  .area-badge.alt { background: #FFD9A0; color: #5A3300; }
+  .area-chev { color: var(--md-primary); transition: transform .2s; }
+  .area-col:not(.fechada) .area-chev { transform: rotate(90deg); }
+  .area-b { padding: 4px 12px 12px; border-top: 1px solid var(--md-outline-variant); }
+  .area-col.fechada .area-b { display: none; }
+  .rev-pend { background: #FFDAD6; color: #410002; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font: 400 13px/18px var(--md-font); }
+  .rev-pend-t { display: flex; align-items: center; gap: 6px; }
+  .rev-pend-s { margin: 2px 0 8px; }
+  .rev-pend-i { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--md-error); background: #FFF8F7; color: #410002; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font: 400 13px/18px var(--md-font); cursor: pointer; }
+  .rev-pend-i b { color: var(--md-error); white-space: nowrap; font-weight: 700; }
+  #btnSalvar.com-pend { background: var(--md-outline-variant); color: var(--md-on-surface-variant); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rev-pend { background: #8C1D18; color: #FFDAD6; } :root:not([data-theme="light"]) .rev-pend-i { background: #6B1410; color: #FFDAD6; } :root:not([data-theme="light"]) .area-col.st-ok > .area-h, :root:not([data-theme="light"]) .area-col.st-alt > .area-h { background: var(--md-surface-container); } }
+  :root[data-theme="dark"] .rev-pend, :root[data-theme="tatico"] .rev-pend { background: #8C1D18; color: #FFDAD6; }
+  :root[data-theme="dark"] .rev-pend-i, :root[data-theme="tatico"] .rev-pend-i { background: #6B1410; color: #FFDAD6; }
+  :root[data-theme="dark"] .area-col.st-ok > .area-h, :root[data-theme="dark"] .area-col.st-alt > .area-h, :root[data-theme="tatico"] .area-col.st-ok > .area-h, :root[data-theme="tatico"] .area-col.st-alt > .area-h { background: var(--md-surface-container); }
+  @media (max-width: 600px) {
+  body.com-legendas .app-bar-action { min-width: 46px; padding: 4px; }
+  body.com-legendas .app-bar-action-text { max-width: 52px; font-size: 9.5px; line-height: 11px; }
+  body.com-legendas .top-app-bar h1 { font-size: 13px; line-height: 16px; }
+  body.com-legendas .top-app-bar .subtitle { display: none; }
+  }
 </style>
 
   </head>
@@ -1465,7 +1515,7 @@
         <button type="button" id="btnPainel" class="btn btn-tonal app-bar-action" onclick="abrirModalPainel()" title="Painel de pendências" aria-label="Painel de pendências"><span class="icon">monitoring</span><span class="app-bar-action-text">Painel</span></button>
         <button type="button" id="btnVerAnteriores" class="btn btn-tonal app-bar-action" onclick="abrirModalHistorico()" title="Livros anteriores e documentos do serviço" aria-label="Livros anteriores e documentos do serviço"><span class="icon">history</span><span class="app-bar-action-text">Livros e documentos</span></button>
       </div>
-      <div class="app-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="app-progress-bar" id="barraProgresso"></div></div>
+      <div class="app-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="app-progress-bar" id="barraProgresso"></div><div class="app-seg" id="appSeg"></div></div>
     </header>
     <div id="faixaTreino" class="faixa-treino" style="display:none;"><span class="icon">school</span><span>MODO TREINAMENTO — nada aqui vale como registro oficial.</span><a id="faixaLinkOficial" href="#" target="_top">Ir para o sistema oficial</a></div>
 
@@ -1523,7 +1573,7 @@
 
           <div class="row-2 row-cb">
             <div>
-              <div class="group-label">Cb Dia (entrando de serviço)</div>
+              <div class="group-label">Cb Dia que ENTRA <span class="tag-cb">quem assume</span></div>
               <div class="field-pair">
                 <div class="md-field select">
                   <select id="gradEntrando" required onchange="sincronizarCbDia()">
@@ -1545,7 +1595,7 @@
                 <button type="button" class="bt-saindo" onclick="editarCbSaindo(true)" aria-label="Alterar o Cb Dia saindo" title="Alterar"><span class="icon">edit</span></button>
               </div>
               <div id="camposSaindo" style="display:none;">
-                <div class="group-label">Cb Dia (saindo de serviço)</div>
+                <div class="group-label">Cb Dia que SAI <span class="tag-cb sai">quem passa</span></div>
                 <div class="field-pair">
                   <div class="md-field select">
                     <select id="gradSaindo" required onchange="atualizarCbSaindo()">
@@ -1633,6 +1683,7 @@
 
           <div id="materialCompletoContainer" style="display: none;">
             <div class="conf-entrada"><button type="button" class="btn btn-tonal" id="btnFichaMaterial" onclick="abrirMenuFichaMaterial()"><span class="icon">fact_check</span>Ficha de conferência de material</button></div>
+            <div id="resumoAreas" class="areas-resumo"></div>
             <div id="containerSituacoesInstalacoes"></div>
 
           </div>
@@ -1875,6 +1926,7 @@
           <div class="rasc-sec"><button type="button" id="btnRascunhoServidor" onclick="salvarRascunhoNoServidor()"><span class="icon">edit_note</span><span id="rascRotulo">Salvar rascunho e finalizar ao término do serviço</span></button></div>
         </div>
         <nav class="step-nav" aria-label="Navegação entre etapas">
+          <div id="navAviso" class="nav-aviso" style="display:none;" role="status"></div>
           <button type="button" id="btnVoltar" class="btn-acao btn-ver-anteriores voltar" onclick="voltarEtapa()"><span class="icon">arrow_back</span>Voltar</button>
           <button type="button" id="btnAvancar" class="btn-acao btn-salvar-livro" onclick="avancarEtapa()">Avançar<span class="icon">arrow_forward</span></button>
           <button type="submit" id="btnSalvar" class="btn-acao btn-salvar-livro" style="display:none;"><span class="icon">task_alt</span>Registrar parte de serviço</button>
@@ -2861,9 +2913,14 @@
 
         situacoesInstalacoesAtuais.forEach((item, idx) => {
           var div = document.createElement('div');
-          div.className = 'situacao-item';
+          div.className = 'situacao-item area-col fechada';
+          div.id = 'area_' + item.id;
           div.innerHTML = `
-            <div class="group-label">${rotuloArea(item.label)}</div>
+            <div class="area-h" role="button" tabindex="0" aria-expanded="false" onclick="alternarArea('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarArea('${item.id}');}">
+              <div class="area-t"><b>${rotuloArea(item.label)}</b><small id="areaRes_${item.id}"></small></div>
+              <span class="area-badge" id="areaBadge_${item.id}"></span><span class="icon area-chev">chevron_right</span>
+            </div>
+            <div class="area-b">
             <div class="radio-group">
               <label><input type="radio" name="rad_${item.id}" value="sem alteração" checked onchange="atualizarSitInstalacao(${idx}, 'sem alteração')">sem alteração</label>
               <label><input type="radio" name="rad_${item.id}" value="com alteração" onchange="atualizarSitInstalacao(${idx}, 'com alteração')">com alteração</label>
@@ -2888,11 +2945,114 @@
               </table>
             </div>
             <button type="button" class="btn-add-militar" onclick="adicionarItemMaterial(${idx})"><span class="icon">add</span>Adicionar item</button>
+            </div>
           `;
           container.appendChild(div);
           renderizarTabelaMaterial(idx);
         });
+        prepararAreaFaxina();
         atualizarContadoresConferidos();
+      }
+
+      // ===================== MATERIAL CARGA: ÁREAS RECOLHÍVEIS =====================
+      function prepararAreaFaxina() {
+        var c = document.getElementById('containerMaterialManutencao');
+        if (!c) return;
+        if (!c.classList.contains('area-col')) {
+          c.classList.add('situacao-item', 'area-col', 'fechada');
+          c.id = 'containerMaterialManutencao';
+          var hr = c.querySelector('hr.divider'); if (hr) hr.remove();
+          var gl = c.querySelector('.group-label'); if (gl) gl.remove();
+          var corpo = document.createElement('div');
+          corpo.className = 'area-b';
+          while (c.firstChild) corpo.appendChild(c.firstChild);
+          var cab = document.createElement('div');
+          cab.className = 'area-h'; cab.setAttribute('role', 'button'); cab.tabIndex = 0; cab.setAttribute('aria-expanded', 'false');
+          cab.onclick = function() { alternarArea('faxina'); };
+          cab.onkeydown = function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alternarArea('faxina'); } };
+          cab.innerHTML = '<div class="area-t"><b><span class="icon" style="font-size:18px;vertical-align:-3px;margin-right:6px">handyman</span>Material de Faxina</b><small id="areaRes_faxina"></small></div><span class="area-badge" id="areaBadge_faxina"></span><span class="icon area-chev">chevron_right</span>';
+          c.appendChild(cab); c.appendChild(corpo);
+          c.addEventListener('input', agendarResumoAreas);
+          c.addEventListener('change', agendarResumoAreas);
+        } else {
+          c.classList.add('fechada');
+        }
+        var sit = document.getElementById('containerSituacoesInstalacoes');
+        if (sit && !sit.dataset.ouvindo) { sit.dataset.ouvindo = '1'; sit.addEventListener('input', agendarResumoAreas); sit.addEventListener('change', agendarResumoAreas); }
+      }
+
+      function idsAreas() { return situacoesInstalacoesAtuais.map(function(s) { return s.id; }).concat(['faxina']); }
+      function elArea(id) { return document.getElementById(id === 'faxina' ? 'containerMaterialManutencao' : 'area_' + id); }
+
+      function alternarArea(id) {
+        var el = elArea(id);
+        if (!el) return;
+        var abrir = el.classList.contains('fechada');
+        idsAreas().forEach(function(x) { var e = elArea(x); if (e) { e.classList.add('fechada'); var h = e.querySelector('.area-h'); if (h) h.setAttribute('aria-expanded', 'false'); } });
+        if (abrir) {
+          el.classList.remove('fechada');
+          var h = el.querySelector('.area-h'); if (h) h.setAttribute('aria-expanded', 'true');
+          setTimeout(function() { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60);
+        }
+        atualizarResumoAreas();
+      }
+
+      function abrirAreaDoCampo(campo) {
+        var a = campo && campo.closest ? campo.closest('.area-col') : null;
+        if (a && a.classList.contains('fechada')) {
+          a.classList.remove('fechada');
+          var h = a.querySelector('.area-h'); if (h) h.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      var _tResumoAreas = null;
+      function agendarResumoAreas() { clearTimeout(_tResumoAreas); _tResumoAreas = setTimeout(atualizarResumoAreas, 120); }
+
+      function numDe(el) { return parseInt(el && el.value, 10) || 0; }
+
+      function dadosArea(id) {
+        if (id === 'faxina') {
+          var falta = 0, defeito = 0, n = 0;
+          document.querySelectorAll('#tabelaManutencaoBody tr').forEach(function(tr) { n++; falta += numDe(tr.querySelector('.mat-manut-falta')); defeito += numDe(tr.querySelector('.mat-manut-defeito')); });
+          var alt = falta > 0 || defeito > 0;
+          return { n: n, feitos: n, alt: alt, estado: alt ? 'alt' : 'ok', txt: n + ' itens' + (falta ? ' · falta ' + falta : '') + (defeito ? ' · defeito ' + defeito : '') };
+        }
+        var sit = situacoesInstalacoesAtuais.filter(function(s) { return s.id === id; })[0];
+        if (!sit) return { n: 0, feitos: 0, alt: false, estado: 'pend', txt: '' };
+        var total = sit.materiais.length, feitos = sit.materiais.filter(function(it) { return itemFoiConferido(id, it.nome); }).length;
+        var faltas = [];
+        document.querySelectorAll('#tabMat_' + id + ' tr').forEach(function(tr, i) {
+          var f = numDe(tr.querySelector('.mat-falta')), a = numDe(tr.querySelector('.mat-alteracao'));
+          var nome = sit.materiais[i] ? sit.materiais[i].nome : '';
+          if (f > 0) faltas.push('falta: ' + nome + ' (' + f + ')');
+          else if (a > 0) faltas.push('c/ alteração: ' + nome + ' (' + a + ')');
+        });
+        var alt = sit.status === 'com alteração' || faltas.length > 0;
+        var estado = alt ? 'alt' : (total > 0 && feitos >= total ? 'ok' : 'pend');
+        var txt = feitos + ' de ' + total + ' conferidos' + (alt ? (faltas.length ? ' · ' + faltas[0] + (faltas.length > 1 ? ' +' + (faltas.length - 1) : '') : ' · com alteração') : (estado === 'ok' ? ' · sem alteração' : ''));
+        return { n: total, feitos: feitos, alt: alt, estado: estado, txt: txt };
+      }
+
+      function atualizarResumoAreas() {
+        var ids = idsAreas(), concl = 0;
+        ids.forEach(function(id) {
+          var d = dadosArea(id);
+          if (d.estado === 'ok') concl++;
+          var r = document.getElementById('areaRes_' + id), b = document.getElementById('areaBadge_' + id), e = elArea(id);
+          if (r) r.textContent = d.txt;
+          if (b) { b.className = 'area-badge ' + d.estado; b.textContent = d.estado === 'ok' ? '✔ concluída' : (d.estado === 'alt' ? '⚠ alteração' : 'pendente'); }
+          if (e) { e.classList.toggle('st-ok', d.estado === 'ok'); e.classList.toggle('st-alt', d.estado === 'alt'); }
+        });
+        var res = document.getElementById('resumoAreas');
+        if (res) res.innerHTML = '<div class="areas-dica">Toque numa área para conferir. <b>' + concl + ' de ' + ids.length + '</b> áreas concluídas.</div><button type="button" class="btn btn-tonal areas-todas" onclick="marcarTodasAreas()"><span class="icon">done_all</span>Marcar todas as áreas como conferidas (' + situacoesInstalacoesAtuais.length + ')</button>';
+      }
+
+      function marcarTodasAreas() {
+        capturarMaterialEmMemoria();
+        situacoesInstalacoesAtuais.forEach(function(s) { s.materiais.forEach(function(it) { itensConferidos[s.id + '|' + it.nome] = true; }); });
+        atualizarContadoresConferidos();
+        atualizarResumoAreas();
+        mostrarAvisoRapido('<b>Todos os itens marcados como conferidos.</b> As quantidades e o status de cada área ficam como estão.');
       }
 
       function atualizarSitInstalacao(idx, status) {
@@ -5900,6 +6060,32 @@
         return isNaN(d.getTime()) ? null : d;
       }
 
+      // Data de referência do serviço (dia em que o serviço começou); se não der para ler, usa o dia do registro
+      function dataServicoDoLivro(item) {
+        var d = item.dadosJson || {};
+        var iso = String(d.dataServicoISO || '').split('-');
+        if (iso.length === 3) {
+          var x = new Date(parseInt(iso[0], 10), parseInt(iso[1], 10) - 1, parseInt(iso[2], 10));
+          if (!isNaN(x.getTime())) return x;
+        }
+        var m = String(item.dataServico || d.dataServicoText || '').match(/dia\s+(\d{1,2})\s+para\s+o\s+dia\s+(\d{1,2})\s+do\s+m[eê]s\s+de\s+([A-Za-zçÇãÃéÉ]+)\s+de\s+(\d{4})/i);
+        if (m) {
+          var nome = m[3].toLowerCase(), mes = -1;
+          NOMES_MES.forEach(function(n, i) { if (n.toLowerCase() === nome) mes = i; });
+          if (mes >= 0) {
+            var ini = parseInt(m[1], 10), fim = parseInt(m[2], 10);
+            var y = new Date(parseInt(m[4], 10), mes - (ini > fim ? 1 : 0), ini);
+            if (!isNaN(y.getTime())) return y;
+          }
+        }
+        return null;
+      }
+
+      function rotuloServico(ds) {
+        var fim = new Date(ds.getFullYear(), ds.getMonth(), ds.getDate() + 1);
+        return pad2(ds.getDate()) + (ds.getMonth() === fim.getMonth() ? '' : '/' + pad2(ds.getMonth() + 1)) + '→' + txtDiaMes(fim);
+      }
+
       function inicioDoDia(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
       function inicioDaSemana(d) {
         var x = inicioDoDia(d);
@@ -5932,12 +6118,12 @@
 
         var filtrados = cacheLivrosAnteriores.map(function(item, idx) {
           var c = {}; for (var k in item) c[k] = item[k];
-          c.indexOriginal = idx; c.dt = dataDoLivro(item);
+          c.indexOriginal = idx; c.dt = dataDoLivro(item); c.ds = dataServicoDoLivro(item) || (c.dt ? inicioDoDia(c.dt) : null);
           return c;
         }).filter(function(item) {
           if (HIST.sub && String(item.subunidade || '').toLowerCase() !== HIST.sub.toLowerCase()) return false;
           if (HIST.soAlt && !foiAlterado(item)) return false;
-          if (HIST.ult7 && !(item.dt && item.dt >= limite7)) return false;
+          if (HIST.ult7 && !(item.ds && item.ds >= limite7)) return false;
           if (busca) {
             var palheiro = [item.subunidade, item.data, item.dataServico, item.cbDia, item.sgtDia].join(' ').toLowerCase();
             if (palheiro.indexOf(busca) === -1) return false;
@@ -5945,7 +6131,7 @@
           return true;
         });
 
-        filtrados.sort(function(a, b) { return (b.dt ? b.dt.getTime() : 0) - (a.dt ? a.dt.getTime() : 0); });
+        filtrados.sort(function(a, b) { return ((b.ds ? b.ds.getTime() : 0) - (a.ds ? a.ds.getTime() : 0)) || ((b.dt ? b.dt.getTime() : 0) - (a.dt ? a.dt.getTime() : 0)); });
         ultimoFiltrado = filtrados;
         atualizarContagemExport();
         renderizarHistorico(filtrados);
@@ -5961,7 +6147,7 @@
 
       // Chave e rótulo do grupo conforme o agrupamento escolhido
       function grupoDoLivro(item) {
-        var d = item.dt;
+        var d = item.ds || item.dt;
         if (HIST.agrup === 'sub') {
           var sub = item.subunidade || 'Sem subunidade';
           var pos = ORDEM_SUB.indexOf(sub);
@@ -5980,7 +6166,7 @@
         var dia = inicioDoDia(d);
         var difDias = Math.round((hoje.getTime() - dia.getTime()) / 86400000);
         var nome = difDias === 0 ? 'HOJE' : (difDias === 1 ? 'ONTEM' : NOMES_DIA[d.getDay()]);
-        return { chave: String(dia.getTime()), rotulo: nome + ' · ' + txtDiaMes(d) };
+        return { chave: String(dia.getTime()), rotulo: nome + ' · SERVIÇO ' + rotuloServico(d) };
       }
 
       function classeSub(sub) {
@@ -6008,13 +6194,13 @@
           h += '<div class="hist-grupo">' + escaparHtml(g.rotulo) + ' · ' + g.itens.length + (g.itens.length === 1 ? ' LIVRO' : ' LIVROS') + '</div>';
           g.itens.forEach(function(item) {
             var hora = item.dt ? pad2(item.dt.getHours()) + ':' + pad2(item.dt.getMinutes()) : '';
-            var quando = (HIST.agrup === 'dia' ? '' : (item.dt ? txtDiaMes(item.dt) + ' · ' : '')) + hora;
-            var sgt = item.sgtDia || '-';
+            var reg = item.dt ? 'registrado ' + txtDiaMes(item.dt) + ' às ' + hora : '';
+            var quando = (HIST.agrup === 'dia' || !item.ds ? '' : 'serviço ' + rotuloServico(item.ds) + ' · ') + reg;
             h += '<div class="hist-row">' +
               '<span class="hist-sub ' + classeSub(item.subunidade) + '">' + escaparHtml(item.subunidade || '-') + '</span>' +
               '<div class="hist-m" onclick="visualizarLivroHtml(' + item.indexOriginal + ')">' +
                 '<div class="hist-t">' + escaparHtml(item.cbDia || '-') + '</div>' +
-                '<div class="hist-u">' + escaparHtml(sgt) + (quando ? ' · ' + escaparHtml(quando) : '') + '</div>' +
+                '<div class="hist-u">' + escaparHtml(quando) + '</div>' +
                 seloAlteracao(item) + seloSuspeita(item) +
               '</div>' +
               '<button type="button" class="hist-ic hist-det" title="Ver detalhes" aria-label="Ver detalhes" onclick="visualizarLivroHtml(' + item.indexOriginal + ')"><span class="icon">visibility</span></button>' +
@@ -7690,12 +7876,31 @@
         }
         atualizarCbSaindo();
         var dica = document.getElementById('dicaCb');
-        if (mudou) {
-          sincronizarCbDia();
-          dica.innerText = 'Data e nomes sugeridos a partir do último livro da ' + sub + (d.dataHoraRegistro ? ' (' + d.dataHoraRegistro + ')' : '') + '. Confira e corrija se necessário.';
+        if (mudou) sincronizarCbDia();
+        var serviu = d.nomeEntrando ? ((d.gradEntrando || 'Sd EP') + ' ' + d.nomeEntrando) : '';
+        var passou = d.nomePassagem ? ((d.gradPassagem || 'Sd EP') + ' ' + d.nomePassagem) : '';
+        if (serviu || passou) {
+          var span = dica.querySelector('span:last-child') || dica;
+          span.innerHTML = 'Último livro da <b>' + escaparHtml(sub) + '</b>' + (d.dataHoraRegistro ? ' (' + escaparHtml(d.dataHoraRegistro) + ')' : '') + ': ' +
+            (serviu ? 'serviu <b>' + escaparHtml(serviu) + '</b>' : '') + (serviu && passou ? ' · ' : '') + (passou ? 'passou para <b>' + escaparHtml(passou) + '</b>' : '') + '.' +
+            (mudou ? ' Nomes e data sugeridos — confira e corrija se necessário.' : '') +
+            '<div class="dica-acoes">' + (serviu ? '<button type="button" onclick="usarSugestaoCb(\'saindo\')">Usar ' + escaparHtml(serviu) + ' como Cb Dia que sai</button>' : '') + (passou ? '<button type="button" onclick="usarSugestaoCb(\'entrando\')">Usar ' + escaparHtml(passou) + ' como Cb Dia que entra</button>' : '') + '</div>';
           dica.style.display = 'flex';
         } else {
           dica.style.display = 'none';
+        }
+      }
+
+      function usarSugestaoCb(quem) {
+        var d = ultimoLivroDaSub;
+        if (!d) return;
+        if (quem === 'saindo' && d.nomeEntrando) {
+          if (selecionarSeExistir('gradSaindo', d.gradEntrando || 'Sd EP')) { document.getElementById('nomeSaindo').value = d.nomeEntrando; ultimaSugestaoCb.saindo = d.nomeEntrando; }
+          editandoSaindo = false;
+          atualizarCbSaindo();
+        } else if (quem === 'entrando' && d.nomePassagem) {
+          if (selecionarSeExistir('gradEntrando', d.gradPassagem || 'Sd EP')) { document.getElementById('nomeEntrando').value = d.nomePassagem; ultimaSugestaoCb.entrando = d.nomePassagem; }
+          sincronizarCbDia();
         }
       }
 
@@ -7710,7 +7915,7 @@
         var esc = escaparHtml;
         var d = montarObjetoDadosLivro();
         var ps = d.pessoalServico || {};
-        var h = htmlAtencaoRevisao();
+        var h = htmlPendenciasRevisao() + htmlAtencaoRevisao();
 
         h += blocoRevisao('badge', 'Identificação do serviço', 0,
           '<div><b>Subunidade:</b> ' + esc(d.subunidade) + '</div><div>' + esc(d.dataServicoText) + '</div>' +
@@ -9570,6 +9775,7 @@
           var total = s.materiais.length, feitos = s.materiais.filter(function(it) { return itemFoiConferido(s.id, it.nome); }).length;
           el.innerHTML = '<div class="cont-conf-t"><b>' + feitos + ' de ' + total + ' conferidos</b>' + (feitos < total ? '<button type="button" class="link-mini" onclick="marcarTodosConferidos(\'' + s.id + '\')">Marcar todos</button>' : '<span class="icon" style="color:var(--md-primary)">check_circle</span>') + '</div><div class="bar2"><i style="width:' + (total ? Math.round(feitos / total * 100) : 0) + '%"></i></div>';
         });
+        atualizarResumoAreas();
       }
 
       function marcarTodosConferidos(sitId) {
@@ -9594,7 +9800,7 @@
       }
 
       // ===================== ÍCONES COM LEGENDA (opcional) =====================
-      function lerLegendas() { try { return localStorage.getItem('siralt_legendas') === '1'; } catch (e) { return false; } }
+      function lerLegendas() { try { return localStorage.getItem('siralt_legendas') !== '0'; } catch (e) { return true; } }
 
       function aplicarLegendas(ligado) {
         try { localStorage.setItem('siralt_legendas', ligado ? '1' : '0'); } catch (e) {}
@@ -10177,7 +10383,7 @@
         var campos = etapas[idx].querySelectorAll('input, select, textarea');
         for (var i = 0; i < campos.length; i++) {
           if (!campos[i].checkValidity()) {
-            if (mostrar) campos[i].reportValidity();
+            if (mostrar) { abrirAreaDoCampo(campos[i]); campos[i].reportValidity(); }
             return false;
           }
         }
@@ -10200,6 +10406,8 @@
 
         var pct = Math.round(((etapaAtual + 1) / etapas.length) * 100);
         document.getElementById('barraProgresso').style.width = pct + '%';
+        renderizarSegmentos();
+        atualizarNavAviso();
         document.querySelector('.app-progress').setAttribute('aria-valuenow', String(pct));
         document.getElementById('etapaContagem').innerText = 'Etapa ' + (etapaAtual + 1) + ' de ' + etapas.length;
         var titulo = etapas[etapaAtual].querySelector('.card-title');
@@ -10216,6 +10424,58 @@
         if (etapas[etapaAtual].querySelector('#blocoChecklist')) atualizarCautelasAbertasSub();
         rascunhoSujo = true;
         if (rolar !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderizarSegmentos() {
+        var el = document.getElementById('appSeg');
+        if (!el) return;
+        var h = '';
+        for (var i = 0; i < etapas.length; i++) {
+          var tit = etapas[i].querySelector('.card-title');
+          h += '<i class="' + (i < etapaAtual ? 'd' : (i === etapaAtual ? 'c' : '')) + '"' + (i < etapaAtual ? ' onclick="irParaEtapa(' + i + ')"' : '') + ' title="' + escaparHtml((i + 1) + '. ' + (tit ? tit.innerText : '')) + '"></i>';
+        }
+        el.innerHTML = h;
+      }
+
+      function atualizarNavAviso() {
+        var el = document.getElementById('navAviso');
+        if (!el || !etapas.length) return;
+        var msg = '';
+        var et = etapas[etapaAtual];
+        if (et && et.querySelector('#blocoChecklist') && !(modoEdicao && !Object.keys(checklistPassagem.itens || {}).length)) {
+          var n = itensChecklist().filter(function(nm) { var e = checklistPassagem.itens[nm]; return !(e && e.status); }).length;
+          if (n) msg = n + (n === 1 ? ' item obrigatório sem marcar' : ' itens obrigatórios sem marcar');
+        }
+        el.style.display = msg ? 'flex' : 'none';
+        el.innerHTML = msg ? '<span class="icon">warning</span>' + msg : '';
+      }
+
+      // Etapas com pendência que impedem o registro (para a Revisão final)
+      function pendenciasRevisao() {
+        var lista = [];
+        for (var i = 0; i < etapas.length - 1; i++) {
+          var ok = true;
+          try { ok = validarEtapa(i, false); } catch (e) { ok = true; }
+          if (ok) continue;
+          var tit = etapas[i].querySelector('.card-title');
+          var motivo = 'preencha os campos obrigatórios';
+          if (etapas[i].querySelector('#blocoChecklist')) {
+            var n = itensChecklist().filter(function(nm) { var e = checklistPassagem.itens[nm]; return !(e && e.status); }).length;
+            if (n) motivo = n + (n === 1 ? ' item obrigatório sem marcar' : ' itens obrigatórios sem marcar');
+          } else if (i === 0) motivo = 'confira subunidade, data e Cb Dia';
+          lista.push({ etapa: i, titulo: tit ? tit.innerText : 'Etapa ' + (i + 1), motivo: motivo });
+        }
+        return lista;
+      }
+
+      function htmlPendenciasRevisao() {
+        var l = pendenciasRevisao();
+        var b = document.getElementById('btnSalvar');
+        if (b) b.classList.toggle('com-pend', l.length > 0);
+        if (!l.length) return '';
+        return '<div class="rev-pend"><div class="rev-pend-t"><span class="icon">error</span><b>' + l.length + (l.length === 1 ? ' pendência para corrigir' : ' pendências para corrigir') + '</b></div>' +
+          '<div class="rev-pend-s">Toque para ir direto à etapa.</div>' +
+          l.map(function(x) { return '<button type="button" class="rev-pend-i" onclick="irParaEtapa(' + x.etapa + '); validarEtapa(' + x.etapa + ', true);"><span>' + escaparHtml(x.titulo) + ' · ' + escaparHtml(x.motivo) + '</span><b>Corrigir →</b></button>'; }).join('') + '</div>';
       }
 
       function avancarEtapa() {
@@ -10254,6 +10514,8 @@
         carregarServicosRecentes();
         document.getElementById('formLivro').addEventListener('input', agendarAvisos);
         document.getElementById('formLivro').addEventListener('change', agendarAvisos);
+        document.getElementById('formLivro').addEventListener('click', function() { setTimeout(atualizarNavAviso, 50); });
+        document.getElementById('formLivro').addEventListener('change', function() { setTimeout(atualizarNavAviso, 50); });
       };
     </script>
   </body>
