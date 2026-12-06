@@ -4816,9 +4816,13 @@
         .parte .anexo-li { display: flex; align-items: center; gap: 4px; margin: 1px 0; }
         .parte .anexo-li .ms { color: #3a6a35; }
         .parte .p-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; break-inside: avoid; }
-        .parte .assin { text-align: center; border: 1px solid #c3c8bb; border-radius: 6px; padding: 5px 8px; font-size: 10px; line-height: 1.35; }
+        .parte .assin { text-align: center; border: 1px solid #c3c8bb; border-radius: 6px; padding: 5px 8px; font-size: 9.5px; line-height: 1.35; }
         .parte .assin .lbl { font-weight: 700; letter-spacing: 1px; color: #2b4424; display: flex; align-items: center; justify-content: center; gap: 4px; }
-        .parte .assin .linha { border-top: 1px solid #000; margin: 22px 18px 3px; }
+        .parte .assin .linha { border-top: 1px solid #000; margin: 44px 18px 3px; }
+        .parte .assin .carimbo { font-weight: 700; color: #2b4424; margin-top: 2px; }
+        .parte .assin .esp2 { height: 2.7em; }
+        .parte .assin .cod-verif { font-size: 8.5px; color: #555; margin-top: 2px; letter-spacing: .3px; }
+        .parte .assin .alt-info2 { margin-top: 4px; font-size: 8.5px; font-style: italic; color: #7a5000; line-height: 1.3; }
         .parte .assin .nm { font-weight: 700; }
         .parte .assin.digital .ms.sel { color: #3a6a35; font-size: 20px; vertical-align: 0; }
         .parte .p-alts { margin-top: 8px; }
@@ -5026,7 +5030,7 @@
         var dataHora = escaparHtml(d.dataHoraRegistro || livro.data || '');
         var alteracoes = d.alteracoes || [];
         var infoAlteracao = alteracoes.length > 0
-          ? '<div class="alt-info"><span class="ms">edit_note</span>Assinatura válida desde a última alteração (' + alteracoes.length + (alteracoes.length === 1 ? ' alteração' : ' alterações') + ') · registro original: ' + escaparHtml(d.registroOriginal || livro.data || '') + '</div>'
+          ? '<div class="alt-info2">Assinatura válida desde a última alteração (' + alteracoes.length + (alteracoes.length === 1 ? ' alteração' : ' alterações') + ')<br>Registro original: ' + escaparHtml(d.registroOriginal || livro.data || '') + '</div>'
           : '';
         var sub = escaparHtml(d.subunidade || '');
         var textoServicoMin = d.dataServicoText ? (d.dataServicoText.charAt(0).toLowerCase() + d.dataServicoText.slice(1)) : '';
@@ -5062,7 +5066,7 @@
             htmlSecaoAlteracoes(d) +
             '<div class="p-foot">' +
               '<div class="assin"><div class="lbl"><span class="ms">visibility</span>VISTO</div><div class="linha"></div><div class="nm">' + sgtDiaFormatado + '</div><div>' + linha2Sgt + '</div></div>' +
-              '<div class="assin digital"><div class="lbl"><span class="ms sel">verified</span>ASSINADO DIGITALMENTE</div><div>' + dataHora + '</div><div class="nm">' + nomeUpper + ' - ' + grad + '</div><div>Cabo de Dia da ' + sub + '</div>' + (d.codigoVerificacao ? '<div class="cod-verif">Código de verificação: <b>' + escaparHtml(d.codigoVerificacao) + '</b></div>' : '') + infoAlteracao + '</div>' +
+              '<div class="assin digital"><div class="lbl"><span class="ms sel">verified</span>ASSINADO DIGITALMENTE</div><div class="carimbo">' + dataHora + '</div><div class="esp2"></div><div class="nm">' + nomeUpper + ' - ' + grad + '</div><div>Cabo de Dia da ' + sub + '</div>' + (d.codigoVerificacao ? '<div class="cod-verif">Código de verificação: <b>' + escaparHtml(d.codigoVerificacao) + '</b></div>' : '') + infoAlteracao + '</div>' +
             '</div>' +
           '</div>';
       }
