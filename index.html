@@ -842,6 +842,14 @@
   .faixa-copia { display: flex; gap: 8px; align-items: center; background: #FFE0A8; color: #4A3000; border-radius: 12px; padding: 8px 12px; margin: 0 0 12px; font: 500 13px/18px var(--md-font); }
   .faixa-copia .icon { font-size: 20px; flex: none; }
   .aviso-rapido { display: none; position: fixed; left: 12px; right: 12px; bottom: 92px; z-index: 20000; max-width: 560px; margin: 0 auto; background: #2F312D; color: #F1F1EB; border-radius: 8px; padding: 12px 16px; font: 400 14px/20px var(--md-font); box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+  .bloco-par { margin: 4px 0 12px; }
+  .par-tit { font: 500 14px/20px var(--md-font); margin: 4px 0 6px; }
+  .par-card { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; border: 2px solid var(--md-outline-variant); border-radius: 14px; background: var(--md-surface-container-lowest); padding: 12px; margin: 6px 0; cursor: pointer; font: 500 14px/20px var(--md-font); color: inherit; }
+  .par-card small { display: block; font-weight: 400; color: var(--md-on-surface-variant); font-size: 12px; }
+  .par-card.on { border-color: var(--md-primary); background: var(--md-secondary-container); }
+  .par-dot { width: 18px; height: 18px; border: 2px solid var(--md-outline); border-radius: 50%; flex: none; }
+  .par-card.on .par-dot { border-color: var(--md-primary); background: radial-gradient(var(--md-primary) 45%, transparent 50%); }
+  .par-erro { display: flex; gap: 6px; align-items: center; color: #B3261E; font: 500 13px/18px var(--md-font); margin-top: 4px; }
   .rasc-ok { width: 46px; height: 46px; border-radius: 50%; background: var(--md-primary); color: #fff; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; }
   .rasc-ok .icon { font-size: 30px; }
   .chip-resumo { display: inline-block; background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant); border-radius: 10px; padding: 3px 10px; margin: 3px; font: 400 12.5px/18px var(--md-font); }
@@ -1507,6 +1515,7 @@
               <label for="dataServico">Data do serviço</label>
             </div>
           </div>
+          <div id="blocoPar" class="bloco-par" style="display:none;"></div>
 
           <div class="aviso-data"><span class="icon">info</span>Data que o serviço foi assumido.</div>
           <!-- texto do serviço (gerado a partir da data): fica só nos bastidores, para o livro -->
@@ -2664,7 +2673,22 @@
         return JSON.parse(JSON.stringify(CONFIG_FABRICA));
       }
 
-      let CONFIG = lerConfigInicial();
+      // Pares: subunidades "A/B" que o Cb Dia escolhe no formulário (configuração antiga com junção fixa é reconhecida pelo nome)
+      function normalizarPares(cfg) {
+        if (!cfg || !Array.isArray(cfg.subunidades)) return cfg;
+        var porNome = {};
+        cfg.subunidades.forEach(function(s) { porNome[s.nome] = s; });
+        cfg.subunidades.forEach(function(s) {
+          if (s.par && Array.isArray(s.componentes) && s.componentes.length === 2) return;
+          var p = String(s.nome || '').split('/');
+          if (p.length !== 2 || !porNome[p[0]] || !porNome[p[1]] || p[0] === p[1]) return;
+          s.par = true; s.componentes = p;
+          p.forEach(function(n) { porNome[n].ativa = true; });
+        });
+        return cfg;
+      }
+
+      let CONFIG = normalizarPares(lerConfigInicial());
       let postosPadraoPorSubunidade = {};
       let situacoesInstalacoesPorSub = {};
       let itensMaterialPorInstalacao = {};
@@ -2699,7 +2723,48 @@
         var l = CONFIG.subunidades.filter(function(s) { return s.ativa !== false; }).map(function(s) { return s.nome; });
         return l.length ? l : subsTodas();
       }
-      function subDefault() { return subsAtivas()[0] || ''; }
+      function subCfg(n) { var r = null; CONFIG.subunidades.forEach(function(s) { if (s.nome === n) r = s; }); return r; }
+      function ehPar(n) { var s = subCfg(n); return !!(s && s.par); }
+      function paresDaSub(n) { return CONFIG.subunidades.filter(function(s) { return s.par && s.ativa !== false && s.componentes && s.componentes.indexOf(n) !== -1; }); }
+      function subDefault() { var l = subsAtivas().filter(function(n) { return !ehPar(n); }); return l[0] || subsAtivas()[0] || ''; }
+
+      // ---- Cobertura de subunidades (Etapa 1): só esta subunidade ou esta + outra (par) ----
+      var escolhaParSub = '';
+      function renderizarCartoesPar() {
+        var bloco = document.getElementById('blocoPar');
+        if (!bloco) return;
+        var sub = document.getElementById('subunidade').value;
+        var esc = escaparHtml;
+        var base = sub, pares = [], somentes = [];
+        if (sub && ehPar(sub)) { somentes = subCfg(sub).componentes.slice(); pares = [subCfg(sub)]; }
+        else if (sub) { pares = paresDaSub(sub); somentes = [sub]; }
+        if (!sub || !pares.length) { bloco.style.display = 'none'; bloco.innerHTML = ''; return; }
+        var h = '<div class="par-tit">Livro desta subunidade <b>(escolha uma opção)</b></div>';
+        var card = function(nome, titulo, sub2, marcado) {
+          return '<button type="button" class="par-card' + (marcado ? ' on' : '') + '" role="radio" aria-checked="' + (marcado ? 'true' : 'false') + '" onclick="escolherPar(\'' + esc(nome).split("'").join('') + '\')"><span class="par-dot"></span><span><b>' + esc(titulo) + '</b><small>' + esc(sub2) + '</small></span></button>';
+        };
+        somentes.forEach(function(n) { h += card(n, 'Somente ' + n, 'Um livro só da ' + n, sub === n && escolhaParSub === n); });
+        pares.forEach(function(p) { h += card(p.nome, p.componentes.join(' + '), 'Um livro único "' + p.nome + '" com as duas', sub === p.nome); });
+        h += '<div class="par-erro" id="parErro" style="display:none;"><span class="icon">error</span>Escolha se o livro é só desta subunidade ou das duas.</div>';
+        bloco.innerHTML = h;
+        bloco.style.display = '';
+      }
+      function escolherPar(nome) {
+        var sel = document.getElementById('subunidade');
+        sel.value = nome;
+        escolhaParSub = nome;
+        aoMudarSubunidade();
+        renderizarCartoesPar();
+      }
+      function validarPar(mostrar) {
+        var sub = document.getElementById('subunidade').value;
+        if (!sub || ehPar(sub) || modoEdicao || !paresDaSub(sub).length || escolhaParSub === sub) return true;
+        if (mostrar) {
+          var e = document.getElementById('parErro');
+          if (e) { e.style.display = ''; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        }
+        return false;
+      }
       function corDaSub(sub) {
         var c = -1;
         CONFIG.subunidades.forEach(function(s) { if (s.nome === sub) c = (s.cor === undefined || s.cor === null) ? 0 : parseInt(s.cor, 10); });
@@ -2717,7 +2782,7 @@
         var opt = function(n, oculta) { return '<option value="' + esc(n) + '"' + (oculta ? ' hidden' : '') + '>' + esc(n) + '</option>'; };
         var sel = document.getElementById('subunidade');
         var atual = sel.value;
-        sel.innerHTML = '<option value="">Selecione...</option>' + todas.map(function(n) { return opt(n, ativas.indexOf(n) === -1); }).join('');
+        sel.innerHTML = '<option value="">Selecione...</option>' + todas.map(function(n) { return opt(n, ativas.indexOf(n) === -1 || ehPar(n)); }).join('');
         if (atual) sel.value = atual;
         document.getElementById('cautSub').innerHTML = ativas.map(function(n) { return opt(n); }).join('');
         document.getElementById('itemSub').innerHTML = todas.map(function(n) { return opt(n); }).join('');
@@ -4013,6 +4078,7 @@
 
       function aoMudarSubunidade() {
         var sub = document.getElementById('subunidade').value;
+        renderizarCartoesPar();
         var msgAviso = document.getElementById('materialMsgAviso');
         var containerMaterial = document.getElementById('materialCompletoContainer');
         var containerManutencao = document.getElementById('containerMaterialManutencao');
@@ -7369,7 +7435,7 @@
 
       function restaurarRascunho(r) {
         function definir(id, v) { var el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; }
-        definir('subunidade', r.subunidade);
+        definir('subunidade', r.subunidade); escolhaParSub = r.subunidade;
         definir('dataServico', r.dataServico);
         if (r.dataServico) atualizarTextoData();
         definir('gradEntrando', r.gradEntrando); definir('nomeEntrando', r.nomeEntrando);
@@ -9257,7 +9323,7 @@
           var pos = String(PARAMS_URL.livro).lastIndexOf('_');
           if (pos > 0) abrirLivroPorChave(PARAMS_URL.livro.substring(0, pos), PARAMS_URL.livro.substring(pos + 1));
         } else if (PARAMS_URL.sub && situacoesInstalacoesPorSub[PARAMS_URL.sub]) {
-          document.getElementById('subunidade').value = PARAMS_URL.sub;
+          document.getElementById('subunidade').value = PARAMS_URL.sub; escolhaParSub = PARAMS_URL.sub;
           aoMudarSubunidade();
           irParaEtapa(2, false);
         }
@@ -9663,7 +9729,7 @@
             senhaConfig = senha;
             document.getElementById('senhaConfigCampo').value = '';
             fecharSenhaConfig();
-            cfgEdicao = copiaProfunda(r.config || CONFIG);
+            cfgEdicao = copiaProfunda(normalizarPares(r.config || CONFIG));
             cfgSel = 0;
             renderizarConfig();
             document.getElementById('modalConfig').style.display = 'flex';
@@ -9788,7 +9854,7 @@
         var esc = escaparHtml;
         var j = cfgJunta;
         var h = '<div class="cfg-barra"><button type="button" class="btn btn-tonal" onclick="cfgJuntarCancelar()"><span class="icon">arrow_back</span>Voltar</button></div>';
-        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">merge</span>Juntar subunidades</div>' +
+        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">merge</span>Criar par de subunidades</div>' +
           '<div class="mini">As duas viram <b>uma só</b>: 1 livro, 1 Sgt Dia e 1 Cb Dia por dia. Livros já feitos não mudam.</div>' +
           '<div class="group-label">Juntar</div><div class="hist-chips">' + cfgEdicao.subunidades.map(function(x, i) {
             return '<button type="button" class="hist-chip' + (j.sel.indexOf(i) >= 0 ? ' on' : '') + (x.ativa === false ? ' cfg-inativa' : '') + '" onclick="cfgJuntarToggle(' + i + ')">' + esc(x.nome) + '</button>';
@@ -9833,9 +9899,9 @@
           '<div class="cfg-card"><b>Instalações e material carga</b> (' + r.instalacoes.length + ')' + (r.instalacoes.length ? li(r.instalacoes.map(function(x) { return esc(x.label) + (x.de.length > 1 ? ' <span class="mini">(unidas: ' + esc(x.de.join(' + ')) + ')</span>' : ''); })) : '<div class="mini">Nenhuma.</div>') + '<div class="mini">Letras A), B)… renumeradas. Instalação com o mesmo nome: itens unidos, sem repetir.</div></div>' +
           '<div class="cfg-card"><b>Material de faxina</b> (união)<div class="mini" style="margin:2px 0">' + esc(r.faxina || '—') + '</div></div>' +
           '<div class="cfg-card"><b>Checklist da passagem</b> (união)' + (r.checklist.length ? li(r.checklist.map(esc)) : '<div class="mini">Vazio.</div>') + '</div>' +
-          '<div class="cfg-card"><b>' + esc(ss[0].nome) + '</b> e <b>' + esc(ss[1].nome) + '</b> ficam <b>inativas</b> (só aparecem em livros e relatórios antigos).</div></div>' +
+          '<div class="cfg-card"><b>' + esc(ss[0].nome) + '</b> e <b>' + esc(ss[1].nome) + '</b> <b>continuam</b> como estão. No formulário, o Cb Dia escolhe: só uma delas ou as duas juntas (este par).</div></div>' +
           (erro ? '<div class="doc-status erro-doc">' + esc(erro) + '</div>' : '') +
-          '<div class="cfg-barra"><button type="button" class="btn btn-filled"' + (erro ? ' disabled' : '') + ' onclick="cfgJuntarConfirmar()"><span class="icon">merge</span>Juntar</button><button type="button" class="btn btn-tonal" onclick="cfgJuntarCancelar()">Cancelar</button></div>' +
+          '<div class="cfg-barra"><button type="button" class="btn btn-filled"' + (erro ? ' disabled' : '') + ' onclick="cfgJuntarConfirmar()"><span class="icon">merge</span>Criar par</button><button type="button" class="btn btn-tonal" onclick="cfgJuntarCancelar()">Cancelar</button></div>' +
           '<div class="mini">Nada é salvo até tocar em Salvar na tela anterior. "Versões" desfaz.</div>';
         el.innerHTML = h;
       }
@@ -9846,16 +9912,15 @@
         if (!nome) return;
         var idx = cfgJunta.sel.slice().sort(function(a, b) { return a - b; });
         var nova = {
-          nome: nome, ativa: true, cor: cfgJunta.cor, escala: '', sgtDia: r.sgtDia,
+          nome: nome, ativa: true, par: true, componentes: idx.map(function(i) { return cfgEdicao.subunidades[i].nome; }), cor: cfgJunta.cor, escala: '', sgtDia: r.sgtDia,
           postos: r.postos.filter(function(p) { return String(p.nome).trim(); }).map(function(p) { return { nome: String(p.nome).trim(), militares: p.militares }; }), instalacoes: r.instalacoes.map(function(x) { return { id: '', label: x.label, itens: x.itens }; }),
           faxina: r.faxina, checklist: r.checklist
         };
-        idx.forEach(function(i) { cfgEdicao.subunidades[i].ativa = false; });
         cfgEdicao.subunidades.splice(idx[0], 0, nova);
         cfgSel = idx[0];
         cfgJunta = null;
         renderizarConfig();
-        cfgStatus('Subunidades juntadas. Confira e toque em Salvar para valer.', true);
+        cfgStatus('Par criado. Confira e toque em Salvar para valer.', true);
       }
 
       function cfgDuplicarSub() {
@@ -9933,7 +9998,7 @@
         h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">tune</span>Esta subunidade</div><div class="cfg-barra">' +
           '<button type="button" class="btn btn-tonal" onclick="cfgMoverSub(-1)"><span class="icon">arrow_back</span>Subir na ordem</button><button type="button" class="btn btn-tonal" onclick="cfgMoverSub(1)"><span class="icon">arrow_forward</span>Descer na ordem</button>' +
           '<button type="button" class="btn btn-tonal" onclick="cfgDuplicarSub()"><span class="icon">content_copy</span>Duplicar</button><button type="button" class="btn btn-tonal" onclick="cfgRemoverSub()"><span class="icon">delete</span>Remover</button>' +
-          '<button type="button" class="btn btn-filled" onclick="cfgAbrirJuntar()"><span class="icon">merge</span>Juntar com outra subunidade</button></div></div>';
+          '<button type="button" class="btn btn-filled" onclick="cfgAbrirJuntar()"><span class="icon">merge</span>Criar par com outra subunidade</button></div>' + (s.par ? '<div class="cfg-card"><b>Par: ' + esc((s.componentes || []).join(' + ')) + '</b><div class="mini">Aparece no formulário como opção "' + esc((s.componentes || []).join(' + ')) + '" (um livro só). Pode editar postos, instalações e checklist do par aqui.</div></div>' : '') + '</div>';
         var alvo = document.getElementById('conteudoConfig');
         var rolagem = alvo.scrollTop;
         alvo.innerHTML = h;
@@ -9950,7 +10015,7 @@
           .withSuccessHandler(function(r) {
             botao.disabled = false;
             if (!r || !r.sucesso) { cfgStatus((r && r.mensagem) || 'Não foi possível salvar.', false); return; }
-            CONFIG = r.config;
+            CONFIG = normalizarPares(r.config);
             derivarConfig(CONFIG);
             montarListasSubunidades();
             fecharConfig();
@@ -9986,7 +10051,7 @@
         google.script.run
           .withSuccessHandler(function(r) {
             if (!r || !r.sucesso) { alert((r && r.mensagem) || 'Não foi possível abrir a versão.'); return; }
-            cfgEdicao = copiaProfunda(r.config);
+            cfgEdicao = copiaProfunda(normalizarPares(r.config));
         cfgJunta = null;
             cfgSel = 0;
             fecharFerramenta();
@@ -10003,6 +10068,7 @@
 
       // Valida os campos de uma etapa; com mostrar=true exibe a mensagem nativa no primeiro inválido
       function validarEtapa(idx, mostrar) {
+        if (idx === 0 && !validarPar(mostrar)) return false;
         if (idx === 0 && !validarCbDia(mostrar)) return false;
         if (etapas[idx].querySelector('#blocoChecklist') && !validarChecklist(mostrar)) return false;
         var campos = etapas[idx].querySelectorAll('input, select, textarea');
