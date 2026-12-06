@@ -842,6 +842,9 @@
   .faixa-copia { display: flex; gap: 8px; align-items: center; background: #FFE0A8; color: #4A3000; border-radius: 12px; padding: 8px 12px; margin: 0 0 12px; font: 500 13px/18px var(--md-font); }
   .faixa-copia .icon { font-size: 20px; flex: none; }
   .aviso-rapido { display: none; position: fixed; left: 12px; right: 12px; bottom: 92px; z-index: 20000; max-width: 560px; margin: 0 auto; background: #2F312D; color: #F1F1EB; border-radius: 8px; padding: 12px 16px; font: 400 14px/20px var(--md-font); box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+  .rasc-ok { width: 46px; height: 46px; border-radius: 50%; background: var(--md-primary); color: #fff; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; }
+  .rasc-ok .icon { font-size: 30px; }
+  .chip-resumo { display: inline-block; background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant); border-radius: 10px; padding: 3px 10px; margin: 3px; font: 400 12.5px/18px var(--md-font); }
   .copia-icone { text-align: center; color: var(--md-primary); }
   .copia-icone .icon { font-size: 34px; }
   .copia-lista { list-style: none; margin: 12px 0; padding: 0; font: 400 14px/22px var(--md-font); }
@@ -1061,6 +1064,9 @@
   .seg button.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
   .seg button.warn.on { background: #FFE0A8; color: #4A3000; }
   .ck { border: 1px solid var(--md-outline-variant); border-radius: 14px; padding: 10px 12px; margin: 0 0 10px; background: var(--md-surface-container-lowest); }
+  .ck.ck-erro { border-color: #B3261E; box-shadow: 0 0 0 2px rgba(179,38,30,.18); }
+  .ck-msg { display: flex; gap: 6px; align-items: center; margin-top: 6px; color: #B3261E; font: 500 13px/18px var(--md-font); }
+  .ck-msg .icon { font-size: 18px; }
   .ck-t { display: flex; gap: 8px; align-items: center; font: 500 15px/22px var(--md-font); }
   .mini { font: 400 12px/16px var(--md-font); color: var(--md-on-surface-variant); }
   .ciente { display: flex; gap: 10px; align-items: center; border-radius: 14px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); padding: 10px 12px; font: 500 14px/20px var(--md-font); }
@@ -1445,7 +1451,7 @@
           <button type="button" id="btnEscala" class="btn btn-tonal app-bar-action" onclick="alternarMenuEscala(event)" aria-haspopup="true" aria-expanded="false" title="Escala e troca de serviço" aria-label="Escala e troca de serviço"><span class="icon">calendar_month</span><span class="app-bar-action-text">Escala</span></button>
           <div id="menuEscala" class="menu-escala" role="menu" style="display:none;">
             <a role="menuitem" href="https://docs.google.com/spreadsheets/d/1QeqywNXn8YnlFKvnl7FlzEOUzGfo23UDQj4jK84UqoU/edit?gid=1382688629#gid=1382688629" target="_blank" rel="noopener noreferrer" onclick="fecharMenuEscala()"><span class="icon">calendar_month</span><span>Escala do 21º GAC</span></a>
-            <a role="menuitem" href="https://script.google.com/macros/s/AKfycbyRYCXPWlJSClqvZXDU4DRZ9RSr_07fn6kO8jbNyMvOswx_DQSts_pWf6ACnJsMY1LU/exec" target="_blank" rel="noopener noreferrer" onclick="fecharMenuEscala()"><span class="icon">swap_horiz</span><span>Trocar de serviço</span></a>
+            <a role="menuitem" href="https://s1-21gac.github.io/gestao-de-escalas/" target="_blank" rel="noopener noreferrer" onclick="fecharMenuEscala()"><span class="icon">swap_horiz</span><span>Trocar de serviço</span></a>
           </div>
         </div>
         <button type="button" id="btnPainel" class="btn btn-tonal app-bar-action" onclick="abrirModalPainel()" title="Painel de pendências" aria-label="Painel de pendências"><span class="icon">monitoring</span><span class="app-bar-action-text">Painel</span></button>
@@ -2443,7 +2449,7 @@
     <div id="modalRascunhoSalvo" class="modal-overlay">
       <div class="modal-container pequeno" role="dialog" aria-modal="true" aria-labelledby="tituloRascunhoSalvo">
         <div class="modal-body excluir-corpo">
-          <div class="copia-icone"><span class="icon">edit_note</span></div>
+          <div class="rasc-ok"><span class="icon">check</span></div>
           <h3 id="tituloRascunhoSalvo" class="excluir-titulo">Rascunho salvo</h3>
           <div id="rascunhoSalvoResumo" class="excluir-resumo" style="text-align:center"></div>
           <div class="rasc-info"><b>Ainda não é o livro oficial:</b> sem data, hora nem assinatura. Ao término do serviço, abra o rascunho na Identificação do serviço, complete o que falta e registre a parte.</div>
@@ -3183,7 +3189,7 @@
           .withSuccessHandler(function(resp) {
             botao.disabled = false;
             if (!resp || !resp.sucesso) { alert((resp && resp.mensagem) || 'Não foi possível salvar o rascunho.'); return; }
-            document.getElementById('rascunhoSalvoResumo').innerText = sub + ' · ' + document.getElementById('dataServicoText').value + '\nSalvo em ' + resp.salvoEm + ' · expira em ' + resp.expiraEm;
+            document.getElementById('rascunhoSalvoResumo').innerHTML = [sub, document.getElementById('dataServicoText').value, 'Salvo em ' + resp.salvoEm, 'Expira em ' + resp.expiraEm].map(function(t) { return '<span class="chip-resumo">' + escaparHtml(String(t || '')) + '</span>'; }).join('');
             document.getElementById('rascunhoSalvoAnexos').style.display = temAnexos ? 'block' : 'none';
             limparFormularioCompleto();
             limparRascunho();
@@ -6820,7 +6826,7 @@
         itensConferidos = {};
         semPlantao = false;
         aplicarSemPlantaoNaTela();
-        checklistPassagem = { itens: {}, ciente: false, cienteEm: '' };
+        checklistPassagem = { itens: {}, ciente: false, cienteEm: '' }; ckMostrarErro = false;
         atualizarLinkCopia();
         editandoSaindo = false;
         atualizarCbSaindo();
@@ -8225,6 +8231,20 @@
       var ICONES_CHECKLIST = { 'Controle dos Ventiladores': 'mode_fan', 'Chaves das Instalações': 'key' };
       let checklistPassagem = { itens: {}, ciente: false, cienteEm: '' };
       let cautelasAbertasSub = [];
+      let ckMostrarErro = false;
+
+      function validarChecklist(mostrar) {
+        if (modoEdicao && !Object.keys(checklistPassagem.itens || {}).length) return true;
+        var pend = itensChecklist().filter(function(n) { var e = checklistPassagem.itens[n]; return !(e && e.status); });
+        if (!pend.length) { ckMostrarErro = false; return true; }
+        if (mostrar) {
+          ckMostrarErro = true;
+          renderizarChecklist();
+          var el = document.querySelector('#blocoChecklist .ck-erro');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return false;
+      }
 
       function itensChecklist() { return CHECKLIST_POR_SUB[document.getElementById('subunidade').value] || []; }
 
@@ -8236,10 +8256,12 @@
         if (!sub) { alvo.innerHTML = ''; return; }
         var h = '<div class="tp-lab" style="margin-top:14px;">Checklist da passagem</div>';
         itensChecklist().forEach(function(nome, i) {
-          var e = checklistPassagem.itens[nome] || (checklistPassagem.itens[nome] = { status: 'conferido', obs: '' });
-          h += '<div class="ck"><div class="ck-t"><span class="icon">' + (ICONES_CHECKLIST[nome] || 'checklist') + '</span>' + esc(nome) + '</div><div class="mini">Conferido com o entrante?</div>' +
+          var e = checklistPassagem.itens[nome] || (checklistPassagem.itens[nome] = { status: '', obs: '' });
+          var semMarca = !e.status;
+          h += '<div class="ck' + (semMarca && ckMostrarErro ? ' ck-erro' : '') + '" id="ck' + i + '"><div class="ck-t"><span class="icon">' + (ICONES_CHECKLIST[nome] || 'checklist') + '</span>' + esc(nome) + '</div><div class="mini">Conferido com o entrante? <b>(obrigatório marcar)</b></div>' +
             '<div class="seg"><button type="button" class="' + (e.status === 'conferido' ? 'on' : '') + '" onclick="definirChecklist(' + i + ', \'conferido\')">Conferido</button>' +
             '<button type="button" class="warn ' + (e.status === 'alteracao' ? 'on' : '') + '" onclick="definirChecklist(' + i + ', \'alteracao\')">Com alteração</button></div>' +
+            (semMarca && ckMostrarErro ? '<div class="ck-msg"><span class="icon">error</span>Marque se foi conferido ou se está com alteração.</div>' : '') +
             (e.status === 'alteracao' ? '<div class="md-field" style="margin:10px 0 0"><input type="text" id="ckObs' + i + '" placeholder=" " value="' + esc(e.obs) + '" oninput="checklistPassagem.itens[itensChecklist()[' + i + ']].obs = this.value; rascunhoSujo = true"><label for="ckObs' + i + '">O que mudou</label></div>' : '') + '</div>';
         });
         h += '<div class="ck"><div class="ck-t"><span class="icon" style="color:#B26A00">assignment_return</span>Cautelas abertas da ' + esc(sub) + '<span class="al-n" style="margin-left:auto">' + cautelasAbertasSub.length + '</span></div>' +
@@ -8274,7 +8296,7 @@
       function dadosChecklistLivro() {
         var sub = document.getElementById('subunidade').value;
         var itens = itensChecklist().map(function(nome) {
-          var e = checklistPassagem.itens[nome] || { status: 'conferido', obs: '' };
+          var e = checklistPassagem.itens[nome] || { status: '', obs: '' };
           return { nome: nome, status: e.status, obs: e.obs || '' };
         });
         return { itens: itens, cautelasAbertas: cautelasAbertasSub.map(function(c) { return { item: c.item, qtd: c.qtd, com: c.com }; }), ciente: !!checklistPassagem.ciente, cienteEm: checklistPassagem.cienteEm || '' };
@@ -9655,6 +9677,7 @@
       // Valida os campos de uma etapa; com mostrar=true exibe a mensagem nativa no primeiro inválido
       function validarEtapa(idx, mostrar) {
         if (idx === 0 && !validarCbDia(mostrar)) return false;
+        if (etapas[idx].querySelector('#blocoChecklist') && !validarChecklist(mostrar)) return false;
         var campos = etapas[idx].querySelectorAll('input, select, textarea');
         for (var i = 0; i < campos.length; i++) {
           if (!campos[i].checkValidity()) {
