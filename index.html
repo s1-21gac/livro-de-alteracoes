@@ -6966,28 +6966,37 @@
         // ---- rodapé: visto e assinatura digital ----
         var sgtF = formatarSgtDia(ps.sgtDia || ''), linha2 = obterTextoLinha1SgtDia(d.subunidade);
         var nomeUp = String(d.nomeEntrando || d.caboEntrante || '').toUpperCase();
-        var linhasAss = [dataHora, nomeUp + ' - ' + (d.gradEntrando || ''), 'Cabo de Dia da ' + sub];
-        if (d.codigoVerificacao) linhasAss.push('Código de verificação: ' + d.codigoVerificacao);
-        var infoAlt = alts.length ? 'Assinatura válida desde a última alteração (' + alts.length + (alts.length === 1 ? ' alteração' : ' alterações') + ') · registro original: ' + (d.dataHoraRegistroOriginal || d.dataHoraRegistro || '') : '';
-        var wb = (W - 4) / 2;
-        add({ medir: function() {
-                var h = LH(fs) * 2 + 12;
-                var h2 = LH(fs) * (1 + linhasAss.length) + 5 + (infoAlt ? LH(fs - 1.5) * quebrar(infoAlt, wb - 4, fs - 1.5).length + 1 : 0);
-                return Math.max(h, h2) + 2;
-              },
+        var tA = Math.max(7.5, fs - 1.5);
+        var infoAlt1 = alts.length ? 'Assinatura válida desde a última alteração (' + alts.length + (alts.length === 1 ? ' alteração' : ' alterações') + ')' : '';
+        var infoAlt2 = alts.length ? 'Registro original: ' + (d._regOrig || d.dataHoraRegistro || '') : '';
+        var wb = (W - 4) / 2, ESPACO_ASS = 12;
+        function alturaAss() {
+          var hv = 1.5 + LH(tA + 0.5) + ESPACO_ASS + 1 + LH(tA) * 2 + 2;
+          var hd = 1.5 + LH(tA + 0.5) + 0.8 + LH(tA) + LH(tA) * 2 + LH(tA) * 2 + (d.codigoVerificacao ? LH(tA - 1) + 0.6 : 0) + (infoAlt1 ? LH(tA - 2) * 2 + 1.2 : 0) + 2;
+          return Math.max(hv, hd);
+        }
+        add({ medir: alturaAss,
               desenhar: function(y) {
-                var h = this.medir();
+                var h = alturaAss(), cx1 = X0 + wb / 2, cx2 = X0 + wb + 4 + wb / 2;
                 pdf.setDrawColor(BORDA[0], BORDA[1], BORDA[2]); pdf.setLineWidth(0.3);
                 pdf.roundedRect(X0, y, wb, h, 1.5, 1.5, 'S'); pdf.roundedRect(X0 + wb + 4, y, wb, h, 1.5, 1.5, 'S');
-                tx('VISTO', X0 + wb / 2, y + 1.5, fs, 'bold', VERDE, 'center');
-                pdf.setDrawColor(0, 0, 0); pdf.setLineWidth(0.3); pdf.line(X0 + 8, y + 9, X0 + wb - 8, y + 9);
-                tx(sgtF, X0 + wb / 2, y + 10.2, fs, 'bold', TEXTO, 'center');
-                tx(linha2, X0 + wb / 2, y + 10.2 + LH(fs), fs, 'normal', TEXTO, 'center');
-                var xc = X0 + wb + 4 + wb / 2;
-                tx('ASSINADO DIGITALMENTE', xc, y + 1.5, fs, 'bold', VERDE, 'center');
-                var yy = y + 1.5 + LH(fs) + 0.8;
-                linhasAss.forEach(function(l, k) { tx(l, xc, yy, fs, k === 1 ? 'bold' : 'normal', TEXTO, 'center'); yy += LH(fs); });
-                if (infoAlt) quebrar(infoAlt, wb - 4, fs - 1.5).forEach(function(ln, k) { tx(ln, xc, yy + 0.8 + k * LH(fs - 1.5), fs - 1.5, 'italic', [120, 80, 0], 'center'); });
+                // VISTO: espaço para assinar acima da linha
+                tx('VISTO', cx1, y + 1.5, tA + 0.5, 'bold', VERDE, 'center');
+                var yl = y + 1.5 + LH(tA + 0.5) + ESPACO_ASS;
+                pdf.setDrawColor(0, 0, 0); pdf.setLineWidth(0.3); pdf.line(X0 + 10, yl, X0 + wb - 10, yl);
+                tx(sgtF, cx1, yl + 1, tA, 'bold', TEXTO, 'center');
+                tx(linha2, cx1, yl + 1 + LH(tA), tA, 'normal', TEXTO, 'center');
+                // ASSINADO DIGITALMENTE: carimbo em verde, 2 linhas de espaço, nome e cargo
+                tx('ASSINADO DIGITALMENTE', cx2, y + 1.5, tA + 0.5, 'bold', VERDE, 'center');
+                var yy = y + 1.5 + LH(tA + 0.5) + 0.8;
+                tx(dataHora, cx2, yy, tA, 'bold', VERDE, 'center'); yy += LH(tA) + LH(tA) * 2;
+                tx(nomeUp + ' - ' + (d.gradEntrando || ''), cx2, yy, tA, 'bold', TEXTO, 'center'); yy += LH(tA);
+                tx('Cabo de Dia da ' + sub, cx2, yy, tA, 'normal', TEXTO, 'center'); yy += LH(tA);
+                if (d.codigoVerificacao) { tx('Código de verificação: ' + d.codigoVerificacao, cx2, yy + 0.6, tA - 1, 'normal', [85, 85, 85], 'center'); yy += LH(tA - 1) + 0.6; }
+                if (infoAlt1) {
+                  tx(infoAlt1, cx2, yy + 1.2, tA - 2, 'italic', [122, 80, 0], 'center');
+                  tx(infoAlt2, cx2, yy + 1.2 + LH(tA - 2), tA - 2, 'italic', [122, 80, 0], 'center');
+                }
               } });
         return blocos;
       }
@@ -7009,7 +7018,7 @@
       }
 
       function gerarPdfDaParte(livro, fotosLocais) {
-        var d = livro.dadosJson;
+        var d = Object.assign({}, livro.dadosJson, { _regOrig: livro.dadosJson.registroOriginal || livro.data || '' });
         var fotos = (fotosLocais || []).filter(function(f) { return f && f.dataUrl; });
         return carregarJsPdf().then(function() {
           return Promise.all(fotos.map(function(f) { return medirImagemPdf(f.dataUrl).then(function(dim) { f.dim = dim; }); }));
