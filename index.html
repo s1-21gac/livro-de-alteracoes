@@ -26,13 +26,13 @@
 </main>
 <script>
   // Cole aqui o link do livro (o que termina em /exec), entre as aspas
-  var LINK_DO_LIVRO = 'COLE_AQUI_O_LINK_DO_LIVRO';
+  var LINK_DO_LIVRO = 'https://script.google.com/macros/s/AKfycbxzfxW9fTvu-3sQku0qZLLgKI1va1cpQWcehD2YJ6FnyE4-fXNEyj81F7bMxDxwSOLk/exec';
 
   var destino = LINK_DO_LIVRO;
   // mantém ?livro=..., ?sub=... e outros parâmetros (links e QR codes continuam funcionando)
   if (location.search) destino += (destino.indexOf('?') === -1 ? '' : '&') + location.search.replace(/^\?/, destino.indexOf('?') === -1 ? '?' : '');
   document.getElementById('abrir').href = destino;
-  if (LINK_DO_LIVRO.indexOf(https://script.google.com/macros/s/AKfycbxzfxW9fTvu-3sQku0qZLLgKI1va1cpQWcehD2YJ6FnyE4-fXNEyj81F7bMxDxwSOLk/exec) === 0) {
+  if (LINK_DO_LIVRO.indexOf('https://script.google.com/macros/s/AKfycbxzfxW9fTvu-3sQku0qZLLgKI1va1cpQWcehD2YJ6FnyE4-fXNEyj81F7bMxDxwSOLk/exec') === 0) {
     document.getElementById('msg').textContent = 'Falta configurar o link do livro nesta página.';
   } else {
     setTimeout(function() { location.replace(destino); }, 300);
