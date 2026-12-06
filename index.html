@@ -6853,12 +6853,43 @@
           return mats.map(function(m) { return [m.nome, { t: String(m.temExistente ? (m.existente || 0) : '-'), al: 'c' }, { t: String(m.alteracao || 0), al: 'c' }, { t: String(m.falta || 0), al: 'c' }]; });
         }
         var cabMat = ['Item', 'Qtd existente', 'Qtd c/ alteração', 'Qtd na falta'], colsMat = [2.6, 1, 1, 1];
+        // duas instalações lado a lado (A à esquerda, B à direita), cada uma com a sua tabela
+        function itPar(ladoA, ladoB) {
+          var GAPC = 4, cabH = ['Item', 'Exist.', 'C/ alt.', 'Falta'];
+          function tab(l) { return itTabela(colsMat, cabH, l, Math.max(5.5, fs - 1)); }
+          function hSt(a, b, w2) { return Math.max(a ? a.st.medir(w2) : 0, b ? b.st.medir(w2) : 0); }
+          function hLado(l, w2, a, b) { return l ? hSt(a, b, w2) + (l.linhas.length ? tab(l.linhas).medir(w2) : 0) : 0; }
+          function dLado(l, x, y, w2, a, b) { if (!l) return; l.st.desenhar(x, y, w2); if (l.linhas.length) tab(l.linhas).desenhar(x, y + hSt(a, b, w2), w2); }
+          return { fatiar: function(w, espaco) {
+                     var w2 = (w - GAPC) / 2, nA = ladoA ? ladoA.linhas.length : 0, nB = ladoB ? ladoB.linhas.length : 0, mx = Math.max(nA, nB);
+                     for (var n = mx - 1; n >= 1; n--) {
+                       var a1 = ladoA && { st: ladoA.st, linhas: ladoA.linhas.slice(0, n) }, b1 = ladoB && { st: ladoB.st, linhas: ladoB.linhas.slice(0, n) };
+                       if (Math.max(hLado(a1, w2, a1, b1), hLado(b1, w2, a1, b1)) + 0.6 > espaco) continue;
+                       var a2 = ladoA && ladoA.linhas.length > n ? { st: ladoA.st, linhas: ladoA.linhas.slice(n) } : null;
+                       var b2 = ladoB && ladoB.linhas.length > n ? { st: ladoB.st, linhas: ladoB.linhas.slice(n) } : null;
+                       if (!a2 && !b2) return null;
+                       return [itPar(a1, b1), itPar(a2, b2)];
+                     }
+                     return null;
+                   },
+                   medir: function(w) { var w2 = (w - GAPC) / 2; return Math.max(hLado(ladoA, w2, ladoA, ladoB), hLado(ladoB, w2, ladoA, ladoB)) + 0.6; },
+                   desenhar: function(x, y, w) { var w2 = (w - GAPC) / 2; dLado(ladoA, x, y, w2, ladoA, ladoB); dLado(ladoB, x + w2 + GAPC, y, w2, ladoA, ladoB); } };
+        }
+        function ladoDe(sit) {
+          var alt = sit.status === 'com alteração';
+          return { st: itStatus(!alt, rotuloArea(sit.label) + ':', sit.status + (alt && sit.obs ? ' - ' + sit.obs : '')), linhas: linhasMat(sit.materiais) };
+        }
         if (d.situacoesInstalacoes && d.situacoesInstalacoes.length) {
-          d.situacoesInstalacoes.forEach(function(sit) {
+          var sits = d.situacoesInstalacoes, k2 = 0;
+          function comTab(x) { return x && Array.isArray(x.materiais) && x.materiais.length; }
+          while (k2 < sits.length) {
+            var sit = sits[k2], prox = sits[k2 + 1];
+            if (comTab(sit) && comTab(prox)) { it02.push(itPar(ladoDe(sit), ladoDe(prox))); algumaTab = true; k2 += 2; continue; }
             var alt = sit.status === 'com alteração';
             it02.push(itStatus(!alt, rotuloArea(sit.label) + ':', sit.status + (alt && sit.obs ? ' - ' + sit.obs : '')));
-            if (Array.isArray(sit.materiais) && sit.materiais.length) { it02.push(itTabela(colsMat, cabMat, linhasMat(sit.materiais))); algumaTab = true; }
-          });
+            if (comTab(sit)) { it02.push(itTabela(colsMat, cabMat, linhasMat(sit.materiais))); algumaTab = true; }
+            k2++;
+          }
         } else if (d.materialCarga) {
           d.materialCarga.split('\n').forEach(function(l) { if (l.indexOf('Situação') !== -1) it02.push(itStatus(true, l, '')); });
         }
