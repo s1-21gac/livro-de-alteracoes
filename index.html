@@ -1614,6 +1614,7 @@
             </div>
           </div>
           <div id="dicaCb" class="dica-sugestao" style="display:none;"><span class="icon">auto_awesome</span><span></span></div>
+          <div id="dicaEscala" class="dica-sugestao" style="display:none;"><span class="icon">calendar_month</span><span></span></div>
           <div id="linkCopiarAnterior" class="link-copiar" style="display:none;"><button type="button" onclick="abrirCopiaLivroAnterior()"><span class="icon">content_copy</span>Copiar dados do livro anterior e conferir</button></div>
         </section>
 
@@ -4234,6 +4235,52 @@
           var txt = `Serviço do dia ${dia1} para o dia ${dia2} do mês de ${meses[date2.getMonth()]} de ${date2.getFullYear()}`;
           document.getElementById('dataServicoText').value = txt;
         }
+        agendarSugestaoEscala();
+      }
+
+      // ===================== SUGESTÃO DO CB DIA PELA ESCALA DO 21º GAC =====================
+      var _seqEscala = 0, _tEscala = null;
+      function agendarSugestaoEscala() { clearTimeout(_tEscala); _tEscala = setTimeout(sugerirCbPelaEscala, 400); }
+
+      function separarGradNome(txt) {
+        var m = /^(Sd EP|Sd EV|Cb)\s+(.+)$/i.exec(String(txt || '').trim());
+        return m ? { grad: m[1].replace(/^sd ep$/i, 'Sd EP').replace(/^cb$/i, 'Cb'), nome: m[2].trim() } : null;
+      }
+
+      // Ordem: último livro (se for o do dia anterior) > escala. Só preenche campo vazio ou que ainda tem a sugestão automática.
+      function sugerirCbPelaEscala() {
+        var sub = document.getElementById('subunidade').value, data = document.getElementById('dataServico').value;
+        var aviso = document.getElementById('dicaEscala');
+        if (!sub || !data || (typeof modoEdicao !== 'undefined' && modoEdicao)) { if (aviso) aviso.style.display = 'none'; return; }
+        var n = ++_seqEscala;
+        google.script.run
+          .withSuccessHandler(function(r) {
+            if (n !== _seqEscala || !r || !r.sucesso) return;
+            var campoE = document.getElementById('nomeEntrando'), campoS = document.getElementById('nomeSaindo');
+            var consecutivo = !!(ultimoLivroDaSub && proximaDataServico(ultimoLivroDaSub) === data);
+            var msgs = [];
+            function aplicar(txt, campo, selId, chave, rotulo) {
+              var p = separarGradNome(txt);
+              if (!p) return;
+              var livre = campo.value.trim() === '' || (campo.value === ultimaSugestaoCb[chave] && !consecutivo);
+              if (!livre) return;
+              if (!selecionarSeExistir(selId, p.grad)) return;
+              campo.value = p.nome; ultimaSugestaoCb[chave] = p.nome;
+              msgs.push(rotulo + ' <b>' + escaparHtml(p.grad + ' ' + p.nome) + '</b>');
+            }
+            aplicar(r.entrando, campoE, 'gradEntrando', 'entrando', 'Cb Dia que entra:');
+            aplicar(r.saindo, campoS, 'gradSaindo', 'saindo', 'Cb Dia que sai:');
+            if (msgs.length) {
+              sincronizarCbDia();
+              atualizarCbSaindo();
+              aviso.querySelector('span:last-child').innerHTML = 'Pela escala do 21º GAC — ' + msgs.join(' · ') + '. Confira e corrija se necessário.';
+              aviso.style.display = 'flex';
+            } else {
+              aviso.style.display = 'none';
+            }
+          })
+          .withFailureHandler(function() {})
+          .obterCbDiaEscala(sub, data);
       }
 
       function aoMudarSubunidade() {
@@ -4293,6 +4340,7 @@
                 inicializarTabelaManutencao(dados.materiaisManutencao, dados._resolvidos);
               }
             }
+            sugerirCbPelaEscala();
           })
           .withFailureHandler(function(err) {
             ignorarUltimoLivro = false;
@@ -9956,7 +10004,7 @@
         var modal = document.getElementById('modalParteAusente');
         var esc = escaparHtml;
         if (!lista.length) { faixa.style.display = 'none'; faixa.innerHTML = ''; modal.style.display = 'none'; return; }
-        var cb = function(x) { return x.cbDia ? 'Cb Dia: ' + esc(x.cbDia) : 'Cb Dia: não identificado'; };
+        var cb = function(x) { return x.cbDia ? 'Cb Dia: ' + esc(x.cbDia) + (x.fonte === 'ultimo' ? ' <span title="Sem passagem, prévia ou escala para esta data: repete o último livro da subunidade. Confira.">(do último livro — confira)</span>' : '') : 'Cb Dia: não identificado'; };
         var chave = function(x) { return esc(x.sub).split("'").join('') + '\', \'' + x.iso; };
         if (lista.length === 1) {
           var x = lista[0];
