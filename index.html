@@ -1909,7 +1909,7 @@
             <span class="icon-badge"><span class="icon">fact_check</span></span>
             <div>
               <h2 class="card-title">Revisão final</h2>
-              <div class="card-subtitle">Confira tudo antes de registrar.<div class="aviso-registro"><span class="icon">warning</span><span>Depois do registro somente é possível alterar informações complementares, a Subunidade e a data do serviço não mudam.</span></div></div>
+              <div class="card-subtitle">Confira tudo antes de registrar.<div class="aviso-registro"><span class="icon">warning</span><span>Depois do registro a Subunidade não muda; só dá para corrigir a data do serviço e as informações do livro pela edição.</span></div></div>
             </div>
           </div>
           <div id="resumoRevisao"></div>
@@ -2408,7 +2408,7 @@
             <p>O progresso é guardado neste aparelho. Se a página recarregar, toque em <b>Continuar</b> no aviso de rascunho. Anexos não entram no rascunho.</p>
           </details>
           <details><summary><span class="icon">edit</span>Alterar um livro já registrado</summary>
-            <p>Em <b>Livros anteriores &gt; Detalhes</b>, toque em <b>Editar livro</b>. O sistema mostra um <b>código temporário</b> na tela: digite-o para confirmar. O formulário abre com os dados do livro (a subunidade e a data não mudam). Na última etapa, informe o <b>motivo da alteração</b> e toque em <b>Salvar alterações</b>.</p>
+            <p>Em <b>Livros anteriores &gt; Detalhes</b>, toque em <b>Editar livro</b>. O sistema mostra um <b>código temporário</b> na tela: digite-o para confirmar. O formulário abre com os dados do livro (a subunidade não muda; a data do serviço pode ser corrigida, desde que não exista outro livro da subunidade nessa data). Na última etapa, informe o <b>motivo da alteração</b> e toque em <b>Salvar alterações</b>.</p>
             <p>Cada alteração fica no livro com um <b>resumo do que mudou</b> (antes → depois), data e hora. A <b>assinatura digital</b> vale pela data e hora da <b>última</b> alteração; o registro original é preservado e o PDF do Drive é substituído pelo atualizado.</p>
           </details>
           <details><summary><span class="icon">cloud_done</span>PDF no Drive</summary>
@@ -4234,6 +4234,11 @@
           var meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
           var txt = `Serviço do dia ${dia1} para o dia ${dia2} do mês de ${meses[date2.getMonth()]} de ${date2.getFullYear()}`;
           document.getElementById('dataServicoText').value = txt;
+        }
+        if (modoEdicao) {
+          var ft = document.getElementById('faixaEdicaoTexto');
+          var novo = document.getElementById('dataServicoText').value;
+          if (ft && novo) ft.innerText = 'EDITANDO O LIVRO DA ' + modoEdicao.sub + ' — ' + novo + (novo !== modoEdicao.dataServicoText ? ' (data alterada)' : '');
         }
         agendarSugestaoEscala();
       }
@@ -7571,7 +7576,7 @@
       function atualizarVisualModoEdicao() {
         var emEdicao = !!modoEdicao;
         document.getElementById('subunidade').disabled = emEdicao;
-        document.getElementById('dataServico').disabled = emEdicao;
+        document.getElementById('dataServico').disabled = false; // a data do serviço pode ser corrigida na edição
         var faixa = document.getElementById('faixaEdicao');
         faixa.style.display = emEdicao ? 'flex' : 'none';
         atualizarLinkCopia();
@@ -7647,6 +7652,7 @@
         if (!motivo) { irParaEtapa(etapas.length - 1); validarEtapa(etapas.length - 1, true); return; }
         var confirmou = confirm(
           'ATENÇÃO:\n\nVocê vai ALTERAR o livro da ' + modoEdicao.sub + ' (' + modoEdicao.dataServicoText + ').\n\n' +
+          (document.getElementById('dataServicoText').value && document.getElementById('dataServicoText').value !== modoEdicao.dataServicoText ? 'A DATA DO SERVIÇO vai mudar para: ' + document.getElementById('dataServicoText').value + '.\n\n' : '') +
           'A assinatura do livro passará a valer pela data e hora desta alteração e um resumo do que mudou ficará registrado no livro.\n\n' +
           'Deseja salvar as alterações agora?');
         if (!confirmou) return;
@@ -7656,7 +7662,6 @@
         btn.disabled = true;
         btn.innerText = 'Salvando alterações...';
         var dados = montarObjetoDadosLivro();
-        dados.dataServicoText = modoEdicao.dataServicoText;
         var novosAnexos = anexosAtuais.map(function(a) { return { nome: a.nome, mime: a.mime, base64: a.base64 }; });
 
         function restaurarBotao() { btn.disabled = false; btn.innerHTML = '<span class="icon">save</span>Salvar alterações'; }
