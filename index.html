@@ -6900,12 +6900,29 @@
         });
       }
 
-      // Monta a lista de blocos (cada um com altura e função de desenho) para um tamanho de letra e de foto
+      // Monta a lista de blocos (formato "parte" militar: itens numerados, tabelas de bordas pretas) para um tamanho de letra e de foto
+      function nomeExtensoSubParte(sub) {
+        var mapa = { 'Bia C': 'à Bateria de Comando', 'DMSF': 'à Divisão de Manutenção e Segurança dos Fortes', '1ª BO': 'à 1ª Bateria de Obuses', '2ª BO': 'à 2ª Bateria de Obuses' };
+        var ps = String(sub || '').split('/').map(function(s) { return s.trim(); }).filter(Boolean);
+        if (ps.length && ps.every(function(s) { return mapa[s]; })) return ps.map(function(s) { return mapa[s]; }).join(' e ');
+        return 'da ' + (sub || '');
+      }
+      function periodoServicoParte(txt) {
+        var meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+        var m = /dia\s+(\d+)\s+para\s+o\s+dia\s+(\d+)\s+do\s+m[êe]s\s+de\s+(\S+)\s+de\s+(\d{4})/i.exec(String(txt || ''));
+        if (!m) return String(txt || '').replace(/^Serviço\s+/i, '');
+        var d1 = parseInt(m[1], 10), d2 = parseInt(m[2], 10), mes2 = meses.indexOf(m[3].toLowerCase()), ano2 = parseInt(m[4], 10);
+        if (mes2 < 0) return String(txt || '').replace(/^Serviço\s+/i, '');
+        var mes1 = mes2, ano1 = ano2;
+        if (d1 > d2) { mes1 = mes2 - 1; if (mes1 < 0) { mes1 = 11; ano1 = ano2 - 1; } }
+        function dia(n) { return n === 1 ? '1º' : String(n); }
+        return 'do dia ' + dia(d1) + (mes1 !== mes2 ? ' de ' + meses[mes1] : '') + (ano1 !== ano2 ? ' de ' + ano1 : '') + ' para o dia ' + dia(d2) + ' de ' + meses[mes2] + ' de ' + ano2;
+      }
       function montarBlocosParte(pdf, d, fotos, fs, ff) {
-        var X0 = 10, W = 190, PAD = 1.8;
-        var VERDE = [31, 58, 26], BANDA = [227, 237, 220], BORDA = [195, 200, 187], TEXTO = [28, 28, 28];
+        var X0 = 12, W = 186;
+        var BANDA = [230, 230, 230], BORDA = [140, 140, 140], TEXTO = [17, 17, 17];
         var mm = 0.3528;
-        var LH = function(t) { return t * mm * 1.27; };
+        var LH = function(t) { return t * mm * 1.3; };
         var blocos = [];
         function fonte(tam, est) { pdf.setFont('helvetica', est || 'normal'); pdf.setFontSize(tam); }
         function cor(c) { pdf.setTextColor(c[0], c[1], c[2]); }
@@ -6915,54 +6932,34 @@
         }
         function quebrar(t, larg, tam, est) { fonte(tam, est); return pdf.splitTextToSize(limpaPdf(t), Math.max(5, larg)); }
 
-        // ---- itens de seção ----
-        function itTexto(t, o) {
+        // parágrafo: rótulo em negrito + texto normal (recuo opcional)
+        function itPar(rot, val, o) {
           o = o || {};
-          var tam = o.tam || fs;
-          return { medir: function(w) { var l = quebrar(t, w, tam, o.est); return LH(tam) * l.length + (o.esp || 0.6); },
-                   desenhar: function(x, y, w) { var l = quebrar(t, w, tam, o.est); l.forEach(function(ln, k) { tx(ln, x, y + k * LH(tam), tam, o.est, o.cor); }); } };
-        }
-        function itKv(rot, val) {
-          return { medir: function(w) { return LH(fs) * quebrar(rot + ' ' + val, w, fs).length + 0.6; },
+          var ind = o.ind || 0, tam = o.tam || fs, esp = o.esp === undefined ? 1.1 : o.esp;
+          function linhas(w) { return quebrar((rot ? rot + ' ' : '') + (val || ''), w - ind, tam); }
+          return { cola: !val, medir: function(w) { return LH(tam) * linhas(w).length + esp; },
                    desenhar: function(x, y, w) {
-                     var l = quebrar(rot + ' ' + val, w, fs);
-                     fonte(fs, 'bold'); var lr = pdf.getTextWidth(limpaPdf(rot)) + pdf.getTextWidth(' ');
+                     var l = linhas(w), rl = limpaPdf(rot || '');
                      l.forEach(function(ln, k) {
-                       if (k === 0) { tx(rot, x, y, fs, 'bold', [67, 72, 63]); tx(ln.substring(Math.min(ln.length, limpaPdf(rot).length)).replace(/^ /, ''), x + lr, y, fs); }
-                       else tx(ln, x, y + k * LH(fs), fs);
+                       if (k === 0 && rl) {
+                         var nb = Math.min(ln.length, rl.length);
+                         tx(ln.substring(0, nb), x + ind, y, tam, 'bold');
+                         fonte(tam, 'bold'); var lr = pdf.getTextWidth(ln.substring(0, nb));
+                         tx(ln.substring(nb), x + ind + lr, y, tam, o.valNeg ? 'bold' : 'normal');
+                       } else tx(ln, x + ind, y + k * LH(tam), tam);
                      });
                    } };
         }
-        function itSub(t) { return { cola: true, medir: function() { return LH(fs) + 1.2; }, desenhar: function(x, y) { tx(t, x, y + 0.8, fs, 'bold', [60, 64, 56]); } }; }
-        function itStatus(ok, rot, val) {
-          return { cola: true, medir: function(w) { return Math.max(LH(fs), 3.6) * quebrar(rot + ' ' + val, w - 5.5, fs).length + 0.8; },
-                   desenhar: function(x, y, w) {
-                     var l = quebrar(rot + ' ' + val, w - 5.5, fs);
-                     var cy = y + LH(fs) / 2;
-                     if (ok) {
-                       pdf.setDrawColor(46, 125, 50); pdf.setLineWidth(0.3); pdf.circle(x + 1.8, cy, 1.6, 'S');
-                       pdf.line(x + 1, cy, x + 1.7, cy + 0.8); pdf.line(x + 1.7, cy + 0.8, x + 2.7, cy - 0.8);
-                     } else {
-                       pdf.setDrawColor(190, 110, 0); pdf.setLineWidth(0.3);
-                       pdf.triangle(x + 1.8, cy - 1.7, x + 0.1, cy + 1.4, x + 3.5, cy + 1.4, 'S');
-                       pdf.line(x + 1.8, cy - 0.6, x + 1.8, cy + 0.3); pdf.circle(x + 1.8, cy + 0.9, 0.12, 'F');
-                     }
-                     var lr = (function() { fonte(fs, 'bold'); return pdf.getTextWidth(limpaPdf(rot)) + pdf.getTextWidth(' '); })();
-                     l.forEach(function(ln, k) {
-                       if (k === 0) { tx(rot, x + 5.5, y, fs, 'bold'); tx(ln.substring(Math.min(ln.length, limpaPdf(rot).length)).replace(/^ /, ''), x + 5.5 + lr, y, fs); }
-                       else tx(ln, x + 5.5, y + k * LH(fs), fs);
-                     });
-                   } };
-        }
-        // tabela: cols = [fração], cab = [texto], linhas = [[texto | {t, fundo, al}]]
+        // tabela de bordas pretas: cols = fração; cab = [texto]; linhas = [[texto | {t, fundo, al, neg}]]
         function itTabela(cols, cab, linhas, tamTab) {
-          var tam = tamTab || Math.max(5.5, fs - 0.5);
+          var tam = tamTab || Math.max(6, fs - 1);
           var soma = cols.reduce(function(a, b) { return a + b; }, 0);
           function larguras(w) { return cols.map(function(c) { return w * c / soma; }); }
+          function est(c, ehCab) { return ehCab || (c && c.neg) ? 'bold' : 'normal'; }
           function altLinha(cels, lw, ehCab) {
             var m = 1;
-            cels.forEach(function(c, k) { var t = (c && c.t !== undefined) ? c.t : c; m = Math.max(m, quebrar(t, lw[k] - 2, tam, ehCab ? 'bold' : (c && c.neg ? 'bold' : 'normal')).length); });
-            return m * LH(tam) + 1.3;
+            cels.forEach(function(c, k) { var t = (c && c.t !== undefined) ? c.t : c; m = Math.max(m, quebrar(t, lw[k] - 2, tam, est(c, ehCab)).length); });
+            return m * LH(tam) + 1.8;
           }
           return { fatiar: function(w, espaco) {
                      var lw = larguras(w), acc = altLinha(cab, lw, true) + 1.2, n = 0;
@@ -6976,7 +6973,7 @@
                    medir: function(w) {
                      var lw = larguras(w), h = altLinha(cab, lw, true);
                      linhas.forEach(function(r) { h += altLinha(r, lw, false); });
-                     return h + 1.2;
+                     return h + 2.2;
                    },
                    desenhar: function(x, y, w) {
                      var lw = larguras(w), yy = y;
@@ -6987,9 +6984,9 @@
                          var fundo = ehCab ? BANDA : (c && c.fundo);
                          if (fundo) { pdf.setFillColor(fundo[0], fundo[1], fundo[2]); pdf.rect(xx, yy, lw[k], h, 'F'); }
                          pdf.setDrawColor(BORDA[0], BORDA[1], BORDA[2]); pdf.setLineWidth(0.2); pdf.rect(xx, yy, lw[k], h, 'S');
-                         var centro = ehCab || (c && c.al === 'c');
-                         var ls = quebrar(t, lw[k] - 2, tam, ehCab || (c && c.neg) ? 'bold' : 'normal');
-                         ls.forEach(function(ln, q) { tx(ln, centro ? xx + lw[k] / 2 : xx + 1, yy + 0.7 + q * LH(tam), tam, ehCab || (c && c.neg) ? 'bold' : 'normal', (c && c.cor) || TEXTO, centro ? 'center' : null); });
+                         var centro = ehCab || (c && (c.al === 'c' || c.neg));
+                         var ls = quebrar(t, lw[k] - 2, tam, est(c, ehCab));
+                         ls.forEach(function(ln, q) { tx(ln, centro ? xx + lw[k] / 2 : xx + 1, yy + 0.9 + (c && c.vc ? Math.max(0, (h - 1.8 - ls.length * LH(tam)) / 2) : 0) + q * LH(tam), tam, est(c, ehCab), (c && c.cor) || TEXTO, centro ? 'center' : null); });
                          xx += lw[k];
                        });
                        yy += h;
@@ -6997,258 +6994,189 @@
                      linha(cab, true); linhas.forEach(function(r) { linha(r, false); });
                    } };
         }
-        function secao(titulo, itens) {
-          var tb = LH(fs + 0.5) + 1.6;
-          return { h: 0, itens: itens, dividir: function(disp) {
-                     var wi = W - 2 * PAD, acc = tb + PAD, n = 0, k, ih;
-                     var base = titulo.replace(/ \(continuação\)$/, '');
-                     for (k = 0; k < itens.length; k++) {
-                       ih = itens[k].medir(wi);
-                       if (acc + ih + PAD * 0.4 <= disp) { acc += ih; n++; continue; }
-                       if (itens[k].fatiar) {
-                         var f = itens[k].fatiar(wi, disp - acc - PAD * 0.4);
-                         if (f) return [secao(titulo, itens.slice(0, k).concat([f[0]])), secao(base + ' (continuação)', [f[1]].concat(itens.slice(k + 1)))];
-                       }
-                       break;
-                     }
-                     while (n > 0 && itens[n - 1].cola) n--;
-                     if (n < 1 || n >= itens.length) return null;
-                     return [secao(titulo, itens.slice(0, n)), secao(base + ' (continuação)', itens.slice(n))];
-                   }, medir: function() {
-                     var h = tb + PAD;
-                     itens.forEach(function(it) { h += it.medir(W - 2 * PAD); });
-                     return h + PAD * 0.4;
-                   },
-                   desenhar: function(y) {
-                     var h = this.medir();
-                     pdf.setDrawColor(BORDA[0], BORDA[1], BORDA[2]); pdf.setLineWidth(0.25);
-                     pdf.setFillColor(BANDA[0], BANDA[1], BANDA[2]);
-                     pdf.roundedRect(X0, y, W, h, 1.2, 1.2, 'S');
-                     pdf.roundedRect(X0, y, W, tb, 1.2, 1.2, 'F'); pdf.rect(X0, y + tb - 1.5, W, 1.5, 'F');
-                     pdf.setDrawColor(BORDA[0], BORDA[1], BORDA[2]); pdf.line(X0, y + tb, X0 + W, y + tb);
-                     pdf.roundedRect(X0, y, W, h, 1.2, 1.2, 'S');
-                     tx(titulo, X0 + PAD + 0.5, y + 0.8, fs + 0.5, 'bold', VERDE);
-                     var yy = y + tb + PAD * 0.7;
-                     itens.forEach(function(it) { it.desenhar(X0 + PAD, yy, W - 2 * PAD); yy += it.medir(W - 2 * PAD); });
-                   } };
+        // cada item vira um bloco; tabelas podem ser fatiadas entre folhas
+        function add(it) {
+          var b = { cola: it.cola, medir: function() { return it.medir(W); }, desenhar: function(y) { it.desenhar(X0, y, W); } };
+          if (it.fatiar) b.dividir = function(disp) { var f = it.fatiar(W, disp); return f ? [mk(f[0]), mk(f[1])] : null; };
+          blocos.push(b);
         }
-        function add(b) { blocos.push(b); }
+        function mk(it) {
+          var b = { medir: function() { return it.medir(W); }, desenhar: function(y) { it.desenhar(X0, y, W); } };
+          if (it.fatiar) b.dividir = function(disp) { var f = it.fatiar(W, disp); return f ? [mk(f[0]), mk(f[1])] : null; };
+          return b;
+        }
+        function addBloco(b) { blocos.push(b); }
 
-        // ---- cabeçalho ----
         var sub = d.subunidade || '';
         var alts = d.alteracoes || [];
         var dataHora = d.dataHoraRegistro || '';
-        var textoServicoMin = d.dataServicoText ? (d.dataServicoText.charAt(0).toLowerCase() + d.dataServicoText.slice(1)) : '';
-        var titulo = 'Parte relativa ao serviço de Cabo de Dia da ' + sub + ' no ' + textoServicoMin;
-        var chip1 = sub, chip2 = (alts.length ? 'Alterado em ' : '') + dataHora;
-        add({ medir: function() {
-                var l = quebrar(titulo, W - 62, fs + 4, 'bold');
-                return Math.max(LH(fs - 1) + LH(fs + 4) * l.length, 11) + 1.5;
-              },
-              desenhar: function(y) {
-                tx('21º GRUPO DE ARTILHARIA DE CAMPANHA', X0, y, fs - 1, 'bold', VERDE);
-                var l = quebrar(titulo, W - 62, fs + 4, 'bold');
-                l.forEach(function(ln, k) { tx(ln, X0, y + LH(fs - 1) + k * LH(fs + 4), fs + 4, 'bold'); });
-                [chip1, chip2].forEach(function(c, k) {
-                  fonte(fs - 0.5, 'bold'); var cw = pdf.getTextWidth(limpaPdf(c)) + 5, cy = y + k * 6;
-                  pdf.setFillColor(215, 232, 205); pdf.roundedRect(X0 + W - cw, cy, cw, 5, 2.5, 2.5, 'F');
-                  tx(c, X0 + W - cw / 2, cy + 1.3, fs - 0.5, 'bold', [18, 31, 14], 'center');
-                });
-              } });
-        var recebi = 'Recebi o serviço de Cb Dia do ' + (d.caboSaindo || '') + ' com todas as alterações, informações e ordens em vigor.';
-        add({ medir: function() { return LH(fs) * quebrar(recebi, W - 6, fs).length + 2.4; },
-              desenhar: function(y) {
-                var h = this.medir();
-                pdf.setFillColor(242, 245, 235); pdf.rect(X0, y, W, h, 'F'); pdf.setFillColor(58, 106, 53); pdf.rect(X0, y, 1, h, 'F');
-                quebrar(recebi, W - 6, fs).forEach(function(ln, k) { tx(ln, X0 + 3.5, y + 1.2 + k * LH(fs), fs); });
-              } });
-
-        // ---- 01 guarnição ----
         var ps = d.pessoalServico || {};
-        var it01 = [itKv('Sargento de Dia:', ps.sgtDia || '-'), itKv('Cabo de Dia:', ps.cbDia || '-')];
-        if (ps.semPlantao) it01.push(itKv('Plantão:', 'Sem plantão'));
-        else if ((ps.listaPostos || []).length) {
-          var linhasG = (ps.listaPostos || []).map(function(posto) {
+        var tA = Math.max(7.5, fs - 1.5);
+
+        // ---- cabeçalho: título à esquerda, quadro de VISTO à direita ----
+        var tituloP = 'Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub) + ' ' + periodoServicoParte(d.dataServicoText) + '.';
+        var sgtF = formatarSgtDia(ps.sgtDia || ''), linha2 = obterTextoLinha1SgtDia(sub);
+        var wv = 40, wt = W - wv - 4, HV = 20;
+        function tamTit() { for (var t = fs + 1; t > 7; t -= 0.25) { if (quebrar(tituloP, wt - 2, t).length <= 2) return t; } return 7; }
+        function altCab() { var t = tamTit(); return Math.max(HV, LH(fs + 1) + LH(t) * quebrar(tituloP, wt - 2, t).length + 6) + 1; }
+        addBloco({ medir: altCab,
+                   desenhar: function(y) {
+                     var h = altCab();
+                     pdf.setDrawColor(0, 0, 0); pdf.setLineWidth(0.3); pdf.rect(X0 + wt + 4, y, wv, h, 'S');
+                     tx('21º GRUPO DE ARTILHARIA DE CAMPANHA', X0 + wt / 2, y + 3, fs + 1, 'bold', TEXTO, 'center');
+                     var tt = tamTit(); quebrar(tituloP, wt - 2, tt).forEach(function(ln, k) { tx(ln, X0 + wt / 2, y + 3 + LH(fs + 1) + 1.5 + k * LH(tt), tt, 'normal', TEXTO, 'center'); });
+                     var cx = X0 + wt + 4 + wv / 2;
+                     tx('VISTO', cx, y + 2.5, tA, 'bold', TEXTO, 'center');
+                     tx(sgtF, cx, y + h - 2 - LH(tA) * 2, tA, 'bold', TEXTO, 'center');
+                     tx(linha2.replace(/^Sargento de Dia\s+(da|do|de)\s+/i, 'Sgt Dia ').replace(/^Sargento de Dia/i, 'Sgt Dia'), cx, y + h - 2 - LH(tA), tA, 'normal', TEXTO, 'center');
+                   } });
+        addBloco({ medir: function() { return 1.5; }, desenhar: function() {} });
+
+        // ---- 1 recebimento ----
+        add(itPar('1. Recebimento do serviço:', 'Recebi o serviço de Cb Dia da ' + sub + ' do ' + (d.caboSaindo || '') + ' com todas as alterações, informações e ordens em vigor.'));
+
+        // ---- 2 guarnição ----
+        var t2 = '2. Guarnição de serviço:';
+        var v2 = 'Sargento de Dia: ' + (ps.sgtDia || '-') + '; Cabo de Dia: ' + (ps.cbDia || '-') + (ps.semPlantao ? '; Sem plantão.' : ((ps.listaPostos || []).length ? '; Plantões:' : '.'));
+        add(itPar(t2, v2));
+        if (!ps.semPlantao && (ps.listaPostos || []).length) {
+          var linhasG = ps.listaPostos.map(function(posto) {
             var mils = (ps.plantoes && ps.plantoes[posto]) || [];
             var col = { '1': [], '2': [], '3': [], '': [] };
             mils.forEach(function(m, i) { var hr = ps.horarios && ps.horarios[posto] ? String(ps.horarios[posto][i] || '') : ''; col[col[hr] ? hr : ''].push(m); });
             return { nome: posto.replace(/^Plantão (ao|à|aos|às|do|da|de) /i, '').replace(/^Plantão /i, ''), col: col, vazio: !mils.length };
           });
-          var temSem = linhasG.some(function(l) { return l.col[''].length; });
+          var temSem = linhasG.some(function(l) { return l.col[''].length || l.vazio; });
           var algumHorario = linhasG.some(function(l) { return l.col['1'].length || l.col['2'].length || l.col['3'].length; });
-          var cabG = ['Plantão', '1º horário', '2º horário', '3º horário'].concat(temSem ? ['Sem horário'] : []);
-          var colsG = [1.3, 1.6, 1.6, 1.6].concat(temSem ? [1.3] : []);
-          var rowsG = linhasG.map(function(l) {
-            if (l.vazio) return [{ t: l.nome, neg: true }, { t: 'Nenhum militar escalado', cor: [110, 110, 110] }, '', ''].concat(temSem ? [''] : []);
-            return [{ t: l.nome, neg: true }].concat(['1', '2', '3'].concat(temSem ? [''] : []).map(function(k) { return l.col[k].join('\n'); }));
-          });
+          function cel(l, k) { var t = l.col[k].join('\n'); return { t: t || '-', al: t ? undefined : 'c' }; }
           if (!algumHorario) {
-            it01.push(itTabela([1.3, 4.7], ['Plantão', 'Militares'], linhasG.map(function(l) {
-              return [{ t: l.nome, neg: true }, l.vazio ? { t: 'Nenhum militar escalado', cor: [110, 110, 110] } : l.col[''].join('  ·  ')];
+            add(itTabela([1.3, 4.7], ['Postos', 'Militares'], linhasG.map(function(l) {
+              return [{ t: l.nome, neg: true }, l.vazio ? { t: '-', al: 'c' } : l.col[''].join('  ·  ')];
             })));
-          } else it01.push(itTabela(colsG, cabG, rowsG));
+          } else {
+            add(itTabela([1.4, 1.6, 1.6, 1.6].concat(temSem ? [1.4] : []), ['Postos', '1º horário', '2º horário', '3º horário'].concat(temSem ? ['Sem horário'] : []),
+              linhasG.map(function(l) {
+                var r = [{ t: l.nome, neg: true }, cel(l, '1'), cel(l, '2'), cel(l, '3')];
+                if (temSem) r.push(l.vazio ? { t: '-', al: 'c' } : cel(l, ''));
+                return r;
+              })));
+          }
         }
-        add(secao('01. Guarnição de serviço', it01));
 
-        // ---- 02 material carga ----
-        var it02 = [], algumaTab = false;
+        // ---- 3 material carga ----
+        add(itPar('3. Material carga:', ''));
         function linhasMat(mats) {
           return mats.map(function(m) { return [m.nome, { t: String(m.temExistente ? (m.existente || 0) : '-'), al: 'c' }, { t: String(m.alteracao || 0), al: 'c' }, { t: String(m.falta || 0), al: 'c' }]; });
         }
-        var cabMat = ['Item', 'Qtd existente', 'Qtd c/ alteração', 'Qtd na falta'], colsMat = [2.6, 1, 1, 1];
-        // duas instalações lado a lado (A à esquerda, B à direita), cada uma com a sua tabela
-        function itPar(ladoA, ladoB) {
-          var GAPC = 4, cabH = ['Item', 'Exist.', 'C/ alt.', 'Falta'];
-          function tab(l) { return itTabela(colsMat, cabH, l, Math.max(5.5, fs - 1)); }
-          function hSt(a, b, w2) { return Math.max(a ? a.st.medir(w2) : 0, b ? b.st.medir(w2) : 0); }
-          function hLado(l, w2, a, b) { return l ? hSt(a, b, w2) + (l.linhas.length ? tab(l.linhas).medir(w2) : 0) : 0; }
-          function dLado(l, x, y, w2, a, b) { if (!l) return; l.st.desenhar(x, y, w2); if (l.linhas.length) tab(l.linhas).desenhar(x, y + hSt(a, b, w2), w2); }
-          return { fatiar: function(w, espaco) {
-                     var w2 = (w - GAPC) / 2, nA = ladoA ? ladoA.linhas.length : 0, nB = ladoB ? ladoB.linhas.length : 0, mx = Math.max(nA, nB);
-                     for (var n = mx - 1; n >= 1; n--) {
-                       var a1 = ladoA && { st: ladoA.st, linhas: ladoA.linhas.slice(0, n) }, b1 = ladoB && { st: ladoB.st, linhas: ladoB.linhas.slice(0, n) };
-                       if (Math.max(hLado(a1, w2, a1, b1), hLado(b1, w2, a1, b1)) + 0.6 > espaco) continue;
-                       var a2 = ladoA && ladoA.linhas.length > n ? { st: ladoA.st, linhas: ladoA.linhas.slice(n) } : null;
-                       var b2 = ladoB && ladoB.linhas.length > n ? { st: ladoB.st, linhas: ladoB.linhas.slice(n) } : null;
-                       if (!a2 && !b2) return null;
-                       return [itPar(a1, b1), itPar(a2, b2)];
-                     }
-                     return null;
-                   },
-                   medir: function(w) { var w2 = (w - GAPC) / 2; return Math.max(hLado(ladoA, w2, ladoA, ladoB), hLado(ladoB, w2, ladoA, ladoB)) + 0.6; },
-                   desenhar: function(x, y, w) { var w2 = (w - GAPC) / 2; dLado(ladoA, x, y, w2, ladoA, ladoB); dLado(ladoB, x + w2 + GAPC, y, w2, ladoA, ladoB); } };
-        }
-        function ladoDe(sit) {
-          var alt = sit.status === 'com alteração';
-          return { st: itStatus(!alt, rotuloArea(sit.label) + ':', sit.status + (alt && sit.obs ? ' - ' + sit.obs : '')), linhas: linhasMat(sit.materiais) };
-        }
+        var cabMat = ['Item', 'Existente', 'Com alteração', 'Na falta'], colsMat = [4, 1, 1.2, 1];
+        var algumaTab = false, nSit = 0;
         if (d.situacoesInstalacoes && d.situacoesInstalacoes.length) {
-          var sits = d.situacoesInstalacoes, k2 = 0;
-          function comTab(x) { return x && Array.isArray(x.materiais) && x.materiais.length; }
-          while (k2 < sits.length) {
-            var sit = sits[k2], prox = sits[k2 + 1];
-            if (comTab(sit) && comTab(prox)) { it02.push(itPar(ladoDe(sit), ladoDe(prox))); algumaTab = true; k2 += 2; continue; }
+          d.situacoesInstalacoes.forEach(function(sit) {
             var alt = sit.status === 'com alteração';
-            it02.push(itStatus(!alt, rotuloArea(sit.label) + ':', sit.status + (alt && sit.obs ? ' - ' + sit.obs : '')));
-            if (comTab(sit)) { it02.push(itTabela(colsMat, cabMat, linhasMat(sit.materiais))); algumaTab = true; }
-            k2++;
-          }
+            add(itPar(rotuloArea(sit.label) + ' - ' + sit.status + (alt && sit.obs ? ':' : '.'), alt && sit.obs ? sit.obs : '', { esp: 1.6 }));
+            nSit++;
+            if (sit.materiais && sit.materiais.length) { add(itTabela(colsMat, cabMat, linhasMat(sit.materiais))); algumaTab = true; }
+          });
         } else if (d.materialCarga) {
-          d.materialCarga.split('\n').forEach(function(l) { if (l.indexOf('Situação') !== -1) it02.push(itStatus(true, l, '')); });
+          d.materialCarga.split('\n').forEach(function(l) { if (l.indexOf('Situação') !== -1) add(itPar(l, '')); });
         }
         if (!algumaTab) {
           var mats = (d.pessoalServico && d.pessoalServico.materiaisPersonalizados) ? d.pessoalServico.materiaisPersonalizados : itensMaterialPadrao1Bo;
-          if (mats && mats.length) it02.push(itTabela(colsMat, cabMat, linhasMat(mats)));
+          if (mats && mats.length) add(itTabela(colsMat, cabMat, linhasMat(mats)));
         }
         if (d.materiaisManutencao && d.materiaisManutencao.length) {
-          it02.push(itSub('Material de Faxina'));
-          it02.push(itTabela([2.6, 1, 1, 1], ['Item', 'Existente', 'Na falta', 'Com defeito'], d.materiaisManutencao.map(function(m) {
+          add(itPar(String.fromCharCode(65 + nSit) + ') Material de faxina:', ''));
+          add(itTabela([4, 1, 1.2, 1], ['Item', 'Existente', 'Na falta', 'Com defeito'], d.materiaisManutencao.map(function(m) {
             var f = parseInt(m.falta, 10) || 0, df = parseInt(m.defeito, 10) || 0;
             return [m.nome, { t: String(m.existente || 0), al: 'c' }, { t: String(f), al: 'c', fundo: f > 0 ? [252, 214, 214] : null }, { t: String(df), al: 'c', fundo: df > 0 ? [255, 227, 184] : null }];
           })));
         }
-        add(secao('02. Material carga', it02));
 
-        // ---- 03 a 07, cautelas ----
-        var it03 = [itTexto(d.limpezaConservacao || 'Em condições.')];
+        // ---- 4 a 8 ----
+        add(itPar('4. Conservação das instalações:', d.limpezaConservacao || 'Em condições.'));
         if (d.armarios) {
           var g = gruposArmarios(d.armarios);
-          it03.push(itKv('Situação dos Armários:', g.length ? 'com alteração' : 'sem alteração'));
-          g.forEach(function(x) { it03.push(itKv(x.rotulo + ' (' + x.itens.length + '):', x.itens.join(', ') + '.')); });
+          add(itPar('4.1. Armários:', g.length ? 'com alteração. ' + g.map(function(x) { return x.rotulo + ' (' + x.itens.length + '): ' + x.itens.join(', ') + '.'; }).join(' ') : 'sem alteração.'));
         }
-        add(secao('03. Conservação das instalações', it03));
-        add(secao('04. Pernoite de militares', [itTexto(d.pernoite || 'Não houve.')]));
-        add(secao('05. Visita médica', [itTexto(d.visitaMedica || 'Não houve.')]));
-        add(secao('06. Manutenção da área externa', [itTexto((d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' - ' + d.areaExternaObs : ''))]));
-        add(secao('07. Ocorrências', [itTexto(d.ocorrencias || 'Sem alteração.')]));
-        if (d.cautelas && d.cautelas.length) add(secao('Cautelas de material', textoCautelasLivro(d.cautelas).map(function(l) { return itTexto(l); })));
+        add(itPar('5. Pernoite de militares:', d.pernoite || 'Não houve.'));
+        function paragrafosLinhas(titulo, texto, vazio) {
+          var ls = String(texto || '').split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+          if (ls.length <= 1) { add(itPar(titulo, ls[0] || vazio)); return; }
+          add(itPar(titulo, '')); ls.forEach(function(l) { add(itPar('', l)); });
+        }
+        paragrafosLinhas('6. Visita médica:', d.visitaMedica, 'Não houve.');
+        add(itPar('7. Manutenção da área externa:', (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')));
+        add(itPar('8. Ocorrências:', d.ocorrencias || 'Sem alteração.'));
+        if (d.cautelas && d.cautelas.length) {
+          add(itPar('8.1. Cautelas de material:', ''));
+          textoCautelasLivro(d.cautelas).forEach(function(l) { add(itPar('', l)); });
+        }
 
-        // ---- 08 passagem ----
+        // ---- 9 passagem, 10 anexos ----
         var textoPassagem = d.caboPassagem || ((d.gradPassagem ? d.gradPassagem + ' ' : '') + (d.nomePassagem || ''));
-        var it08 = [itTexto('Fiz ao ' + textoPassagem + ' com todas as alterações, informações e ordens em vigor.')];
-        if (d.passagemChecklist) textoChecklistLivro(d.passagemChecklist).forEach(function(l) { it08.push(itTexto(l)); });
-        add(secao('08. Passagem de serviço', it08));
-
-        // ---- 09 anexos ----
-        if (d.anexos && d.anexos.length) add(secao('09. Anexos', d.anexos.map(function(a) { return itTexto('- ' + a.nome + ' (' + formatarTamanho(a.tamanho || 0) + ')'); })));
+        add(itPar('9. Passagem de serviço:', 'Fiz ao ' + textoPassagem + ' com todas as alterações, informações e ordens em vigor.'));
+        if (d.passagemChecklist) textoChecklistLivro(d.passagemChecklist).forEach(function(l) { add(itPar('', l, { ind: 6 })); });
+        var nItem = 10;
+        if (d.anexos && d.anexos.length) { add(itPar('10. Anexos:', d.anexos.map(function(a) { return a.nome; }).join('; ') + '.')); nItem = 11; }
 
         // ---- fotos ----
         if (fotos && fotos.length) {
-          var gap = 3, cw = (W - 2 * PAD - 2 * gap) / 3, hmax = 62 * ff;
+          add(itPar('Fotos anexas:', ''));
+          var gap = 3, cw = (W - 2 * gap) / 3, hmax = 62 * ff;
           for (var q = 0; q < fotos.length; q += 3) {
-            (function(grupo, primeira) {
+            (function(grupo) {
               var dim = grupo.map(function(f) {
                 var r = f.dim ? f.dim.w / f.dim.h : 4 / 3, w = cw, h = w / r;
                 if (h > hmax) { h = hmax; w = h * r; }
                 return { w: w, h: h };
               });
               var alt = Math.max.apply(null, dim.map(function(x) { return x.h; }));
-              add(secao(primeira ? 'Fotos anexas' : 'Fotos anexas (continuação)', [{
-                medir: function() { return alt + LH(fs - 2) + 1.2; },
-                desenhar: function(x, y) {
-                  grupo.forEach(function(f, k) {
-                    var cx = x + k * (cw + gap);
-                    try { pdf.addImage(f.dataUrl, /^data:image\/png/i.test(f.dataUrl) ? 'PNG' : 'JPEG', cx + (cw - dim[k].w) / 2, y, dim[k].w, dim[k].h, undefined, 'FAST'); } catch (e) {}
-                    tx(f.nome, cx + cw / 2, y + alt + 0.6, fs - 2, 'normal', [90, 90, 90], 'center');
-                  });
-                } }]));
-            })(fotos.slice(q, q + 3), q === 0);
+              add({ medir: function() { return alt + LH(fs - 2) + 1.2; },
+                    desenhar: function(x, y) {
+                      grupo.forEach(function(f, k) {
+                        var cx = x + k * (cw + gap);
+                        try { pdf.addImage(f.dataUrl, /^data:image\/png/i.test(f.dataUrl) ? 'PNG' : 'JPEG', cx + (cw - dim[k].w) / 2, y, dim[k].w, dim[k].h, undefined, 'FAST'); } catch (e) {}
+                        tx(f.nome, cx + cw / 2, y + alt + 0.6, fs - 2, 'normal', [90, 90, 90], 'center');
+                      });
+                    } });
+            })(fotos.slice(q, q + 3));
           }
         }
 
-        // ---- alterações do livro ----
+        // ---- alterações posteriores ----
         if (alts.length) {
-          var itA = [];
-          alts.forEach(function(a, i) {
-            itA.push(itTexto((i + 1) + 'ª alteração · ' + a.em + (a.motivo ? ' - ' + a.motivo : '') + (i === alts.length - 1 ? '  (vale como assinatura)' : ''), { est: 'bold', tam: fs - 0.5 }));
-            (a.resumo || []).forEach(function(r) { itA.push(itTexto('- ' + r, { tam: fs - 1 })); });
-          });
-          add(secao('Alterações do livro', itA));
+          add(itPar(nItem + '. Alterações posteriores ao registro:', ''));
+          add(itTabela([1.4, 4.6], ['Data e hora', 'Motivo e resumo'], alts.map(function(a, i) {
+            return [{ t: a.em, al: 'c', vc: true }, (a.motivo ? a.motivo + '. ' : '') + (a.resumo || []).join('; ') + (a.resumo && a.resumo.length ? '.' : '') + (i === alts.length - 1 ? ' (vale como assinatura)' : '')];
+          })));
         }
 
-        // ---- rodapé: visto e assinatura digital ----
-        var sgtF = formatarSgtDia(ps.sgtDia || ''), linha2 = obterTextoLinha1SgtDia(d.subunidade);
+        // ---- fecho e assinatura digital ----
+        var mDia = /(\d{2})\/(\d{2})\/(\d{4})/.exec(d._regOrig || dataHora), hora = (/(\d{2}:\d{2}:\d{2})/.exec(dataHora) || [])[1] || '';
+        var mesesF = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+        var fecho = mDia ? 'Em ' + mDia[1] + ' de ' + mesesF[parseInt(mDia[2], 10) - 1] + ' de ' + mDia[3] + '.' : '';
         var nomeUp = String(d.nomeEntrando || d.caboEntrante || '').toUpperCase();
-        var tA = Math.max(7.5, fs - 1.5);
         var infoAlt1 = alts.length ? 'Assinatura válida desde a última alteração (' + alts.length + (alts.length === 1 ? ' alteração' : ' alterações') + ')' : '';
-        var infoAlt2 = alts.length ? 'Registro original: ' + (d._regOrig || d.dataHoraRegistro || '') : '';
-        var wb = (W - 4) / 2, ESPACO_ASS = 12;
-        function alturaAss() {
-          var hv = 1.5 + LH(tA + 0.5) + ESPACO_ASS + 1 + LH(tA) * 2 + 2;
-          var hd = 1.5 + LH(tA + 0.5) + 0.8 + LH(tA) + LH(tA) * 2 + LH(tA) * 2 + (d.codigoVerificacao ? LH(tA - 1) + 0.6 : 0) + (infoAlt1 ? LH(tA - 2) * 2 + 1.2 : 0) + 2;
-          return Math.max(hv, hd);
-        }
-        add({ medir: alturaAss,
-              desenhar: function(y) {
-                var h = alturaAss(), cx1 = X0 + wb / 2, cx2 = X0 + wb + 4 + wb / 2;
-                pdf.setDrawColor(BORDA[0], BORDA[1], BORDA[2]); pdf.setLineWidth(0.3);
-                pdf.roundedRect(X0, y, wb, h, 1.5, 1.5, 'S'); pdf.roundedRect(X0 + wb + 4, y, wb, h, 1.5, 1.5, 'S');
-                // VISTO: espaço para assinar acima da linha
-                tx('VISTO', cx1, y + 1.5, tA + 0.5, 'bold', VERDE, 'center');
-                var yl = y + 1.5 + LH(tA + 0.5) + ESPACO_ASS;
-                pdf.setDrawColor(0, 0, 0); pdf.setLineWidth(0.3); pdf.line(X0 + 10, yl, X0 + wb - 10, yl);
-                tx(sgtF, cx1, yl + 1, tA, 'bold', TEXTO, 'center');
-                tx(linha2, cx1, yl + 1 + LH(tA), tA, 'normal', TEXTO, 'center');
-                // ASSINADO DIGITALMENTE: carimbo em verde, 2 linhas de espaço, nome e cargo
-                tx('ASSINADO DIGITALMENTE', cx2, y + 1.5, tA + 0.5, 'bold', VERDE, 'center');
-                var yy = y + 1.5 + LH(tA + 0.5) + 0.8;
-                tx(dataHora, cx2, yy, tA, 'bold', VERDE, 'center'); yy += LH(tA) + LH(tA) * 2;
-                tx(nomeUp + ' - ' + (d.gradEntrando || ''), cx2, yy, tA, 'bold', TEXTO, 'center'); yy += LH(tA);
-                tx('Cabo de Dia da ' + sub, cx2, yy, tA, 'normal', TEXTO, 'center'); yy += LH(tA);
-                if (d.codigoVerificacao) { tx('Código de verificação: ' + d.codigoVerificacao, cx2, yy + 0.6, tA - 1, 'normal', [85, 85, 85], 'center'); yy += LH(tA - 1) + 0.6; }
-                if (infoAlt1) {
-                  tx(infoAlt1, cx2, yy + 1.2, tA - 2, 'italic', [122, 80, 0], 'center');
-                  tx(infoAlt2, cx2, yy + 1.2 + LH(tA - 2), tA - 2, 'italic', [122, 80, 0], 'center');
-                }
-              } });
+        function alturaAss() { return (fecho ? LH(fs) + 3 : 0) + LH(tA) * 4 + 4 + (d.codigoVerificacao ? LH(tA - 1) + 1 : 0) + (infoAlt1 ? LH(tA - 2) + 1.5 : 0); }
+        addBloco({ medir: alturaAss,
+                   desenhar: function(y) {
+                     var cx = X0 + W / 2, yy = y;
+                     if (fecho) { tx(fecho, cx, yy + 1, fs, 'normal', TEXTO, 'center'); yy += LH(fs) + 3; }
+                     tx('ASSINADO DIGITALMENTE' + (hora ? ' ÀS ' + hora : ''), cx, yy + 1.5, tA - 0.5, 'bolditalic', TEXTO, 'center'); yy += LH(tA) + 3;
+                     tx(nomeUp + ' - ' + (d.gradEntrando || ''), cx, yy, tA, 'bold', TEXTO, 'center'); yy += LH(tA);
+                     tx('Cb Dia ' + sub, cx, yy, tA, 'normal', TEXTO, 'center'); yy += LH(tA);
+                     if (d.codigoVerificacao) { tx('Código de verificação: ' + d.codigoVerificacao, cx, yy + 0.8, tA - 1, 'normal', [85, 85, 85], 'center'); yy += LH(tA - 1) + 1; }
+                     if (infoAlt1) tx(infoAlt1, cx, yy + 0.8, tA - 2, 'italic', [122, 80, 0], 'center');
+                   } });
         return blocos;
       }
 
       // Distribui os blocos nas folhas; devolve o número de folhas e a posição de cada bloco
       function distribuirBlocosParte(blocos) {
-        var GAP = 2.2, TOPO = 10, FIM = 284, pg = 0, y = TOPO, pos = [], fila = blocos.slice(), guarda = 0;
+        var GAP = 0.6, TOPO = 10, FIM = 282, pg = 0, y = TOPO, pos = [], fila = blocos.slice(), guarda = 0;
         while (fila.length && guarda++ < 400) {
           var b = fila.shift(), h = b.medir(), disp = FIM - y;
+          if (b.cola && fila.length && y > TOPO + 6 && h + 24 > disp) { pg++; y = TOPO + 5.5; fila.unshift(b); continue; }
           if (h <= disp) { pos.push({ pg: pg, y: y, b: b }); y += h + GAP; continue; }
           if (b.dividir && disp > 14) {
             var r = b.dividir(disp);
@@ -7270,7 +7198,7 @@
           var pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
           var escolha = null;
           // prefere 1 folha com letra legível (>= 8,5); senão usa a maior letra que cabe em 2 folhas (frente e verso)
-          [[11.5, 9.5, 1], [11.5, 6.5, 2]].forEach(function(cfg) {
+          [[10.5, 9.5, 1], [10.5, 6.5, 2]].forEach(function(cfg) {
             for (var fs = cfg[0]; fs >= cfg[1] && !escolha; fs -= 0.25) {
               for (var k = 0, fat = [1, 0.75, 0.55]; k < fat.length && !escolha; k++) {
                 var dist = distribuirBlocosParte(montarBlocosParte(pdf, d, fotos, fs, fat[k]));
@@ -7281,7 +7209,7 @@
           if (!escolha) escolha = distribuirBlocosParte(montarBlocosParte(pdf, d, [], 6, 0.55));
           var total = escolha.paginas;
           for (var p = 1; p < total; p++) pdf.addPage();
-          var tituloCont = 'Parte relativa ao serviço de Cabo de Dia da ' + (d.subunidade || '') + ' (continuação)';
+          var tituloCont = 'Parte do serviço de Cabo de Dia da ' + (d.subunidade || '') + ' (continuação)';
           escolha.pos.forEach(function(it) {
             pdf.setPage(it.pg + 1);
             it.b.desenhar(it.y);
@@ -7290,7 +7218,9 @@
             pdf.setPage(p2);
             pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(120, 120, 120);
             if (p2 > 1) { pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.text(limpaPdf(tituloCont), 10, 8, { baseline: 'top' }); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); }
-            pdf.text('Página ' + p2 + ' de ' + total, 200, 291, { align: 'right', baseline: 'top' });
+            var regF = 'Registrado em ' + (d._regOrig || d.dataHoraRegistro || '') + ((d.alteracoes || []).length ? ' · Alterado em ' + (d.dataHoraRegistro || '') : '') + (d.codigoVerificacao ? ' · Código de autenticação ' + d.codigoVerificacao : '');
+            pdf.text(limpaPdf(regF), 12, 289, { baseline: 'top' });
+            pdf.text('Página ' + p2 + ' de ' + total, 198, 289, { align: 'right', baseline: 'top' });
           }
           return pdf.output('datauristring').split(',')[1];
         });
