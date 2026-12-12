@@ -5000,6 +5000,10 @@
         .parte .pt-t td.c-falta { background: #fbd5d5; }
         .parte .pt-t td.c-def { background: #fde3b8; }
         .parte table.pt-mat th:not(:first-child), .parte table.pt-mat td:not(:first-child) { width: 16%; text-align: center; }
+        .parte .pt-duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; align-items: start; }
+        .parte .pt-duas .pt-t th { font-size: 8.5px; padding: 3px 3px; }
+        .parte .pt-duas .pt-t td { font-size: 9.5px; padding: 2px 4px; }
+        .parte .pt-duas table.pt-mat th:not(:first-child), .parte .pt-duas table.pt-mat td:not(:first-child) { width: 19%; }
         .parte .pt-anexo { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
         .parte .btn-baixar-anexo { margin-left: 2px; }
         .parte .pt-fecho { text-align: center; margin: 10px 0 8px; }
@@ -5082,12 +5086,22 @@
       function htmlSecaoMaterial(d) {
         var h = ptP('3. Material carga:', ''), algumaTabela = false, nSit = 0;
         if (d.situacoesInstalacoes && d.situacoesInstalacoes.length > 0) {
-          d.situacoesInstalacoes.forEach(function(sit) {
+          var sitsH = d.situacoesInstalacoes, iH = 0;
+          function comTabH(x) { return x && Array.isArray(x.materiais) && x.materiais.length > 0; }
+          function tituloSitH(sit) {
             var alterado = sit.status === 'com alteração';
-            h += '<p class="pt-sub"><b>' + escaparHtml(rotuloArea(sit.label)) + ' - ' + escaparHtml(sit.status) + (alterado && sit.obs ? ':' : '.') + '</b>' + (alterado && sit.obs ? ' ' + escaparHtml(sit.obs) : '') + '</p>';
-            nSit++;
-            if (Array.isArray(sit.materiais) && sit.materiais.length > 0) { h += htmlTabelaMaterialDoc(sit.materiais); algumaTabela = true; }
-          });
+            return '<p class="pt-sub"><b>' + escaparHtml(rotuloArea(sit.label)) + ' - ' + escaparHtml(sit.status) + (alterado && sit.obs ? ':' : '.') + '</b>' + (alterado && sit.obs ? ' ' + escaparHtml(sit.obs) : '') + '</p>';
+          }
+          while (iH < sitsH.length) {
+            var sH = sitsH[iH], pH = sitsH[iH + 1];
+            if (comTabH(sH) && comTabH(pH)) {
+              h += '<div class="pt-duas">' + tituloSitH(sH) + tituloSitH(pH) + htmlTabelaMaterialDoc(sH.materiais) + htmlTabelaMaterialDoc(pH.materiais) + '</div>';
+              algumaTabela = true; nSit += 2; iH += 2; continue;
+            }
+            h += tituloSitH(sH); nSit++;
+            if (comTabH(sH)) { h += htmlTabelaMaterialDoc(sH.materiais); algumaTabela = true; }
+            iH++;
+          }
         } else if (d.materialCarga) {
           d.materialCarga.split('\n').forEach(function(l) { if (l.indexOf('Situação') !== -1) h += ptP(l, ''); });
         }
@@ -6897,15 +6911,16 @@
                    } };
         }
         // tabela de bordas pretas: cols = fração; cab = [texto]; linhas = [[texto | {t, fundo, al, neg}]]
-        function itTabela(cols, cab, linhas, tamTab) {
+        function itTabela(cols, cab, linhas, tamTab, tamCab) {
           var tam = tamTab || Math.max(6, fs - 1);
           var soma = cols.reduce(function(a, b) { return a + b; }, 0);
           function larguras(w) { return cols.map(function(c) { return w * c / soma; }); }
           function est(c, ehCab) { return ehCab || (c && c.neg) ? 'bold' : 'normal'; }
+          function tm(ehCab) { return ehCab && tamCab ? tamCab : tam; }
           function altLinha(cels, lw, ehCab) {
             var m = 1;
-            cels.forEach(function(c, k) { var t = (c && c.t !== undefined) ? c.t : c; m = Math.max(m, quebrar(t, lw[k] - 2, tam, est(c, ehCab)).length); });
-            return m * LH(tam) + pad;
+            cels.forEach(function(c, k) { var t = (c && c.t !== undefined) ? c.t : c; m = Math.max(m, quebrar(t, lw[k] - 2, tm(ehCab), est(c, ehCab)).length); });
+            return m * LH(tm(ehCab)) + pad;
           }
           return { fatiar: function(w, espaco) {
                      var lw = larguras(w), acc = altLinha(cab, lw, true) + 1.2, n = 0;
@@ -6914,7 +6929,7 @@
                        if (acc + ah <= espaco) { acc += ah; n++; } else break;
                      }
                      if (n < 1 || n >= linhas.length) return null;
-                     return [itTabela(cols, cab, linhas.slice(0, n), tamTab), itTabela(cols, cab, linhas.slice(n), tamTab)];
+                     return [itTabela(cols, cab, linhas.slice(0, n), tamTab, tamCab), itTabela(cols, cab, linhas.slice(n), tamTab, tamCab)];
                    },
                    medir: function(w) {
                      var lw = larguras(w), h = altLinha(cab, lw, true);
@@ -6931,8 +6946,8 @@
                          if (fundo) { pdf.setFillColor(fundo[0], fundo[1], fundo[2]); pdf.rect(xx, yy, lw[k], h, 'F'); }
                          pdf.setDrawColor(BORDA[0], BORDA[1], BORDA[2]); pdf.setLineWidth(0.2); pdf.rect(xx, yy, lw[k], h, 'S');
                          var centro = ehCab || (c && (c.al === 'c' || c.neg));
-                         var ls = quebrar(t, lw[k] - 2, tam, est(c, ehCab));
-                         ls.forEach(function(ln, q) { tx(ln, centro ? xx + lw[k] / 2 : xx + 1, yy + pad / 2 + (c && c.vc ? Math.max(0, (h - pad - ls.length * LH(tam)) / 2) : 0) + q * LH(tam), tam, est(c, ehCab), (c && c.cor) || TEXTO, centro ? 'center' : null); });
+                         var tz = tm(ehCab), ls = quebrar(t, lw[k] - 2, tz, est(c, ehCab));
+                         ls.forEach(function(ln, q) { tx(ln, centro ? xx + lw[k] / 2 : xx + 1, yy + pad / 2 + (c && c.vc ? Math.max(0, (h - pad - ls.length * LH(tz)) / 2) : 0) + q * LH(tz), tz, est(c, ehCab), (c && c.cor) || TEXTO, centro ? 'center' : null); });
                          xx += lw[k];
                        });
                        yy += h;
@@ -7000,13 +7015,43 @@
               return [{ t: l.nome, neg: true }, l.vazio ? { t: '-', al: 'c' } : l.col[''].join('  ·  ')];
             })));
           } else {
-            add(itTabela([1.4, 1.6, 1.6, 1.6].concat(temSem ? [1.4] : []), ['Postos', '1º horário', '2º horário', '3º horário'].concat(temSem ? ['Sem horário'] : []),
+            add(itTabela([1.8, 1.6, 1.6, 1.6].concat(temSem ? [1.4] : []), ['Postos', '1º horário', '2º horário', '3º horário'].concat(temSem ? ['Sem horário'] : []),
               linhasG.map(function(l) {
                 var r = [{ t: l.nome, neg: true }, cel(l, '1'), cel(l, '2'), cel(l, '3')];
                 if (temSem) r.push(l.vazio ? { t: '-', al: 'c' } : cel(l, ''));
                 return r;
               })));
           }
+        }
+
+        // duas instalações lado a lado: cada lado = { tit: rótulo, obs: texto, linhas }
+        function itDuas(A, B, cont) {
+          var GAPC = 5, w2 = (W - GAPC) / 2, tz = Math.max(5.5, fs - 1.5), cabD = ['Item', 'Existente', 'Com alteração', 'Na falta'], colsD = [2.5, 1.45, 2.1, 1.3];
+          function tit(l) { return l ? itPar(l.tit, cont ? '' : l.obs, { esp: pad }) : null; }
+          function tab(l) { return l && l.linhas.length ? itTabela(colsD, cabD, l.linhas, tz, Math.max(5, tz - 0.9)) : null; }
+          function hTit() { return Math.max(A ? tit(A).medir(w2) : 0, B ? tit(B).medir(w2) : 0); }
+          function hLado(l) { var t = tab(l); return t ? t.medir(w2) : 0; }
+          return { fatiar: function(w, espaco) {
+                     var mx = Math.max(A ? A.linhas.length : 0, B ? B.linhas.length : 0), ht = hTit();
+                     for (var n = mx - 1; n >= 1; n--) {
+                       var a1 = A && { tit: A.tit, obs: A.obs, linhas: A.linhas.slice(0, n) }, b1 = B && { tit: B.tit, obs: B.obs, linhas: B.linhas.slice(0, n) };
+                       if (ht + Math.max(hLado(a1), hLado(b1)) + 0.6 > espaco) continue;
+                       var a2 = A && A.linhas.length > n ? { tit: A.tit + ' (continuação)', obs: '', linhas: A.linhas.slice(n) } : null;
+                       var b2 = B && B.linhas.length > n ? { tit: B.tit + ' (continuação)', obs: '', linhas: B.linhas.slice(n) } : null;
+                       if (!a2 && !b2) return null;
+                       return [itDuas(a1, b1, cont), itDuas(a2, b2, true)];
+                     }
+                     return null;
+                   },
+                   medir: function() { return hTit() + Math.max(hLado(A), hLado(B)) + 0.6; },
+                   desenhar: function(x, y) {
+                     var ht = hTit();
+                     [[A, x], [B, x + w2 + GAPC]].forEach(function(p) {
+                       if (!p[0]) return;
+                       tit(p[0]).desenhar(p[1], y, w2);
+                       var t = tab(p[0]); if (t) t.desenhar(p[1], y + ht, w2);
+                     });
+                   } };
         }
 
         // ---- 3 material carga ----
@@ -7017,12 +7062,18 @@
         var cabMat = ['Item', 'Existente', 'Com alteração', 'Na falta'], colsMat = [4, 1, 1.2, 1];
         var algumaTab = false, nSit = 0;
         if (d.situacoesInstalacoes && d.situacoesInstalacoes.length) {
-          d.situacoesInstalacoes.forEach(function(sit) {
+          var sits = d.situacoesInstalacoes, iS = 0;
+          function comTab(x) { return x && x.materiais && x.materiais.length; }
+          function ladoDe(sit) { var alt = sit.status === 'com alteração'; return { tit: rotuloArea(sit.label) + ' - ' + sit.status + (alt && sit.obs ? ':' : '.'), obs: alt && sit.obs ? sit.obs : '', linhas: linhasMat(sit.materiais) }; }
+          while (iS < sits.length) {
+            var sit = sits[iS], prox = sits[iS + 1];
+            if (comTab(sit) && comTab(prox)) { add(itDuas(ladoDe(sit), ladoDe(prox), false)); algumaTab = true; nSit += 2; iS += 2; continue; }
             var alt = sit.status === 'com alteração';
             add(itPar(rotuloArea(sit.label) + ' - ' + sit.status + (alt && sit.obs ? ':' : '.'), alt && sit.obs ? sit.obs : '', { esp: 1.6 }));
             nSit++;
-            if (sit.materiais && sit.materiais.length) { add(itTabela(colsMat, cabMat, linhasMat(sit.materiais))); algumaTab = true; }
-          });
+            if (comTab(sit)) { add(itTabela(colsMat, cabMat, linhasMat(sit.materiais))); algumaTab = true; }
+            iS++;
+          }
         } else if (d.materialCarga) {
           d.materialCarga.split('\n').forEach(function(l) { if (l.indexOf('Situação') !== -1) add(itPar(l, '')); });
         }
