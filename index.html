@@ -4979,80 +4979,42 @@
 
       // ===================== PARTE DE SERVIÇO (visualização / PDF em 1 página A4) =====================
       const ESTILO_PARTE = `
-        .parte { font-family: Roboto, Arial, sans-serif; color: #1c1c1c; font-size: 10.5px; line-height: 1.35; width: 100%; min-width: 680px; letter-spacing: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-align: left; }
+        .parte { font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 10.5px; line-height: 1.4; width: 100%; min-width: 680px; letter-spacing: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-align: left; }
         .parte *, .parte *::before, .parte *::after { box-sizing: border-box; }
-        .parte .ms { font-family: 'Material Symbols Outlined'; font-weight: 400; font-style: normal; font-size: 15px; line-height: 1; vertical-align: -3px; display: inline-block; white-space: nowrap; direction: ltr; letter-spacing: normal; text-transform: none; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; flex: none; }
-        .parte .p-head { display: flex; align-items: center; gap: 10px; padding-bottom: 4px; margin-bottom: 6px; }
-        .parte .p-org { font-size: 9.5px; font-weight: 700; letter-spacing: .6px; color: #2b4424; }
-        .parte .p-titulo { font-size: 13px; font-weight: 700; line-height: 1.25; }
-        .parte .p-chips { margin-left: auto; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; flex: none; }
-        .parte .chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px 1px 5px; border-radius: 10px; background: #d7e8cd; color: #121f0e; font-weight: 500; font-size: 9.5px; }
-        .parte .chip .ms { font-size: 13px; vertical-align: 0; }
-        .parte .p-recebi { background: #f2f5eb; border-left: 3px solid #3a6a35; padding: 4px 8px; border-radius: 4px; margin-bottom: 7px; display: flex; gap: 5px; align-items: flex-start; }
-        .parte .p-recebi .ms { color: #3a6a35; }
-        .parte .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
-        .parte .p-col { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-        .parte .sec { border: 1px solid #c3c8bb; border-radius: 6px; overflow: hidden; break-inside: avoid; }
-        .parte .sec-title { display: flex; align-items: center; gap: 5px; background: #e3eddc; color: #1f3a1a; font-weight: 700; font-size: 10px; padding: 3px 7px; }
-        .parte .sec-body { padding: 4px 7px; }
-        .parte .sec-body p { margin: 2px 0; }
-        .parte .kv { display: flex; gap: 4px; align-items: baseline; margin: 2px 0; }
-        .parte .kv .ms { color: #3a6a35; align-self: center; }
-        .parte .kv b { font-weight: 500; color: #43483f; }
-        .parte .g-top { display: flex; flex-wrap: wrap; gap: 4px 22px; }
-        .parte table.gt { width: 100%; border-collapse: collapse; margin: 4px 0 2px; }
-        .parte table.gt th { background: #e3eddc; font-size: 9.5px; padding: 2px 5px; border: 1px solid #c3c8bb; text-align: center; }
-        .parte table.gt td { border: 1px solid #c3c8bb; padding: 2px 5px; font-size: 10px; vertical-align: top; }
-        .parte table.gt td.pp { font-weight: 700; width: 24%; }
-        .parte table.gt td.g-vazio { color: #666; font-style: italic; }
-        .parte .p-guarn { margin-bottom: 7px; }
-        .parte .posto { margin: 4px 0 2px; }
-        .parte .posto .pn { font-weight: 700; display: flex; align-items: center; gap: 3px; }
-        .parte .posto .pn .ms { color: #3a6a35; }
-        .parte .posto .ml { padding-left: 18px; color: #222; }
-        .parte .st { display: flex; gap: 4px; align-items: flex-start; margin: 2px 0; }
-        .parte .st .ok { color: #2e7d32; }
-        .parte .st .warn { color: #b26a00; }
-        .parte .st .ms { align-self: flex-start; }
-        .parte table.mat { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-top: 4px; }
-        .parte .mat th { background: #f0f3ea; font-weight: 500; padding: 1.5px 4px; border: 1px solid #d3d8cb; text-align: center; }
-        .parte .mat td { padding: 1px 4px; border: 1px solid #e1e5da; text-align: center; }
-        .parte .mat td:first-child { text-align: left; }
-        .parte .mat tr:nth-child(even) td { background: #fafbf6; }
-        .parte .sub-label { display: flex; align-items: center; gap: 4px; font-weight: 500; color: #43483f; margin-top: 6px; }
-        .parte .tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
-        .parte .tag { background: #f0f3ea; border: 1px solid #d3d8cb; border-radius: 9px; padding: 0 6px; font-size: 9.5px; }
-        .parte .tag b { color: #2b4424; margin-left: 2px; }
-        .parte td.c-falta { background: #ffe3e0; color: #8c1d18; font-weight: 700; }
-        .parte td.c-def { background: #ffe9c7; color: #6b4400; font-weight: 700; }
-        .parte .txt { white-space: pre-wrap; margin: 1px 0; }
-        .parte .anexo-li { display: flex; align-items: center; gap: 4px; margin: 1px 0; }
-        .parte .anexo-li .ms { color: #3a6a35; }
-        .parte .p-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; break-inside: avoid; }
-        .parte .assin { text-align: center; border: 1px solid #c3c8bb; border-radius: 6px; padding: 5px 8px; font-size: 9.5px; line-height: 1.35; }
-        .parte .assin .lbl { font-weight: 700; letter-spacing: 1px; color: #2b4424; display: flex; align-items: center; justify-content: center; gap: 4px; }
-        .parte .assin .linha { border-top: 1px solid #000; margin: 44px 18px 3px; }
-        .parte .assin .carimbo { font-weight: 700; color: #2b4424; margin-top: 2px; }
-        .parte .assin .esp2 { height: 2.7em; }
-        .parte .assin .cod-verif { font-size: 8.5px; color: #555; margin-top: 2px; letter-spacing: .3px; }
-        .parte .assin .alt-info2 { margin-top: 4px; font-size: 8.5px; font-style: italic; color: #7a5000; line-height: 1.3; }
-        .parte .assin .nm { font-weight: 700; }
-        .parte .assin.digital .ms.sel { color: #3a6a35; font-size: 20px; vertical-align: 0; }
-        .parte .p-alts { margin-top: 8px; }
-        .parte .alt-bloco { margin: 2px 0 6px; break-inside: avoid; }
-        .parte .alt-cab { font-size: 9.5px; line-height: 1.35; }
-        .parte .alt-ultima { display: inline-block; background: #d7e8cd; color: #121f0e; border-radius: 8px; padding: 0 6px; font-size: 8.5px; font-weight: 500; }
-        .parte .alt-bloco ul { margin: 2px 0 0 14px; padding: 0; font-size: 9px; line-height: 1.3; columns: 2; column-gap: 14px; }
-        .parte .alt-bloco li { margin: 0 0 1px; break-inside: avoid; }
-        .parte .alt-info { margin-top: 3px; padding-top: 3px; border-top: 1px dashed #c3c8bb; font-size: 9px; color: #4a3000; }
-        .parte .alt-info .ms { font-size: 13px; vertical-align: -3px; margin-right: 2px; color: #b26a00; }
-        .parte .p-fotos { margin-top: 8px; }
+        .parte .ms { font-family: 'Material Symbols Outlined'; font-weight: 400; font-style: normal; font-size: 14px; line-height: 1; vertical-align: -3px; display: inline-block; white-space: nowrap; direction: ltr; letter-spacing: normal; text-transform: none; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; flex: none; }
+        .parte .pt-cab { display: flex; gap: 14px; align-items: stretch; margin-bottom: 8px; }
+        .parte .pt-cab-t { flex: 1; text-align: center; padding: 6px 4px; min-width: 0; }
+        .parte .pt-org { font-size: 11.5px; font-weight: 700; margin-bottom: 4px; }
+        .parte .pt-desc { font-size: 11px; line-height: 1.4; }
+        .parte .pt-visto { width: 150px; flex: none; border: 1px solid #000; text-align: center; padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between; min-height: 64px; font-size: 9.5px; }
+        .parte .pt-visto b { font-size: 10px; }
+        .parte .pt-p { margin: 0 0 5px; }
+        .parte .pt-sub { margin: 7px 0 3px; }
+        .parte .pt-l { margin: 0 0 3px; }
+        .parte table.pt-t { width: 100%; border-collapse: collapse; margin: 3px 0 8px; }
+        .parte .pt-t th { background: #e6e6e6; font-weight: 700; font-size: 10px; padding: 3px 5px; border: 1px solid #8c8c8c; text-align: center; }
+        .parte .pt-t td { border: 1px solid #8c8c8c; padding: 3px 5px; font-size: 10px; vertical-align: top; }
+        .parte .pt-t td.c { text-align: center; }
+        .parte .pt-t td.n { text-align: center; font-weight: 700; }
+        .parte .pt-t td.m { vertical-align: middle; }
+        .parte .pt-t td.c-falta { background: #fbd5d5; }
+        .parte .pt-t td.c-def { background: #fde3b8; }
+        .parte table.pt-mat th:not(:first-child), .parte table.pt-mat td:not(:first-child) { width: 16%; text-align: center; }
+        .parte .pt-anexo { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
+        .parte .btn-baixar-anexo { margin-left: 2px; }
+        .parte .pt-fecho { text-align: center; margin: 10px 0 8px; }
+        .parte .pt-ass { text-align: center; line-height: 1.4; font-size: 10px; margin-top: 4px; }
+        .parte .pt-ass .carimbo { font-weight: 700; font-style: italic; font-size: 9px; margin-bottom: 14px; }
+        .parte .pt-ass .nm { font-weight: 700; }
+        .parte .pt-ass .cod-verif { font-size: 8.5px; color: #555; margin-top: 3px; }
+        .parte .pt-ass .alt-info2 { margin-top: 4px; font-size: 8.5px; font-style: italic; color: #7a5000; }
+        .parte .pt-rod { margin-top: 10px; padding-top: 3px; border-top: 1px solid #bbb; font-size: 8.5px; color: #555; }
+        .parte .p-fotos { margin: 6px 0; }
         .parte .fotos { display: flex; flex-wrap: wrap; gap: 6px; }
-        .parte .foto { width: calc(25% - 5px); margin: 0; }
-        .parte .foto-box { height: 105px; border: 1px solid #d3d8cb; border-radius: 4px; background: #fafbf6; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #8d9387; }
+        .parte .foto { width: calc(33.3% - 4px); margin: 0; }
+        .parte .foto-box { height: 120px; border: 1px solid #bbb; background: #fafafa; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #888; }
         .parte .foto-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
         .parte .foto figcaption { font-size: 8.5px; color: #555; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 1px; }
-        .parte .btn-baixar-anexo { margin-left: auto; }
         .parte .no-print { }
       `;
 
@@ -5065,8 +5027,17 @@
         document.head.appendChild(st);
       }
 
-      function itemSecao(icone, titulo, corpo) {
-        return '<section class="sec"><div class="sec-title"><span class="ms">' + icone + '</span>' + titulo + '</div><div class="sec-body">' + corpo + '</div></section>';
+      function ptP(rot, val, cls) {
+        return '<p class="' + (cls || 'pt-p') + '"><b>' + escaparHtml(rot) + '</b>' + (val ? ' ' + escaparHtml(val) : '') + '</p>';
+      }
+      function ptLinhas(rot, texto, vazio) {
+        var ls = String(texto || '').split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+        if (ls.length <= 1) return ptP(rot, ls[0] || vazio);
+        return ptP(rot, '', 'pt-sub') + ls.map(function(l) { return '<p class="pt-l">' + escaparHtml(l) + '</p>'; }).join('');
+      }
+      function ptTabela(cab, linhas, cls) {
+        return '<table class="pt-t ' + (cls || '') + '"><thead><tr>' + cab.map(function(c) { return '<th>' + escaparHtml(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          linhas.map(function(r) { return '<tr>' + r.map(function(c) { return '<td class="' + (c.cls || '') + '">' + (c.html !== undefined ? c.html : escaparHtml(c.t)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
       }
 
       // "1º horário: " antes do militar (livros antigos, sem horário, ficam como eram)
@@ -5077,11 +5048,9 @@
 
       function htmlSecaoGuarnicao(d) {
         var ps = d.pessoalServico || {};
-        var h = '<div class="g-top"><div class="kv"><span class="ms">military_tech</span><b>Sargento de Dia:</b> ' + escaparHtml(ps.sgtDia || '-') + '</div>' +
-                '<div class="kv"><span class="ms">person</span><b>Cabo de Dia:</b> ' + escaparHtml(ps.cbDia || '-') + '</div></div>';
-        if (ps.semPlantao) return h + '<div class="kv"><span class="ms">person_off</span><b>Plantão:</b> Sem plantão</div>';
         var postos = ps.listaPostos || [];
-        if (!postos.length) return h;
+        var h = ptP('2. Guarnição de serviço:', 'Sargento de Dia: ' + (ps.sgtDia || '-') + '; Cabo de Dia: ' + (ps.cbDia || '-') + (ps.semPlantao ? '; Sem plantão.' : (postos.length ? '; Plantões:' : '.')));
+        if (ps.semPlantao || !postos.length) return h;
         var linhas = postos.map(function(posto) {
           var mils = (ps.plantoes && ps.plantoes[posto]) || [];
           var col = { '1': [], '2': [], '3': [], '': [] };
@@ -5091,80 +5060,66 @@
           });
           return { nome: posto.replace(/^Plantão (ao|à|aos|às|do|da|de) /i, '').replace(/^Plantão /i, ''), col: col, vazio: !mils.length };
         });
-        var temSem = linhas.some(function(l) { return l.col[''].length; });
-        var cab = '<tr><th>Plantão</th><th>1º horário</th><th>2º horário</th><th>3º horário</th>' + (temSem ? '<th>Sem horário</th>' : '') + '</tr>';
-        var corpo = linhas.map(function(l) {
-          if (l.vazio) return '<tr><td class="pp">' + escaparHtml(l.nome) + '</td><td colspan="' + (temSem ? 4 : 3) + '" class="g-vazio">Nenhum militar escalado</td></tr>';
-          return '<tr><td class="pp">' + escaparHtml(l.nome) + '</td>' + ['1', '2', '3'].concat(temSem ? [''] : []).map(function(k) { return '<td>' + l.col[k].join('<br>') + '</td>'; }).join('') + '</tr>';
-        }).join('');
-        return h + '<table class="gt">' + cab + corpo + '</table>';
+        var temSem = linhas.some(function(l) { return l.col[''].length || l.vazio; });
+        var algumHorario = linhas.some(function(l) { return l.col['1'].length || l.col['2'].length || l.col['3'].length; });
+        function cel(l, k) { var t = l.col[k].join('<br>'); return t ? { html: t } : { t: '-', cls: 'c' }; }
+        if (!algumHorario) {
+          return h + ptTabela(['Postos', 'Militares'], linhas.map(function(l) { return [{ t: l.nome, cls: 'n' }, l.vazio ? { t: '-', cls: 'c' } : { html: l.col[''].join(' · ') }]; }));
+        }
+        return h + ptTabela(['Postos', '1º horário', '2º horário', '3º horário'].concat(temSem ? ['Sem horário'] : []), linhas.map(function(l) {
+          var r = [{ t: l.nome, cls: 'n' }, cel(l, '1'), cel(l, '2'), cel(l, '3')];
+          if (temSem) r.push(l.vazio ? { t: '-', cls: 'c' } : cel(l, ''));
+          return r;
+        }));
       }
 
       function htmlTabelaMaterialDoc(mats) {
-        var t = '<table class="mat"><thead><tr><th style="text-align:left">Item</th><th>Qtd existente</th><th>Qtd c/ alteração</th><th>Qtd na falta</th></tr></thead><tbody>';
-        mats.forEach(function(item) {
-          t += '<tr><td>' + escaparHtml(item.nome) + '</td><td>' + (item.temExistente ? (item.existente || 0) : '-') + '</td><td>' + (item.alteracao || 0) + '</td><td>' + (item.falta || 0) + '</td></tr>';
-        });
-        return t + '</tbody></table>';
+        return ptTabela(['Item', 'Existente', 'Com alteração', 'Na falta'], mats.map(function(item) {
+          return [{ t: item.nome }, { t: String(item.temExistente ? (item.existente || 0) : '-'), cls: 'c' }, { t: String(item.alteracao || 0), cls: 'c' }, { t: String(item.falta || 0), cls: 'c' }];
+        }), 'pt-mat');
       }
 
       function htmlSecaoMaterial(d) {
-        var h = '';
-        var algumaTabela = false;
+        var h = ptP('3. Material carga:', ''), algumaTabela = false, nSit = 0;
         if (d.situacoesInstalacoes && d.situacoesInstalacoes.length > 0) {
           d.situacoesInstalacoes.forEach(function(sit) {
             var alterado = sit.status === 'com alteração';
-            h += '<div class="st"><span class="ms ' + (alterado ? 'warn' : 'ok') + '">' + (alterado ? 'warning' : 'check_circle') + '</span>' +
-                 '<span><b>' + escaparHtml(rotuloArea(sit.label)) + ':</b> ' + escaparHtml(sit.status) + (alterado && sit.obs ? ' - ' + escaparHtml(sit.obs) : '') + '</span></div>';
-            if (Array.isArray(sit.materiais) && sit.materiais.length > 0) {
-              h += htmlTabelaMaterialDoc(sit.materiais);
-              algumaTabela = true;
-            }
+            h += '<p class="pt-sub"><b>' + escaparHtml(rotuloArea(sit.label)) + ' - ' + escaparHtml(sit.status) + (alterado && sit.obs ? ':' : '.') + '</b>' + (alterado && sit.obs ? ' ' + escaparHtml(sit.obs) : '') + '</p>';
+            nSit++;
+            if (Array.isArray(sit.materiais) && sit.materiais.length > 0) { h += htmlTabelaMaterialDoc(sit.materiais); algumaTabela = true; }
           });
         } else if (d.materialCarga) {
-          d.materialCarga.split('\n').forEach(function(l) {
-            if (l.indexOf('Situação') !== -1) h += '<div class="st"><span class="ms ok">check_circle</span><span><b>' + escaparHtml(l) + '</b></span></div>';
-          });
+          d.materialCarga.split('\n').forEach(function(l) { if (l.indexOf('Situação') !== -1) h += ptP(l, ''); });
         }
-
         // Livros antigos tinham uma única tabela de material para toda a subunidade
         if (!algumaTabela) {
           var mats = (d.pessoalServico && d.pessoalServico.materiaisPersonalizados) ? d.pessoalServico.materiaisPersonalizados : itensMaterialPadrao1Bo;
           if (mats && mats.length > 0) h += htmlTabelaMaterialDoc(mats);
         }
-
         if (d.materiaisManutencao && d.materiaisManutencao.length > 0) {
-          h += '<div class="sub-label"><span class="ms">handyman</span>Material de Faxina</div>' +
-               '<table class="mat"><thead><tr><th style="text-align:left">Item</th><th>Existente</th><th>Na falta</th><th>Com defeito</th></tr></thead><tbody>';
-          d.materiaisManutencao.forEach(function(item) {
-            var f = parseInt(item.falta, 10) || 0, df = parseInt(item.defeito, 10) || 0;
-            h += '<tr><td>' + escaparHtml(item.nome) + '</td><td>' + (item.existente || 0) + '</td>' +
-                 '<td' + (f > 0 ? ' class="c-falta"' : '') + '>' + f + '</td><td' + (df > 0 ? ' class="c-def"' : '') + '>' + df + '</td></tr>';
-          });
-          h += '</tbody></table>';
+          h += ptP(String.fromCharCode(65 + nSit) + ') Material de faxina:', '', 'pt-sub') +
+            ptTabela(['Item', 'Existente', 'Na falta', 'Com defeito'], d.materiaisManutencao.map(function(item) {
+              var f = parseInt(item.falta, 10) || 0, df = parseInt(item.defeito, 10) || 0;
+              return [{ t: item.nome }, { t: String(item.existente || 0), cls: 'c' }, { t: String(f), cls: 'c' + (f > 0 ? ' c-falta' : '') }, { t: String(df), cls: 'c' + (df > 0 ? ' c-def' : '') }];
+            }), 'pt-mat');
         }
         return h;
       }
 
-      // Situação dos armários (só em livros que têm o campo)
+      // 4.1 Armários (só em livros que têm o campo)
       function htmlArmariosDoc(d) {
         if (!d.armarios) return '';
         var g = gruposArmarios(d.armarios);
-        if (g.length === 0) {
-          return '<div class="kv" style="margin-top:4px"><span class="ms">lock_open</span><b>Situação dos Armários:</b> sem alteração</div>';
-        }
-        return '<div class="kv" style="margin-top:4px"><span class="ms">lock_open</span><b>Situação dos Armários:</b> com alteração</div>' +
-          g.map(function(x) { return '<div class="txt"><b>' + escaparHtml(x.rotulo) + ' (' + x.itens.length + '):</b> ' + escaparHtml(x.itens.join(', ')) + '.</div>'; }).join('');
+        return ptP('4.1. Armários:', g.length ? 'com alteração. ' + g.map(function(x) { return x.rotulo + ' (' + x.itens.length + '): ' + x.itens.join(', ') + '.'; }).join(' ') : 'sem alteração.');
       }
 
-      function htmlSecaoAnexos(d) {
+      function htmlSecaoAnexos(d, num) {
         if (!d.anexos || d.anexos.length === 0) return '';
-        var corpo = '';
-        d.anexos.forEach(function(a) {
-          corpo += '<div class="anexo-li"><span class="ms">draft</span><span>' + escaparHtml(a.nome) + ' (' + formatarTamanho(a.tamanho || 0) + ')</span>' +
-                   '<button type="button" class="btn-baixar-anexo no-print" data-id="' + escaparHtml(a.id) + '" onclick="baixarAnexo(this)">Baixar</button></div>';
-        });
-        return itemSecao('attach_file', '09. Anexos', corpo);
+        var corpo = d.anexos.map(function(a) {
+          return '<span class="pt-anexo"><span class="ms">draft</span>' + escaparHtml(a.nome) + ' (' + formatarTamanho(a.tamanho || 0) + ')' +
+                 '<button type="button" class="btn-baixar-anexo no-print" data-id="' + escaparHtml(a.id) + '" onclick="baixarAnexo(this)">Baixar</button></span>';
+        }).join('');
+        return '<p class="pt-p"><b>' + num + '. Anexos:</b> ' + corpo + '</p>';
       }
 
       function ehImagemExibivel(a) {
@@ -5172,21 +5127,15 @@
         return ['image/jpeg', 'image/png', 'image/gif', 'image/webp'].indexOf(mime) !== -1;
       }
 
-      // fotosLocais (opcional): [{nome, dataUrl}] já em memória (usadas ao gerar o PDF logo após o registro)
       // Histórico de edições do livro: data/hora, motivo e resumo do que mudou (a última vale como assinatura)
-      function htmlSecaoAlteracoes(d) {
+      function htmlSecaoAlteracoes(d, num) {
         var alts = d.alteracoes || [];
         if (alts.length === 0) return '';
-        var corpo = '';
-        alts.forEach(function(a, i) {
-          corpo += '<div class="alt-bloco"><div class="alt-cab"><b>' + (i + 1) + 'ª alteração · ' + escaparHtml(a.em) + '</b>' +
-            (a.motivo ? ' — ' + escaparHtml(a.motivo) : '') +
-            (i === alts.length - 1 ? ' <span class="alt-ultima">vale como assinatura</span>' : '') + '</div>';
-          var res = a.resumo || [];
-          if (res.length > 0) corpo += '<ul>' + res.map(function(r) { return '<li>' + escaparHtml(r) + '</li>'; }).join('') + '</ul>';
-          corpo += '</div>';
-        });
-        return '<div class="p-alts">' + itemSecao('edit_note', 'Alterações do livro', corpo) + '</div>';
+        return '<div class="p-alts">' + ptP(num + '. Alterações posteriores ao registro:', '', 'pt-sub') +
+          ptTabela(['Data e hora', 'Motivo e resumo'], alts.map(function(a, i) {
+            var res = (a.resumo || []).join('; ');
+            return [{ t: a.em, cls: 'c m' }, { t: (a.motivo ? a.motivo + '. ' : '') + res + (res ? '.' : '') + (i === alts.length - 1 ? ' (vale como assinatura)' : '') }];
+          })) + '</div>';
       }
 
       function htmlSecaoFotos(d, fotosLocais) {
@@ -5206,7 +5155,7 @@
           });
         }
         corpo += '</div>';
-        return '<div class="p-fotos">' + itemSecao('photo_library', 'Fotos anexas', corpo) + '</div>';
+        return '<div class="p-fotos">' + ptP('Fotos anexas:', '', 'pt-sub') + corpo + '</div>';
       }
 
       // Busca cada foto no Drive (via servidor) e a embute como data URI; devolve uma Promise
@@ -5236,52 +5185,48 @@
 
       function gerarHtmlParte(livro, opcoes) {
         var d = livro.dadosJson;
+        var ps = d.pessoalServico || {};
         var nomeUpper = escaparHtml((d.nomeEntrando || d.caboEntrante || '').toUpperCase());
         var grad = escaparHtml(d.gradEntrando || '');
-        var sgtDiaFormatado = escaparHtml(formatarSgtDia(d.pessoalServico ? d.pessoalServico.sgtDia : ''));
-        var linha2Sgt = escaparHtml(obterTextoLinha1SgtDia(d.subunidade));
-        var dataHora = escaparHtml(d.dataHoraRegistro || livro.data || '');
+        var sgtDiaFormatado = escaparHtml(formatarSgtDia(ps.sgtDia || ''));
+        var linha2Sgt = escaparHtml(obterTextoLinha1SgtDia(d.subunidade).replace(/^Sargento de Dia\s+(da|do|de)\s+/i, 'Sgt Dia ').replace(/^Sargento de Dia/i, 'Sgt Dia'));
+        var dataHora = d.dataHoraRegistro || livro.data || '';
         var alteracoes = d.alteracoes || [];
+        var regOrig = d.registroOriginal || livro.data || dataHora;
         var infoAlteracao = alteracoes.length > 0
-          ? '<div class="alt-info2">Assinatura válida desde a última alteração (' + alteracoes.length + (alteracoes.length === 1 ? ' alteração' : ' alterações') + ')<br>Registro original: ' + escaparHtml(d.registroOriginal || livro.data || '') + '</div>'
+          ? '<div class="alt-info2">Assinatura válida desde a última alteração (' + alteracoes.length + (alteracoes.length === 1 ? ' alteração' : ' alterações') + ')</div>'
           : '';
-        var sub = escaparHtml(d.subunidade || '');
-        var textoServicoMin = d.dataServicoText ? (d.dataServicoText.charAt(0).toLowerCase() + d.dataServicoText.slice(1)) : '';
+        var sub = d.subunidade || '';
         var textoPassagem = d.caboPassagem || ((d.gradPassagem ? d.gradPassagem + ' ' : '') + (d.nomePassagem || ''));
-
-        var area = (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' - ' + d.areaExternaObs : '');
-        var txt = function(v, padrao) { return '<div class="txt">' + escaparHtml(v || padrao) + '</div>'; };
-
-        var secGuarnicao = itemSecao('groups', '01. Guarnição de serviço', htmlSecaoGuarnicao(d));
-        var colEsq =
-          itemSecao('cleaning_services', '03. Conservação das instalações', txt(d.limpezaConservacao, 'Em condições.') + htmlArmariosDoc(d)) +
-          itemSecao('bedtime', '04. Pernoite de militares', txt(d.pernoite, 'Não houve.')) +
-          itemSecao('medical_services', '05. Visita médica', txt(d.visitaMedica, 'Não houve.')) +
-          itemSecao('yard', '06. Manutenção da área externa', txt(area, 'Sem alteração.')) +
-          itemSecao('report', '07. Ocorrências', txt(d.ocorrencias, 'Sem alteração.')) +
-          (d.cautelas && d.cautelas.length ? itemSecao('assignment_return', 'Cautelas de material', '<div class="txt">' + textoCautelasLivro(d.cautelas).map(escaparHtml).join('<br>') + '</div>') : '');
-
-        var colDir =
-          itemSecao('inventory_2', '02. Material carga', htmlSecaoMaterial(d)) +
-          itemSecao('swap_horiz', '08. Passagem de serviço', '<div class="txt">Fiz ao ' + escaparHtml(textoPassagem) + ' com todas as alterações, informações e ordens em vigor.</div>' + (d.passagemChecklist ? '<div class="txt" style="margin-top:4px">' + textoChecklistLivro(d.passagemChecklist).map(escaparHtml).join('<br>') + '</div>' : '')) +
-          htmlSecaoAnexos(d);
-
-        return '<div class="parte">' +
-            '<div class="p-head">' +
-              '<div><div class="p-org">21º GRUPO DE ARTILHARIA DE CAMPANHA</div>' +
-              '<div class="p-titulo">Parte relativa ao serviço de Cabo de Dia da ' + sub + ' no ' + escaparHtml(textoServicoMin) + '</div></div>' +
-              '<div class="p-chips"><span class="chip"><span class="ms">apartment</span>' + sub + '</span>' +
-              '<span class="chip"><span class="ms">' + (alteracoes.length > 0 ? 'edit' : 'schedule') + '</span>' + (alteracoes.length > 0 ? 'Alterado em ' : '') + dataHora + '</span></div>' +
-            '</div>' +
-            '<div class="p-recebi"><span class="ms">login</span><span>Recebi o serviço de Cb Dia do ' + escaparHtml(d.caboSaindo || '') + ' com todas as alterações, informações e ordens em vigor.</span></div>' +
-            '<div class="p-guarn">' + secGuarnicao + '</div><div class="p-grid"><div class="p-col">' + colEsq + '</div><div class="p-col">' + colDir + '</div></div>' +
-            (opcoes && opcoes.semFotos ? '' : htmlSecaoFotos(d, opcoes && opcoes.fotosLocais)) +
-            htmlSecaoAlteracoes(d) +
-            '<div class="p-foot">' +
-              '<div class="assin"><div class="lbl"><span class="ms">visibility</span>VISTO</div><div class="linha"></div><div class="nm">' + sgtDiaFormatado + '</div><div>' + linha2Sgt + '</div></div>' +
-              '<div class="assin digital"><div class="lbl"><span class="ms sel">verified</span>ASSINADO DIGITALMENTE</div><div class="carimbo">' + dataHora + '</div><div class="esp2"></div><div class="nm">' + nomeUpper + ' - ' + grad + '</div><div>Cabo de Dia da ' + sub + '</div>' + (d.codigoVerificacao ? '<div class="cod-verif">Código de verificação: <b>' + escaparHtml(d.codigoVerificacao) + '</b></div>' : '') + infoAlteracao + '</div>' +
-            '</div>' +
+        var area = (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '');
+        var mDia = /(\d{2})\/(\d{2})\/(\d{4})/.exec(regOrig), hora = (/(\d{2}:\d{2}:\d{2})/.exec(dataHora) || [])[1] || '';
+        var fecho = mDia ? 'Em ' + mDia[1] + ' de ' + NOMES_MES_MIN[parseInt(mDia[2], 10) - 1] + ' de ' + mDia[3] + '.' : '';
+        var nItem = 10;
+        var anexos = htmlSecaoAnexos(d, 10);
+        if (anexos) nItem = 11;
+        var h = '<div class="parte">' +
+          '<div class="pt-cab"><div class="pt-cab-t"><div class="pt-org">21º GRUPO DE ARTILHARIA DE CAMPANHA</div>' +
+          '<div class="pt-desc">' + escaparHtml('Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub) + ' ' + periodoServicoParte(d.dataServicoText) + '.') + '</div></div>' +
+          '<div class="pt-visto"><b>VISTO</b><div><b>' + sgtDiaFormatado + '</b><br>' + linha2Sgt + '</div></div></div>' +
+          ptP('1. Recebimento do serviço:', 'Recebi o serviço de Cb Dia da ' + sub + ' do ' + (d.caboSaindo || '') + ' com todas as alterações, informações e ordens em vigor.') +
+          htmlSecaoGuarnicao(d) + htmlSecaoMaterial(d) +
+          ptP('4. Conservação das instalações:', d.limpezaConservacao || 'Em condições.') + htmlArmariosDoc(d) +
+          ptP('5. Pernoite de militares:', d.pernoite || 'Não houve.') +
+          ptLinhas('6. Visita médica:', d.visitaMedica, 'Não houve.') +
+          ptP('7. Manutenção da área externa:', area) +
+          ptP('8. Ocorrências:', d.ocorrencias || 'Sem alteração.') +
+          (d.cautelas && d.cautelas.length ? ptP('8.1. Cautelas de material:', '', 'pt-sub') + textoCautelasLivro(d.cautelas).map(function(l) { return '<p class="pt-l">' + escaparHtml(l) + '</p>'; }).join('') : '') +
+          ptP('9. Passagem de serviço:', 'Fiz ao ' + textoPassagem + ' com todas as alterações, informações e ordens em vigor.') +
+          (d.passagemChecklist ? textoChecklistLivro(d.passagemChecklist).map(function(l) { return '<p class="pt-l" style="padding-left:18px">' + escaparHtml(l) + '</p>'; }).join('') : '') +
+          anexos +
+          (opcoes && opcoes.semFotos ? '' : htmlSecaoFotos(d, opcoes && opcoes.fotosLocais)) +
+          htmlSecaoAlteracoes(d, nItem) +
+          (fecho ? '<div class="pt-fecho">' + escaparHtml(fecho) + '</div>' : '') +
+          '<div class="pt-ass"><div class="carimbo">ASSINADO DIGITALMENTE' + (hora ? ' ÀS ' + escaparHtml(hora) : '') + '</div><div class="nm">' + nomeUpper + ' - ' + grad + '</div><div>Cb Dia ' + escaparHtml(sub) + '</div>' +
+          (d.codigoVerificacao ? '<div class="cod-verif">Código de verificação: <b>' + escaparHtml(d.codigoVerificacao) + '</b></div>' : '') + infoAlteracao + '</div>' +
+          '<div class="pt-rod">Registrado em ' + escaparHtml(regOrig) + (alteracoes.length ? ' · Alterado em ' + escaparHtml(dataHora) : '') + (d.codigoVerificacao ? ' · Código de autenticação ' + escaparHtml(d.codigoVerificacao) : '') + '</div>' +
           '</div>';
+        return h;
       }
 
       // Topo do visualizador: chip da subunidade, título curto e situação da assinatura
@@ -6918,7 +6863,8 @@
         function dia(n) { return n === 1 ? '1º' : String(n); }
         return 'do dia ' + dia(d1) + (mes1 !== mes2 ? ' de ' + meses[mes1] : '') + (ano1 !== ano2 ? ' de ' + ano1 : '') + ' para o dia ' + dia(d2) + ' de ' + meses[mes2] + ' de ' + ano2;
       }
-      function montarBlocosParte(pdf, d, fotos, fs, ff) {
+      function montarBlocosParte(pdf, d, fotos, fs, ff, pad) {
+        pad = pad || 1.8;
         var X0 = 12, W = 186;
         var BANDA = [230, 230, 230], BORDA = [140, 140, 140], TEXTO = [17, 17, 17];
         var mm = 0.3528;
@@ -6935,7 +6881,7 @@
         // parágrafo: rótulo em negrito + texto normal (recuo opcional)
         function itPar(rot, val, o) {
           o = o || {};
-          var ind = o.ind || 0, tam = o.tam || fs, esp = o.esp === undefined ? 1.1 : o.esp;
+          var ind = o.ind || 0, tam = o.tam || fs, esp = o.esp === undefined ? pad * 0.6 : o.esp;
           function linhas(w) { return quebrar((rot ? rot + ' ' : '') + (val || ''), w - ind, tam); }
           return { cola: !val, medir: function(w) { return LH(tam) * linhas(w).length + esp; },
                    desenhar: function(x, y, w) {
@@ -6959,7 +6905,7 @@
           function altLinha(cels, lw, ehCab) {
             var m = 1;
             cels.forEach(function(c, k) { var t = (c && c.t !== undefined) ? c.t : c; m = Math.max(m, quebrar(t, lw[k] - 2, tam, est(c, ehCab)).length); });
-            return m * LH(tam) + 1.8;
+            return m * LH(tam) + pad;
           }
           return { fatiar: function(w, espaco) {
                      var lw = larguras(w), acc = altLinha(cab, lw, true) + 1.2, n = 0;
@@ -6973,7 +6919,7 @@
                    medir: function(w) {
                      var lw = larguras(w), h = altLinha(cab, lw, true);
                      linhas.forEach(function(r) { h += altLinha(r, lw, false); });
-                     return h + 2.2;
+                     return h + pad * 1.2;
                    },
                    desenhar: function(x, y, w) {
                      var lw = larguras(w), yy = y;
@@ -6986,7 +6932,7 @@
                          pdf.setDrawColor(BORDA[0], BORDA[1], BORDA[2]); pdf.setLineWidth(0.2); pdf.rect(xx, yy, lw[k], h, 'S');
                          var centro = ehCab || (c && (c.al === 'c' || c.neg));
                          var ls = quebrar(t, lw[k] - 2, tam, est(c, ehCab));
-                         ls.forEach(function(ln, q) { tx(ln, centro ? xx + lw[k] / 2 : xx + 1, yy + 0.9 + (c && c.vc ? Math.max(0, (h - 1.8 - ls.length * LH(tam)) / 2) : 0) + q * LH(tam), tam, est(c, ehCab), (c && c.cor) || TEXTO, centro ? 'center' : null); });
+                         ls.forEach(function(ln, q) { tx(ln, centro ? xx + lw[k] / 2 : xx + 1, yy + pad / 2 + (c && c.vc ? Math.max(0, (h - pad - ls.length * LH(tam)) / 2) : 0) + q * LH(tam), tam, est(c, ehCab), (c && c.cor) || TEXTO, centro ? 'center' : null); });
                          xx += lw[k];
                        });
                        yy += h;
@@ -7200,13 +7146,15 @@
           // prefere 1 folha com letra legível (>= 8,5); senão usa a maior letra que cabe em 2 folhas (frente e verso)
           [[10.5, 9.5, 1], [10.5, 6.5, 2]].forEach(function(cfg) {
             for (var fs = cfg[0]; fs >= cfg[1] && !escolha; fs -= 0.25) {
-              for (var k = 0, fat = [1, 0.75, 0.55]; k < fat.length && !escolha; k++) {
-                var dist = distribuirBlocosParte(montarBlocosParte(pdf, d, fotos, fs, fat[k]));
-                if (dist.paginas <= cfg[2]) escolha = dist;
+              for (var pi = 0, pads = cfg[2] === 1 ? [1.8, 1.3, 0.9] : [1.8, 1.3, 0.9, 0.6]; pi < pads.length && !escolha; pi++) {
+                for (var k = 0, fat = [1, 0.75, 0.55]; k < fat.length && !escolha; k++) {
+                  var dist = distribuirBlocosParte(montarBlocosParte(pdf, d, fotos, fs, fat[k], pads[pi]));
+                  if (dist.paginas <= cfg[2]) escolha = dist;
+                }
               }
             }
           });
-          if (!escolha) escolha = distribuirBlocosParte(montarBlocosParte(pdf, d, [], 6, 0.55));
+          if (!escolha) escolha = distribuirBlocosParte(montarBlocosParte(pdf, d, [], 6, 0.55, 0.5));
           var total = escolha.paginas;
           for (var p = 1; p < total; p++) pdf.addPage();
           var tituloCont = 'Parte do serviço de Cabo de Dia da ' + (d.subunidade || '') + ' (continuação)';
