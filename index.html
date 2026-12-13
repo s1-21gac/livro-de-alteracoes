@@ -2852,7 +2852,7 @@
               <div class="md-field"><input type="date" id="punTermino" onchange="punModalCalc('termino')"><label for="punTermino">Término</label></div>
               <div class="md-field"><input type="date" id="punLiberdade" readonly tabindex="-1"><label for="punLiberdade">Liberdade</label></div>
             </div>
-            <div class="md-field"><input type="text" id="punBoletim" placeholder=" " maxlength="40"><label for="punBoletim">Boletim</label></div>
+            <div class="md-field"><input type="text" id="punBoletim" inputmode="numeric" pattern="[0-9]*" placeholder=" " maxlength="6" oninput="this.value = soDigitos(this.value)"><label for="punBoletim">Boletim (nº do BI)</label></div>
           </div>
           <div class="md-field"><input type="text" id="punMotivo" placeholder=" " maxlength="200"><label for="punMotivo">Motivo (opcional)</label></div>
           <div class="md-field"><input type="text" id="punQuem" placeholder=" " autocomplete="off" maxlength="60" oninput="buscarQuemPun(this.value)" onfocus="buscarQuemPun(this.value)"><label for="punQuem">Quem está fazendo o ajuste (escolha na lista)</label></div>
@@ -5147,11 +5147,15 @@
             '<td data-label="Início"><input type="date" class="pun-d" value="' + escaparHtml(p.inicio || '') + '" onchange="punidoCampo(' + idx + ', \'inicio\', this.value)"></td>' +
             '<td data-label="Término"><input type="date" class="pun-d" id="punTerm' + idx + '" value="' + escaparHtml(p.termino || '') + '" onchange="punidoCampo(' + idx + ', \'termino\', this.value)"></td>' +
             '<td data-label="Liberdade (dia seguinte)"><input type="date" class="pun-d" id="punLib' + idx + '" value="' + escaparHtml(isoMaisDias(p.termino, 1)) + '" readonly tabindex="-1" aria-label="Data de liberdade (calculada)"></td>' +
-            '<td data-label="Boletim"><input type="text" placeholder="Ex.: BI nº 123" value="' + escaparHtml(p.boletim || '') + '" oninput="punidoCampo(' + idx + ', \'boletim\', this.value)"></td>' +
+            '<td data-label="Boletim (nº do BI)"><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Ex.: 123" value="' + escaparHtml(soDigitos(p.boletim)) + '" oninput="this.value = soDigitos(this.value); punidoCampo(' + idx + ', \'boletim\', this.value)"></td>' +
             '<td><button type="button" class="btn-remover-militar" onclick="removerPunido(' + idx + ')" title="Remover"><span class="icon">close</span></button></td>';
           tbody.appendChild(tr);
         });
       }
+
+      function soDigitos(v) { return String(v === undefined || v === null ? '' : v).replace(/\D/g, '').slice(0, 6); }
+      // "BI nº 123" no livro (aceita valores antigos escritos por extenso)
+      function rotuloBI(b) { var n = soDigitos(b); return n ? 'BI nº ' + n : String(b || '').trim(); }
 
       function punidoCampo(i, campo, v) {
         var p = punidosListaAtiva[i]; if (!p) return;
@@ -5175,7 +5179,7 @@
       function obterPunidos() {
         if (document.querySelector('input[name="punidosStatus"]:checked').value === 'Não há.') return [];
         return punidosListaAtiva.filter(function(p) { return String(p.nome || '').trim(); }).map(function(p) {
-          return { pg: p.pg, nome: String(p.nome).trim(), tipo: p.tipo, dias: parseInt(p.dias, 10) || 0, inicio: p.inicio || '', termino: p.termino || '', liberdade: isoMaisDias(p.termino, 1), boletim: String(p.boletim || '').trim() };
+          return { pg: p.pg, nome: String(p.nome).trim(), tipo: p.tipo, dias: parseInt(p.dias, 10) || 0, inicio: p.inicio || '', termino: p.termino || '', liberdade: isoMaisDias(p.termino, 1), boletim: soDigitos(p.boletim) };
         });
       }
 
@@ -5225,7 +5229,7 @@
         var sub = d.subunidade || '';
         return ls.map(function(p, i) {
           var aj = acoes ? ajusteDoPunido(sub, p) : null;
-          var meta = [p.inicio ? dataBr(p.inicio).slice(0, 5) + (p.termino ? ' a ' + dataBr(p.termino).slice(0, 5) : '') : '', p.termino ? 'liberdade ' + dataBr(p.liberdade || isoMaisDias(p.termino, 1)).slice(0, 5) : '', p.boletim || ''].filter(Boolean).join(' · ');
+          var meta = [p.inicio ? dataBr(p.inicio).slice(0, 5) + (p.termino ? ' a ' + dataBr(p.termino).slice(0, 5) : '') : '', p.termino ? 'liberdade ' + dataBr(p.liberdade || isoMaisDias(p.termino, 1)).slice(0, 5) : '', p.boletim ? rotuloBI(p.boletim) : ''].filter(Boolean).join(' · ');
           return '<div class="tl-pun' + (aj && aj.acao === 'excluir' ? ' exc' : '') + '"><div class="tl-pun-t"><div>' + (i + 1) + '. ' + escaparHtml(p.pg + ' ' + p.nome) + ' — ' + escaparHtml(p.tipo) + (p.dias ? ', ' + p.dias + (p.dias === 1 ? ' dia' : ' dias') : '') + '</div><small>' + escaparHtml(meta) + '</small>' +
             (aj ? '<span class="tl-pun-tag">' + (aj.acao === 'excluir' ? 'Excluída dos próximos livros' : 'Ajustada para os próximos livros') + ' · ' + escaparHtml(String(aj.quando).slice(0, 10)) + '</span>' : '') + '</div>' +
             (acoes ? '<button type="button" class="tl-pun-m no-print" aria-label="Opções da punição" title="Opções" onclick="menuPunido(' + i + ', event)"><span class="icon">more_horiz</span></button>' : '') + '</div>';
@@ -5273,7 +5277,7 @@
           document.getElementById('punDias').value = p.dias || '';
           document.getElementById('punInicio').value = p.inicio || '';
           document.getElementById('punTermino').value = p.termino || '';
-          document.getElementById('punBoletim').value = p.boletim || '';
+          document.getElementById('punBoletim').value = soDigitos(p.boletim);
           if (modo === 'encerrar') {
             var h = hojeISO();
             document.getElementById('punTermino').value = h;
@@ -5321,7 +5325,7 @@
         if (punAtual.acao === 'editar') {
           var term = document.getElementById('punTermino').value;
           if (!term) { st.innerText = 'Informe a data de término.'; return; }
-          info.dados = { tipo: document.getElementById('punTipo').value, dias: parseInt(document.getElementById('punDias').value, 10) || 0, inicio: document.getElementById('punInicio').value, termino: term, boletim: document.getElementById('punBoletim').value.trim() };
+          info.dados = { tipo: document.getElementById('punTipo').value, dias: parseInt(document.getElementById('punDias').value, 10) || 0, inicio: document.getElementById('punInicio').value, termino: term, boletim: soDigitos(document.getElementById('punBoletim').value) };
         }
         b.disabled = true; st.innerText = 'Salvando...';
         chamarServidor('registrarAjustePunido', [info, MODO]).then(function(r) {
@@ -5337,7 +5341,7 @@
       function textoPunidos(d) {
         return (d.punidos || []).map(function(p, i) {
           return (i + 1) + '. ' + p.pg + ' ' + p.nome + ' - ' + p.tipo + (p.dias ? ', ' + p.dias + (p.dias === 1 ? ' dia' : ' dias') : '') +
-            (p.inicio ? ', de ' + dataBr(p.inicio) : '') + (p.termino ? ' a ' + dataBr(p.termino) : '') + (p.termino ? ', liberdade em ' + dataBr(p.liberdade || isoMaisDias(p.termino, 1)) : '') + (p.boletim ? ' (' + p.boletim + ')' : '') + '.';
+            (p.inicio ? ', de ' + dataBr(p.inicio) : '') + (p.termino ? ' a ' + dataBr(p.termino) : '') + (p.termino ? ', liberdade em ' + dataBr(p.liberdade || isoMaisDias(p.termino, 1)) : '') + (p.boletim ? ' (' + rotuloBI(p.boletim) + ')' : '') + '.';
         }).join('\n');
       }
       // Numeração do livro: livros com o item "Punidos" deslocam os itens do 6 em diante
