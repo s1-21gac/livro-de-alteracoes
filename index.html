@@ -4766,13 +4766,14 @@
         var row = document.createElement('div');
         row.className = 'militar-row';
         var horarioAtual = String(dadosMil.horario || '');
+        var modoHor = cfgSu((document.getElementById('subunidade') || {}).value || '').horarioModo;
         if (['1', '2', '3'].indexOf(horarioAtual) === -1) horarioAtual = String(Math.min(3, listDiv.children.length + 1));
         row.innerHTML = `
           <div style="flex:1.3">
             <select class="sel-horario" aria-label="Horário" title="Horário do plantão">
-              <option value="1" ${horarioAtual === '1' ? 'selected' : ''}>1º horário · ${janelasHorario(cfgSu(subunidadeSel).horarioModo, 1)}</option>
-              <option value="2" ${horarioAtual === '2' ? 'selected' : ''}>2º horário · ${janelasHorario(cfgSu(subunidadeSel).horarioModo, 2)}</option>
-              <option value="3" ${horarioAtual === '3' ? 'selected' : ''}>3º horário · ${janelasHorario(cfgSu(subunidadeSel).horarioModo, 3)}</option>
+              <option value="1" ${horarioAtual === '1' ? 'selected' : ''}>1º horário · ${janelasHorario(modoHor, 1)}</option>
+              <option value="2" ${horarioAtual === '2' ? 'selected' : ''}>2º horário · ${janelasHorario(modoHor, 2)}</option>
+              <option value="3" ${horarioAtual === '3' ? 'selected' : ''}>3º horário · ${janelasHorario(modoHor, 3)}</option>
             </select>
           </div>
           <div style="flex:1">
