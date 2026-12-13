@@ -1630,20 +1630,6 @@
   .tabela-punidos input.pun-n { min-width: 56px; }
 </style>
 <style>
-  @media (max-width: 420px) {
-    .tabela-punidos tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tabela-punidos td:nth-child(1) { grid-column: 1; grid-row: 1; }
-    .tabela-punidos td:nth-child(3) { grid-column: 2; grid-row: 1; padding-right: 40px; }
-    .tabela-punidos td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
-    .tabela-punidos td:nth-child(4) { grid-column: 1; grid-row: 3; }
-    .tabela-punidos td:nth-child(5) { grid-column: 2; grid-row: 3; }
-    .tabela-punidos td:nth-child(6) { grid-column: 1; grid-row: 4; }
-    .tabela-punidos td:nth-child(7) { grid-column: 2; grid-row: 4; }
-    .tabela-punidos td:nth-child(8) { grid-column: 1 / -1; grid-row: 5; }
-    .tabela-punidos select, .tabela-punidos input[type="text"], .tabela-punidos input[type="number"], .tabela-punidos input[type="date"] { width: 100%; min-width: 0; height: 44px; font-size: 16px; }
-  }
-</style>
-<style>
   .tabela-punidos input[readonly] { background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); cursor: default; }
 </style>
 <style>
@@ -1659,6 +1645,35 @@
   .menu-pun { position: fixed; z-index: 10003; width: 220px; background: var(--md-surface-container-lowest); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.3); padding: 6px 0; }
   .menu-pun button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; padding: 10px 14px; font: 400 14px/20px var(--md-font); color: var(--md-on-surface); text-align: left; cursor: pointer; }
   .menu-pun button:hover { background: var(--md-surface-container); } .menu-pun button.d { color: var(--md-error); } .menu-pun .icon { font-size: 20px; }
+</style>
+<style>
+  /* Punidos: cada punido vira um cartão de campos que se reorganiza sozinho (sem barra de rolagem em nenhuma largura) */
+  .tabela-punidos { display: block; min-width: 0; width: 100%; }
+  .tabela-punidos thead { display: none; }
+  .tabela-punidos tbody { display: block; }
+  .tabela-punidos tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px 10px; position: relative; padding: 10px 44px 12px 10px; border-bottom: 1px solid var(--md-outline-variant); }
+  .tabela-punidos tr:last-child { border-bottom: 0; }
+  .tabela-punidos td { display: block; border: 0; padding: 0; min-width: 0; text-align: left; }
+  .tabela-punidos td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font: 500 11px/14px var(--md-font); letter-spacing: .3px; color: var(--md-on-surface-variant); }
+  .tabela-punidos td:last-child { position: absolute; top: 4px; right: 2px; padding: 0; }
+  .tabela-punidos td:nth-child(2) { grid-column: span 2; }
+  .tabela-punidos select, .tabela-punidos input[type="text"], .tabela-punidos input[type="number"], .tabela-punidos input[type="date"] { width: 100%; min-width: 0; height: 44px; font-size: 15px; }
+  @media (max-width: 420px) {
+    .tabela-punidos tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tabela-punidos td:nth-child(1) { grid-column: 1; grid-row: 1; }
+    .tabela-punidos td:nth-child(3) { grid-column: 2; grid-row: 1; }
+    .tabela-punidos td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .tabela-punidos td:nth-child(4) { grid-column: 1; grid-row: 3; }
+    .tabela-punidos td:nth-child(5) { grid-column: 2; grid-row: 3; }
+    .tabela-punidos td:nth-child(6) { grid-column: 1; grid-row: 4; }
+    .tabela-punidos td:nth-child(7) { grid-column: 2; grid-row: 4; }
+    .tabela-punidos td:nth-child(8) { grid-column: 1 / -1; grid-row: 5; }
+    .tabela-punidos tr { padding-right: 10px; padding-top: 34px; }
+    .tabela-punidos td:last-child { top: 2px; }
+  }
+</style>
+<style>
+  .tabela-punidos td > select { width: 100% !important; max-width: none; }
 </style>
 
   </head>
