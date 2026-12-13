@@ -1625,6 +1625,41 @@
   .ac-excl-it:first-child { border-top: 0; } .ac-excl-it:hover { background: var(--md-surface-container); }
   .ac-excl-it span { color: var(--md-on-surface-variant); font-size: 12px; }
 </style>
+<style>
+  .tabela-punidos select, .tabela-punidos input[type="text"], .tabela-punidos input[type="number"], .tabela-punidos input[type="date"] { height: 40px; padding: 0 8px; font-size: 14px; min-width: 90px; width: 100%; }
+  .tabela-punidos input.pun-n { min-width: 56px; }
+</style>
+<style>
+  @media (max-width: 420px) {
+    .tabela-punidos tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tabela-punidos td:nth-child(1) { grid-column: 1; grid-row: 1; }
+    .tabela-punidos td:nth-child(3) { grid-column: 2; grid-row: 1; padding-right: 40px; }
+    .tabela-punidos td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .tabela-punidos td:nth-child(4) { grid-column: 1; grid-row: 3; }
+    .tabela-punidos td:nth-child(5) { grid-column: 2; grid-row: 3; }
+    .tabela-punidos td:nth-child(6) { grid-column: 1; grid-row: 4; }
+    .tabela-punidos td:nth-child(7) { grid-column: 2; grid-row: 4; }
+    .tabela-punidos td:nth-child(8) { grid-column: 1 / -1; grid-row: 5; }
+    .tabela-punidos select, .tabela-punidos input[type="text"], .tabela-punidos input[type="number"], .tabela-punidos input[type="date"] { width: 100%; min-width: 0; height: 44px; font-size: 16px; }
+  }
+</style>
+<style>
+  .tabela-punidos input[readonly] { background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); cursor: default; }
+</style>
+<style>
+  #modalPunido { z-index: 10002; }
+  .tl-pun { display: flex; gap: 6px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--md-outline-variant); }
+  .tl-pun:first-child { border-top: 0; }
+  .tl-pun-t { flex: 1; min-width: 0; font-size: 13.5px; line-height: 19px; }
+  .tl-pun-t small { display: block; color: var(--md-on-surface-variant); font-size: 12px; }
+  .tl-pun.exc .tl-pun-t > div, .tl-pun.exc .tl-pun-t > small { text-decoration: line-through; opacity: .6; }
+  .tl-pun-tag { display: inline-block; margin-top: 2px; padding: 0 8px; border-radius: 8px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: 11px; line-height: 18px; }
+  .tl-pun-m { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--md-on-surface-variant); opacity: .55; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .tl-pun-m:hover, .tl-pun-m:focus-visible { opacity: 1; background: var(--md-surface-container); }
+  .menu-pun { position: fixed; z-index: 10003; width: 220px; background: var(--md-surface-container-lowest); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.3); padding: 6px 0; }
+  .menu-pun button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; padding: 10px 14px; font: 400 14px/20px var(--md-font); color: var(--md-on-surface); text-align: left; cursor: pointer; }
+  .menu-pun button:hover { background: var(--md-surface-container); } .menu-pun button.d { color: var(--md-error); } .menu-pun .icon { font-size: 20px; }
+</style>
 
   </head>
   <body>
@@ -1969,6 +2004,42 @@
               </table>
             </div>
             <button type="button" class="btn-add-militar" onclick="adicionarPernoite()"><span class="icon">person_add</span>Adicionar militar que pernoitou</button>
+          </div>
+        </section>
+
+        <!-- 04.1 PUNIDOS -->
+        <section class="md-card step" id="stepPunidos">
+          <div class="card-header">
+            <span class="icon-badge"><span class="icon">gavel</span></span>
+            <div>
+              <h2 class="card-title">04.1. Punidos</h2>
+              <div class="card-subtitle">Repete nos livros seguintes até o término da punição</div>
+            </div>
+          </div>
+          <div class="radio-group">
+            <label><input type="radio" name="punidosStatus" value="Não há." checked onclick="togglePunidosDetalhes(false)">Não há punidos.</label>
+            <label><input type="radio" name="punidosStatus" value="Há punidos:" onclick="togglePunidosDetalhes(true)">Há punidos:</label>
+          </div>
+          <div id="containerPunidosDetalhes" style="display: none; margin-top: 8px;">
+            <div class="table-wrap">
+              <table class="tabela-pernoite tabela-punidos">
+                <thead>
+                  <tr>
+                    <th style="width: 110px;">P/G</th>
+                    <th>Militar (cadastrado)</th>
+                    <th style="width: 150px;">Punição</th>
+                    <th style="width: 64px;">Dias</th>
+                    <th style="width: 140px;">Início</th>
+                    <th style="width: 140px;">Término</th>
+                    <th style="width: 140px;">Liberdade</th>
+                    <th>Boletim</th>
+                    <th style="width: 56px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaPunidosBody"></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn-add-militar" onclick="adicionarPunido()"><span class="icon">person_add</span>Adicionar punido</button>
           </div>
         </section>
 
@@ -2749,6 +2820,37 @@
     </div>
 
     <!-- DIÁLOGO: EXCLUIR LIVRO (senha + confirmação) -->
+    <!-- DIÁLOGO: AJUSTAR / EXCLUIR PUNIÇÃO -->
+    <div id="modalPunido" class="modal-overlay">
+      <div class="modal-container pequeno" role="dialog" aria-modal="true" aria-labelledby="punTitulo">
+        <div class="modal-body">
+          <h3 id="punTitulo" class="excluir-titulo" style="text-align:left"></h3>
+          <div id="punResumo" class="excluir-resumo"></div>
+          <div id="punAviso" class="mini" style="margin-bottom:10px"></div>
+          <div id="punCampos">
+            <div class="md-field select"><select id="punTipo"><option>Detenção</option><option>Prisão</option><option>Impedimento disciplinar</option></select><label for="punTipo">Punição</label></div>
+            <div class="row-2">
+              <div class="md-field"><input type="number" id="punDias" min="1" max="999" placeholder=" " oninput="punModalCalc('dias')"><label for="punDias">Dias</label></div>
+              <div class="md-field"><input type="date" id="punInicio" onchange="punModalCalc('inicio')"><label for="punInicio">Início</label></div>
+            </div>
+            <div class="row-2">
+              <div class="md-field"><input type="date" id="punTermino" onchange="punModalCalc('termino')"><label for="punTermino">Término</label></div>
+              <div class="md-field"><input type="date" id="punLiberdade" readonly tabindex="-1"><label for="punLiberdade">Liberdade</label></div>
+            </div>
+            <div class="md-field"><input type="text" id="punBoletim" placeholder=" " maxlength="40"><label for="punBoletim">Boletim</label></div>
+          </div>
+          <div class="md-field"><input type="text" id="punMotivo" placeholder=" " maxlength="200"><label for="punMotivo">Motivo (opcional)</label></div>
+          <div class="md-field"><input type="text" id="punQuem" placeholder=" " autocomplete="off" maxlength="60" oninput="buscarQuemPun(this.value)" onfocus="buscarQuemPun(this.value)"><label for="punQuem">Quem está fazendo o ajuste (escolha na lista)</label></div>
+          <div id="punListaQuem" class="ac-excl" hidden></div>
+          <div id="punStatus" class="doc-status erro-doc"></div>
+          <div class="dialogo-acoes">
+            <button type="button" class="btn btn-tonal" onclick="fecharModalPunido()">Cancelar</button>
+            <button type="button" id="punConfirmar" class="btn btn-filled" onclick="confirmarPunido()"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="modalExcluir" class="modal-overlay">
       <div class="modal-container pequeno" role="alertdialog" aria-modal="true" aria-labelledby="tituloExcluir">
         <div class="modal-body excluir-corpo">
@@ -4489,6 +4591,7 @@
           var meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
           var txt = `Serviço do dia ${dia1} para o dia ${dia2} do mês de ${meses[date2.getMonth()]} de ${date2.getFullYear()}`;
           document.getElementById('dataServicoText').value = txt;
+          try { herdarPunidos(); } catch (e) {}
         }
         if (modoEdicao) {
           var ft = document.getElementById('faixaEdicaoTexto');
@@ -4550,7 +4653,7 @@
         var lista = document.querySelectorAll('#formLivro .step');
         for (var i = 0; i < lista.length; i++) {
           var t = lista[i].querySelector('.card-title');
-          if (t && t.innerText.indexOf(prefixo) === 0) return lista[i];
+          if (t && t.innerText.indexOf(prefixo) === 0 && !(prefixo === '04.' && t.innerText.indexOf('04.1') === 0)) return lista[i];
         }
         return null;
       }
@@ -4633,7 +4736,7 @@
       function aplicarConfigLivroForm(sub) {
         var sc = cfgSu(sub), off = (sc.livro && sc.livro.off) || [];
         function ocultar(el, ocultoSim) { if (!el) return; el.style.display = ocultoSim ? 'none' : ''; }
-        [['04.', 'pernoite'], ['05.', 'visita'], ['06.', 'area'], ['09.', 'anexos']].forEach(function(par) {
+        [['04.', 'pernoite'], ['04.1', 'punidos'], ['05.', 'visita'], ['06.', 'area'], ['09.', 'anexos']].forEach(function(par) {
           var st = stepPorTitulo(par[0]);
           if (!st) return;
           if (off.indexOf(par[1]) !== -1) st.setAttribute('data-oculto', '1'); else st.removeAttribute('data-oculto');
@@ -4701,6 +4804,7 @@
         limparFaixasRascunho();
         rascunhoServidorAtual = null;
         ultimoLivroDaSub = null;
+        punidosListaAtiva = punidosListaAtiva.filter(function(p) { return !p.herdado; });
         atualizarLinkCopia();
         editandoSaindo = false;
         atualizarCbSaindo();
@@ -4709,6 +4813,8 @@
           .withSuccessHandler(function(dados) {
             ultimoLivroDaSub = dados || null;
             atualizarLinkCopia();
+            herdarPunidos();
+            carregarAjustesPunidos(sub).then(function() { if (valorCampo('subunidade') === sub) herdarPunidos(); });
             if (ignorarUltimoLivro) { ignorarUltimoLivro = false; return; }
             if (dados) {
               aplicarMateriaisAnteriores(dados);
@@ -4994,6 +5100,234 @@
         return validos.map((p, idx) => `${idx + 1}. ${p.pg} ${p.nome} (${p.subunidade}) - Motivo: ${p.motivo || 'Não informado'}`).join("\n");
       }
 
+      // ===================== PUNIDOS =====================
+      var TIPOS_PUNICAO = ['Detenção', 'Prisão', 'Impedimento disciplinar'];
+      var punidosListaAtiva = [];
+
+      function isoMaisDias(iso, n) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+        if (!m) return '';
+        var dt = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10) + n);
+        return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+      }
+      function dataBr(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+
+      function togglePunidosDetalhes(exibe) {
+        document.getElementById('containerPunidosDetalhes').style.display = exibe ? 'block' : 'none';
+        if (exibe && punidosListaAtiva.length === 0) adicionarPunido();
+      }
+
+      function renderizarTabelaPunidos() {
+        var tbody = document.getElementById('tabelaPunidosBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        punidosListaAtiva.forEach(function(p, idx) {
+          var tr = document.createElement('tr');
+          var optPg = exercitoPostosGraduacoes.map(function(pg) { return '<option value="' + pg + '"' + (p.pg === pg ? ' selected' : '') + '>' + pg + '</option>'; }).join('');
+          var optTipo = TIPOS_PUNICAO.map(function(t) { return '<option' + (p.tipo === t ? ' selected' : '') + '>' + t + '</option>'; }).join('');
+          tr.innerHTML = '<td data-label="P/G"><select onchange="punidoCampo(' + idx + ', \'pg\', this.value)">' + optPg + '</select></td>' +
+            '<td data-label="Militar (cadastrado)"><input type="text" data-ac="1" placeholder="Nome do militar" value="' + escaparHtml(p.nome || '') + '" oninput="punidoCampo(' + idx + ', \'nome\', this.value)"></td>' +
+            '<td data-label="Punição"><select onchange="punidoCampo(' + idx + ', \'tipo\', this.value)">' + optTipo + '</select></td>' +
+            '<td data-label="Dias"><input type="number" class="pun-n" min="1" max="999" inputmode="numeric" value="' + escaparHtml(String(p.dias || '')) + '" oninput="punidoCampo(' + idx + ', \'dias\', this.value)"></td>' +
+            '<td data-label="Início"><input type="date" class="pun-d" value="' + escaparHtml(p.inicio || '') + '" onchange="punidoCampo(' + idx + ', \'inicio\', this.value)"></td>' +
+            '<td data-label="Término"><input type="date" class="pun-d" id="punTerm' + idx + '" value="' + escaparHtml(p.termino || '') + '" onchange="punidoCampo(' + idx + ', \'termino\', this.value)"></td>' +
+            '<td data-label="Liberdade (dia seguinte)"><input type="date" class="pun-d" id="punLib' + idx + '" value="' + escaparHtml(isoMaisDias(p.termino, 1)) + '" readonly tabindex="-1" aria-label="Data de liberdade (calculada)"></td>' +
+            '<td data-label="Boletim"><input type="text" placeholder="Ex.: BI nº 123" value="' + escaparHtml(p.boletim || '') + '" oninput="punidoCampo(' + idx + ', \'boletim\', this.value)"></td>' +
+            '<td><button type="button" class="btn-remover-militar" onclick="removerPunido(' + idx + ')" title="Remover"><span class="icon">close</span></button></td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      function punidoCampo(i, campo, v) {
+        var p = punidosListaAtiva[i]; if (!p) return;
+        p[campo] = v; p.herdado = false; rascunhoSujo = true;
+        var atualizaLib = function() { var l = document.getElementById('punLib' + i); if (l) l.value = isoMaisDias(p.termino, 1); };
+        // término = início + dias - 1 (calculado, mas pode ser ajustado à mão)
+        if ((campo === 'inicio' || campo === 'dias') && p.inicio && parseInt(p.dias, 10) > 0) {
+          p.termino = isoMaisDias(p.inicio, parseInt(p.dias, 10) - 1);
+          var el = document.getElementById('punTerm' + i); if (el) el.value = p.termino;
+        }
+        atualizaLib();
+      }
+
+      function adicionarPunido() {
+        punidosListaAtiva.push({ pg: 'Sd EV', nome: '', tipo: TIPOS_PUNICAO[0], dias: '', inicio: valorCampo('dataServico') || '', termino: '', boletim: '', herdado: false });
+        renderizarTabelaPunidos();
+      }
+
+      function removerPunido(i) { punidosListaAtiva.splice(i, 1); renderizarTabelaPunidos(); rascunhoSujo = true; }
+
+      function obterPunidos() {
+        if (document.querySelector('input[name="punidosStatus"]:checked').value === 'Não há.') return [];
+        return punidosListaAtiva.filter(function(p) { return String(p.nome || '').trim(); }).map(function(p) {
+          return { pg: p.pg, nome: String(p.nome).trim(), tipo: p.tipo, dias: parseInt(p.dias, 10) || 0, inicio: p.inicio || '', termino: p.termino || '', liberdade: isoMaisDias(p.termino, 1), boletim: String(p.boletim || '').trim() };
+        });
+      }
+
+      // Punidos que ainda estão cumprindo no livro anterior entram sozinhos no livro novo
+      function herdarPunidos() {
+        var dados = ultimoLivroDaSub, data = valorCampo('dataServico');
+        if (modoEdicao || !data) return;
+        var proprios = punidosListaAtiva.filter(function(p) { return !p.herdado; });
+        var novos = [];
+        var subH = valorCampo('subunidade');
+        ((dados && Array.isArray(dados.punidos)) ? dados.punidos : []).forEach(function(p0) {
+          var p = p0, aj = (ajustesPunidosSub === subH) ? ajusteDoPunido(subH, p0) : null;
+          if (aj && aj.acao === 'excluir') return;
+          if (aj && aj.acao === 'editar') p = Object.assign({}, p0, aj.dados);
+          if (!p.termino || p.termino < data) return;
+          if (proprios.some(function(q) { return String(q.nome).trim().toLowerCase() === String(p.nome).toLowerCase() && q.inicio === p.inicio && q.tipo === p.tipo; })) return;
+          novos.push({ pg: p.pg, nome: p.nome, tipo: p.tipo, dias: p.dias || '', inicio: p.inicio || '', termino: p.termino, boletim: p.boletim || '', herdado: true });
+        });
+        punidosListaAtiva = novos.concat(proprios);
+        if (novos.length) {
+          var r = document.querySelector('input[name="punidosStatus"][value="Há punidos:"]'); if (r) r.checked = true;
+          document.getElementById('containerPunidosDetalhes').style.display = 'block';
+        }
+        renderizarTabelaPunidos();
+      }
+
+      // ---- Ajustes (editar / excluir) que valem dos próximos livros em diante ----
+      var ajustesPunidos = [], ajustesPunidosSub = '';
+      function chavePunido(sub, p) { return [sub, p && p.nome, p && p.tipo, p && p.inicio].map(function(x) { return String(x || '').trim().toLowerCase(); }).join('|'); }
+      function ajusteDoPunido(sub, p) {
+        var k = chavePunido(sub, p), r = null;
+        ajustesPunidos.forEach(function(a) { if (a.chave === k) r = a; });
+        return r;
+      }
+      function carregarAjustesPunidos(sub) {
+        if (!sub) { ajustesPunidos = []; return Promise.resolve(); }
+        return chamarServidor('listarAjustesPunidos', [sub, MODO]).then(function(r) {
+          ajustesPunidos = (r && r.sucesso && r.lista) ? r.lista : [];
+          ajustesPunidosSub = sub;
+        });
+      }
+
+      // Corpo do cartão "Punidos" na tela do livro (com o botão discreto ⋯ quando é um livro registrado)
+      function tlPunidosCorpo(d, acoes) {
+        var ls = d.punidos || [];
+        if (!ls.length) return tlTexto('', 'Não há.');
+        var sub = d.subunidade || '';
+        return ls.map(function(p, i) {
+          var aj = acoes ? ajusteDoPunido(sub, p) : null;
+          var meta = [p.inicio ? dataBr(p.inicio).slice(0, 5) + (p.termino ? ' a ' + dataBr(p.termino).slice(0, 5) : '') : '', p.termino ? 'liberdade ' + dataBr(p.liberdade || isoMaisDias(p.termino, 1)).slice(0, 5) : '', p.boletim || ''].filter(Boolean).join(' · ');
+          return '<div class="tl-pun' + (aj && aj.acao === 'excluir' ? ' exc' : '') + '"><div class="tl-pun-t"><div>' + (i + 1) + '. ' + escaparHtml(p.pg + ' ' + p.nome) + ' — ' + escaparHtml(p.tipo) + (p.dias ? ', ' + p.dias + (p.dias === 1 ? ' dia' : ' dias') : '') + '</div><small>' + escaparHtml(meta) + '</small>' +
+            (aj ? '<span class="tl-pun-tag">' + (aj.acao === 'excluir' ? 'Excluída dos próximos livros' : 'Ajustada para os próximos livros') + ' · ' + escaparHtml(String(aj.quando).slice(0, 10)) + '</span>' : '') + '</div>' +
+            (acoes ? '<button type="button" class="tl-pun-m no-print" aria-label="Opções da punição" title="Opções" onclick="menuPunido(' + i + ', event)"><span class="icon">more_horiz</span></button>' : '') + '</div>';
+        }).join('');
+      }
+      function atualizarCartaoPunidos() {
+        var el = document.getElementById('cardPunidosCorpo');
+        if (el && livroEmVisualizacao && livroEmVisualizacao.dadosJson) el.innerHTML = tlPunidosCorpo(livroEmVisualizacao.dadosJson, true);
+      }
+
+      var punAtual = null, punQuem = '';
+      function menuPunido(i, ev) {
+        if (ev) ev.stopPropagation();
+        fecharMenuPunido();
+        var d = livroEmVisualizacao && livroEmVisualizacao.dadosJson; if (!d || !d.punidos || !d.punidos[i]) return;
+        var m = document.createElement('div'); m.id = 'menuPunido'; m.className = 'menu-pun';
+        m.innerHTML = '<button type="button" onclick="abrirModalPunido(' + i + ', \'editar\')"><span class="icon">edit</span>Editar punição</button>' +
+          '<button type="button" onclick="abrirModalPunido(' + i + ', \'encerrar\')"><span class="icon">event_available</span>Encerrar hoje</button>' +
+          '<button type="button" class="d" onclick="abrirModalPunido(' + i + ', \'excluir\')"><span class="icon">delete</span>Excluir punição</button>';
+        document.body.appendChild(m);
+        var r = ev.currentTarget.getBoundingClientRect();
+        m.style.top = Math.min(window.innerHeight - 150, r.bottom + 4) + 'px';
+        m.style.left = Math.max(8, Math.min(window.innerWidth - 228, r.right - 220)) + 'px';
+      }
+      function fecharMenuPunido() { var m = document.getElementById('menuPunido'); if (m) m.parentNode.removeChild(m); }
+      document.addEventListener('click', function() { fecharMenuPunido(); });
+
+      function hojeISO() { var t = new Date(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()); }
+      function diasEntre(a, b) { var x = new Date(a + 'T00:00:00'), y = new Date(b + 'T00:00:00'); return Math.round((y - x) / 86400000); }
+
+      function abrirModalPunido(i, modo) {
+        fecharMenuPunido();
+        var d = livroEmVisualizacao && livroEmVisualizacao.dadosJson, p = d && d.punidos && d.punidos[i]; if (!p) return;
+        punAtual = { i: i, p: p, acao: modo === 'excluir' ? 'excluir' : 'editar' };
+        punQuem = '';
+        var edita = punAtual.acao === 'editar';
+        document.getElementById('punTitulo').innerText = modo === 'excluir' ? 'Excluir esta punição?' : (modo === 'encerrar' ? 'Encerrar a punição hoje' : 'Editar a punição');
+        document.getElementById('punResumo').innerHTML = '<b>' + escaparHtml(p.pg + ' ' + p.nome) + '</b><br>' + escaparHtml(p.tipo) + (p.inicio ? ', ' + dataBr(p.inicio) : '') + (p.termino ? ' a ' + dataBr(p.termino) : '');
+        document.getElementById('punAviso').innerText = modo === 'excluir'
+          ? 'A punição deixa de aparecer nos próximos livros. O que já foi registrado nos livros anteriores não muda.'
+          : 'O ajuste vale dos próximos livros em diante. Os livros já registrados não mudam.';
+        document.getElementById('punCampos').style.display = edita ? '' : 'none';
+        if (edita) {
+          document.getElementById('punTipo').value = p.tipo || 'Detenção';
+          document.getElementById('punDias').value = p.dias || '';
+          document.getElementById('punInicio').value = p.inicio || '';
+          document.getElementById('punTermino').value = p.termino || '';
+          document.getElementById('punBoletim').value = p.boletim || '';
+          if (modo === 'encerrar') {
+            var h = hojeISO();
+            document.getElementById('punTermino').value = h;
+            if (p.inicio && p.inicio <= h) document.getElementById('punDias').value = diasEntre(p.inicio, h) + 1;
+          }
+          punModalCalc('termino');
+        }
+        document.getElementById('punMotivo').value = '';
+        document.getElementById('punQuem').value = '';
+        document.getElementById('punListaQuem').hidden = true;
+        document.getElementById('punStatus').innerText = '';
+        var b = document.getElementById('punConfirmar');
+        b.className = 'btn ' + (edita ? 'btn-filled' : 'btn-perigo'); b.disabled = false;
+        b.innerHTML = edita ? '<span class="icon">save</span>Salvar ajuste' : '<span class="icon">delete</span>Excluir';
+        document.getElementById('modalPunido').style.display = 'flex';
+      }
+      function fecharModalPunido() { document.getElementById('modalPunido').style.display = 'none'; punAtual = null; }
+      function punModalCalc(campo) {
+        var ini = document.getElementById('punInicio').value, dias = parseInt(document.getElementById('punDias').value, 10) || 0;
+        if ((campo === 'dias' || campo === 'inicio') && ini && dias > 0) document.getElementById('punTermino').value = isoMaisDias(ini, dias - 1);
+        document.getElementById('punLiberdade').value = isoMaisDias(document.getElementById('punTermino').value, 1);
+      }
+      function buscarQuemPun(v) {
+        punQuem = '';
+        var box = document.getElementById('punListaQuem'), t = normalizarTexto(v).trim();
+        if (!militaresCadastro || !militaresCadastro.length) { box.hidden = true; return; }
+        var ach = militaresCadastro.filter(function(m) { return !t || normalizarTexto(m.grad + ' ' + m.num + ' ' + m.nome).indexOf(t) !== -1; }).slice(0, 6);
+        box.innerHTML = ach.length ? ach.map(function(m) { return '<button type="button" class="ac-excl-it" onclick="escolherQuemPun(' + militaresCadastro.indexOf(m) + ')"><b>' + escaparHtml(m.nome) + '</b><span>' + escaparHtml([m.grad, m.num ? 'Nº ' + m.num : '', m.sub].filter(function(x) { return x; }).join(' · ')) + '</span></button>'; }).join('') : '<div class="mini" style="padding:8px">Ninguém encontrado no cadastro.</div>';
+        box.hidden = false;
+      }
+      function escolherQuemPun(i) {
+        var m = militaresCadastro[i]; if (!m) return;
+        punQuem = rotuloMilitar(m);
+        document.getElementById('punQuem').value = punQuem;
+        document.getElementById('punListaQuem').hidden = true;
+      }
+      function confirmarPunido() {
+        if (!punAtual) return;
+        var st = document.getElementById('punStatus'), b = document.getElementById('punConfirmar');
+        var cadastro = militaresCadastro && militaresCadastro.length;
+        var por = cadastro ? punQuem : document.getElementById('punQuem').value.trim();
+        if (!por) { st.innerText = cadastro ? 'Escolha, na lista, quem está fazendo o ajuste.' : 'Informe quem está fazendo o ajuste.'; return; }
+        var d = livroEmVisualizacao.dadosJson, sub = d.subunidade || '';
+        var info = { subunidade: sub, chave: chavePunido(sub, punAtual.p), acao: punAtual.acao, por: por, motivo: document.getElementById('punMotivo').value.trim() };
+        if (punAtual.acao === 'editar') {
+          var term = document.getElementById('punTermino').value;
+          if (!term) { st.innerText = 'Informe a data de término.'; return; }
+          info.dados = { tipo: document.getElementById('punTipo').value, dias: parseInt(document.getElementById('punDias').value, 10) || 0, inicio: document.getElementById('punInicio').value, termino: term, boletim: document.getElementById('punBoletim').value.trim() };
+        }
+        b.disabled = true; st.innerText = 'Salvando...';
+        chamarServidor('registrarAjustePunido', [info, MODO]).then(function(r) {
+          b.disabled = false;
+          if (!r || !r.sucesso) { st.innerText = (r && r.mensagem) || 'Não foi possível salvar.'; return; }
+          ajustesPunidos.push({ quando: hojeISO().split('-').reverse().join('/'), chave: info.chave, acao: info.acao, dados: info.dados || {}, por: por, motivo: info.motivo });
+          fecharModalPunido();
+          atualizarCartaoPunidos();
+          mostrarAvisoRapido('<b>' + escaparHtml(r.mensagem) + '</b>');
+        });
+      }
+
+      function textoPunidos(d) {
+        return (d.punidos || []).map(function(p, i) {
+          return (i + 1) + '. ' + p.pg + ' ' + p.nome + ' - ' + p.tipo + (p.dias ? ', ' + p.dias + (p.dias === 1 ? ' dia' : ' dias') : '') +
+            (p.inicio ? ', de ' + dataBr(p.inicio) : '') + (p.termino ? ' a ' + dataBr(p.termino) : '') + (p.termino ? ', liberdade em ' + dataBr(p.liberdade || isoMaisDias(p.termino, 1)) : '') + (p.boletim ? ' (' + p.boletim + ')' : '') + '.';
+        }).join('\n');
+      }
+      // Numeração do livro: livros com o item "Punidos" deslocam os itens do 6 em diante
+      function nl(d, n) { return d && d.temPunidos && n >= 6 ? n + 1 : n; }
+
       function obterTextoVisitaMedica() {
         var status = document.querySelector('input[name="visitaMedicaStatus"]:checked').value;
         if (status === "Não houve.") return "Não houve.";
@@ -5017,6 +5351,7 @@
         var materialCargaTexto = obterTextoMaterialCarga(subunidadeSel);
         var limpezaTexto = obterTextoLimpeza();
         var pernoiteTexto = obterTextoPernoite();
+        var punidosLista = obterPunidos();
         var visitaTexto = obterTextoVisitaMedica();
         var ocorrenciasTexto = obterTextoOcorrencias();
 
@@ -5041,6 +5376,7 @@
           horarioModo: cfgSu(subunidadeSel).horarioModo || '',
           livroCfg: { off: (cfgSu(subunidadeSel).livro.off || []).slice(), textos: Object.assign({}, cfgSu(subunidadeSel).livro.textos || {}) },
           extras: coletarExtras(subunidadeSel),
+          punidos: punidosLista, temPunidos: true,
           situacoesInstalacoes: situacoesInstalacoesAtuais,
           pessoalServico: {
             sgtDia: document.getElementById('gradSgtDia').value + " " + document.getElementById('nomeSgtDia').value,
@@ -5690,7 +6026,7 @@
         var mDia = /(\d{2})\/(\d{2})\/(\d{4})/.exec(regOrig), hora = (/(\d{2}:\d{2}:\d{2})/.exec(dataHora) || [])[1] || '';
         var fecho = d.rascunho ? '' : mDia ? 'Em ' + mDia[1] + ' de ' + NOMES_MES_MIN[parseInt(mDia[2], 10) - 1] + ' de ' + mDia[3] + '.' : '';
         var extrasP = extrasDoLivro(d);
-        var nItem = 10 + extrasP.length;
+        var nItem = nl(d, 10) + extrasP.length;
         var anexos = livroItemLigado('anexos', d) ? htmlSecaoAnexos(d, nItem) : '';
         if (anexos) nItem++;
         var NA = 'Não se aplica.';
@@ -5702,13 +6038,14 @@
           htmlSecaoGuarnicao(d) + htmlSecaoMaterial(d) +
           ptP('4. Conservação das instalações:', d.limpezaConservacao || textoLivroCfg(d, 'vazio', 'Em condições.')) + (livroItemLigado('armarios', d) ? htmlArmariosDoc(d) : '') +
           (livroItemLigado('pernoite', d) ? ptP('5. Pernoite de militares:', d.pernoite || 'Não houve.') : ptP('5. Pernoite de militares:', NA)) +
-          (livroItemLigado('visita', d) ? ptLinhas('6. Visita médica:', d.visitaMedica, 'Não houve.') : ptP('6. Visita médica:', NA)) +
-          (livroItemLigado('area', d) ? ptP('7. Manutenção da área externa:', area) : ptP('7. Manutenção da área externa:', NA)) +
-          ptP('8. Ocorrências:', d.ocorrencias || 'Sem alteração.') +
-          (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length ? ptP('8.1. Cautelas de material:', '', 'pt-sub') + textoCautelasLivro(d.cautelas).map(function(l) { return '<p class="pt-l">' + escaparHtml(l) + '</p>'; }).join('') : '') +
-          ptP('9. Passagem de serviço:', textoPassagemLivro(d, textoPassagem)) +
+          (d.temPunidos ? (livroItemLigado('punidos', d) ? ptLinhas('6. Punidos:', textoPunidos(d), 'Não há.') : ptP('6. Punidos:', NA)) : '') +
+          (livroItemLigado('visita', d) ? ptLinhas(nl(d, 6) + '. Visita médica:', d.visitaMedica, 'Não houve.') : ptP(nl(d, 6) + '. Visita médica:', NA)) +
+          (livroItemLigado('area', d) ? ptP(nl(d, 7) + '. Manutenção da área externa:', area) : ptP(nl(d, 7) + '. Manutenção da área externa:', NA)) +
+          ptP(nl(d, 8) + '. Ocorrências:', d.ocorrencias || 'Sem alteração.') +
+          (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length ? ptP(nl(d, 8) + '.1. Cautelas de material:', '', 'pt-sub') + textoCautelasLivro(d.cautelas).map(function(l) { return '<p class="pt-l">' + escaparHtml(l) + '</p>'; }).join('') : '') +
+          ptP(nl(d, 9) + '. Passagem de serviço:', textoPassagemLivro(d, textoPassagem)) +
           (d.passagemChecklist ? textoChecklistLivro(d.passagemChecklist).map(function(l) { return '<p class="pt-l" style="padding-left:18px">' + escaparHtml(l) + '</p>'; }).join('') : '') +
-          extrasP.map(function(x, i) { return x.tipo === 'tabela' ? ptP((10 + i) + '. ' + x.titulo + ':', '') + ptTabela(['Item', 'Existente', 'Com alteração', 'Na falta'], linhasExtraTabela(x).map(function(l) { return [{ t: l[0] }, { t: l[1], cls: 'c' }, { t: l[2], cls: 'c' }, { t: l[3], cls: 'c' }]; }), 'pt-mat') : ptP((10 + i) + '. ' + x.titulo + ':', textoExtra(x)); }).join('') +
+          extrasP.map(function(x, i) { return x.tipo === 'tabela' ? ptP((nl(d, 10) + i) + '. ' + x.titulo + ':', '') + ptTabela(['Item', 'Existente', 'Com alteração', 'Na falta'], linhasExtraTabela(x).map(function(l) { return [{ t: l[0] }, { t: l[1], cls: 'c' }, { t: l[2], cls: 'c' }, { t: l[3], cls: 'c' }]; }), 'pt-mat') : ptP((nl(d, 10) + i) + '. ' + x.titulo + ':', textoExtra(x)); }).join('') +
           anexos +
           (opcoes && opcoes.semFotos ? '' : htmlSecaoFotos(d, opcoes && opcoes.fotosLocais)) +
           htmlSecaoAlteracoes(d, nItem) +
@@ -5742,7 +6079,7 @@
         }));
       }
 
-      function gerarTelaLivro(livro) {
+      function gerarTelaLivro(livro, opc) {
         var d = livro.dadosJson, ps = d.pessoalServico || {}, sub = d.subunidade || '';
         var esc = escaparHtml, h = '';
         var alts = d.alteracoes || [];
@@ -5813,20 +6150,21 @@
         }
         h += tlCartao(4, 'Conservação das instalações', g4);
         h += tlCartao(5, 'Pernoite de militares', livroItemLigado('pernoite', d) ? tlTexto(d.pernoite, 'Não houve.') : tlTexto('Não se aplica.'));
-        h += tlCartao(6, 'Visita médica', livroItemLigado('visita', d) ? tlTexto(d.visitaMedica, 'Não houve.') : tlTexto('Não se aplica.'));
-        h += tlCartao(7, 'Manutenção da área externa', livroItemLigado('area', d) ? tlTexto((d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')) : tlTexto('Não se aplica.'));
+        if (d.temPunidos) h += tlCartao(6, 'Punidos', livroItemLigado('punidos', d) ? '<div id="' + (opc && opc.acoesPunido ? 'cardPunidosCorpo' : '') + '">' + tlPunidosCorpo(d, !!(opc && opc.acoesPunido)) + '</div>' : tlTexto('Não se aplica.'));
+        h += tlCartao(nl(d, 6), 'Visita médica', livroItemLigado('visita', d) ? tlTexto(d.visitaMedica, 'Não houve.') : tlTexto('Não se aplica.'));
+        h += tlCartao(nl(d, 7), 'Manutenção da área externa', livroItemLigado('area', d) ? tlTexto((d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')) : tlTexto('Não se aplica.'));
         var g8 = tlTexto(d.ocorrencias, 'Sem alteração.');
         if (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length) g8 += '<div class="tl-rot">Cautelas de material</div>' + textoCautelasLivro(d.cautelas).map(function(l) { return tlTexto(l); }).join('');
-        h += tlCartao(8, 'Ocorrências', g8);
+        h += tlCartao(nl(d, 8), 'Ocorrências', g8);
         var textoPassagem = d.caboPassagem || ((d.gradPassagem ? d.gradPassagem + ' ' : '') + (d.nomePassagem || ''));
         var g9 = tlTexto(textoLivroCfg(d, 'passagem', 'Passado ao {cabo entrante} com todas as alterações, informações e ordens em vigor.').replace(/\{cabo entrante\}/g, textoPassagem));
         if (d.passagemChecklist) g9 += textoChecklistLivro(d.passagemChecklist).map(function(l) { return tlTexto(l); }).join('');
-        h += tlCartao(9, 'Passagem de serviço', g9);
+        h += tlCartao(nl(d, 9), 'Passagem de serviço', g9);
 
         // Anexos / fotos
         var extrasT = extrasDoLivro(d);
-        extrasT.forEach(function(x, i) { h += tlCartao(10 + i, x.titulo, x.tipo === 'tabela' ? tlTabela(['Item', 'Exist.', 'Alt.', 'Falta'], linhasExtraTabela(x).map(function(l) { return [{ t: l[0] }, { t: l[1] }, { t: l[2], cls: l[2] !== '0' ? 'alt' : '' }, { t: l[3], cls: l[3] !== '0' ? 'falta' : '' }]; })) : tlTexto(textoExtra(x))); });
-        var nItem = 10 + extrasT.length;
+        extrasT.forEach(function(x, i) { h += tlCartao(nl(d, 10) + i, x.titulo, x.tipo === 'tabela' ? tlTabela(['Item', 'Exist.', 'Alt.', 'Falta'], linhasExtraTabela(x).map(function(l) { return [{ t: l[0] }, { t: l[1] }, { t: l[2], cls: l[2] !== '0' ? 'alt' : '' }, { t: l[3], cls: l[3] !== '0' ? 'falta' : '' }]; })) : tlTexto(textoExtra(x))); });
+        var nItem = nl(d, 10) + extrasT.length;
         if (d.anexos && d.anexos.length && livroItemLigado('anexos', d)) {
           h += tlCartao(nItem, 'Anexos', d.anexos.map(function(a) {
             return '<div class="tl-anexo"><span class="ms">draft</span><span class="tl-an">' + esc(a.nome) + ' <small>(' + formatarTamanho(a.tamanho || 0) + ')</small></span><button type="button" class="btn-baixar-anexo no-print" data-id="' + esc(a.id) + '" onclick="baixarAnexo(this)">Baixar</button></div>';
@@ -5861,7 +6199,7 @@
       function mostrarTelaLivro(seletor, livro) {
         var el = document.querySelector(seletor);
         el.className = 'livro-view-box tela-livro-box';
-        el.innerHTML = gerarTelaLivro(livro);
+        el.innerHTML = gerarTelaLivro(livro, { acoesPunido: seletor === '#conteudoLivroHtml' && !!(livro.dadosJson && livro.dadosJson.temPunidos && !livro.dadosJson.rascunho && !livro.rascunho) });
       }
 
       // Topo do visualizador: chip da subunidade, título curto e situação da assinatura
@@ -6019,6 +6357,7 @@
         var d = livro.dadosJson;
         mostrarTelaLivro('#conteudoLivroHtml', livro);
         fotosPendentes = carregarFotosParte();
+        if (d.temPunidos) { var subV = d.subunidade || livro.subunidade || ''; carregarAjustesPunidos(subV).then(atualizarCartaoPunidos); }
         preencherTopoVisualizador(d, livro);
         livroEmVisualizacao = livro;
         document.getElementById('btnEditarLivro').style.display = '';
@@ -7773,32 +8112,39 @@
           add(itPar('4.1. Armários:', g.length ? 'com alteração. ' + g.map(function(x) { return x.rotulo + ' (' + x.itens.length + '): ' + x.itens.join(', ') + '.'; }).join(' ') : 'sem alteração.'));
         }
         add(itPar('5. Pernoite de militares:', livroItemLigado('pernoite', d) ? (d.pernoite || 'Não houve.') : 'Não se aplica.'));
+        if (d.temPunidos) {
+          if (livroItemLigado('punidos', d)) {
+            var lsPun = textoPunidos(d).split('\n').filter(Boolean);
+            if (lsPun.length <= 1) add(itPar('6. Punidos:', lsPun[0] || 'Não há.'));
+            else { add(itPar('6. Punidos:', '')); lsPun.forEach(function(l) { add(itPar('', l)); }); }
+          } else add(itPar('6. Punidos:', 'Não se aplica.'));
+        }
         function paragrafosLinhas(titulo, texto, vazio) {
           var ls = String(texto || '').split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
           if (ls.length <= 1) { add(itPar(titulo, ls[0] || vazio)); return; }
           add(itPar(titulo, '')); ls.forEach(function(l) { add(itPar('', l)); });
         }
-        if (livroItemLigado('visita', d)) paragrafosLinhas('6. Visita médica:', d.visitaMedica, 'Não houve.'); else add(itPar('6. Visita médica:', 'Não se aplica.'));
-        add(itPar('7. Manutenção da área externa:', livroItemLigado('area', d) ? (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '') : 'Não se aplica.'));
-        add(itPar('8. Ocorrências:', d.ocorrencias || 'Sem alteração.'));
+        if (livroItemLigado('visita', d)) paragrafosLinhas(nl(d, 6) + '. Visita médica:', d.visitaMedica, 'Não houve.'); else add(itPar(nl(d, 6) + '. Visita médica:', 'Não se aplica.'));
+        add(itPar(nl(d, 7) + '. Manutenção da área externa:', livroItemLigado('area', d) ? (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '') : 'Não se aplica.'));
+        add(itPar(nl(d, 8) + '. Ocorrências:', d.ocorrencias || 'Sem alteração.'));
         if (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length) {
-          add(itPar('8.1. Cautelas de material:', ''));
+          add(itPar(nl(d, 8) + '.1. Cautelas de material:', ''));
           textoCautelasLivro(d.cautelas).forEach(function(l) { add(itPar('', l)); });
         }
 
         // ---- 9 passagem, 10 anexos ----
         var textoPassagem = d.caboPassagem || ((d.gradPassagem ? d.gradPassagem + ' ' : '') + (d.nomePassagem || ''));
-        add(itPar('9. Passagem de serviço:', textoPassagemLivro(d, textoPassagem)));
+        add(itPar(nl(d, 9) + '. Passagem de serviço:', textoPassagemLivro(d, textoPassagem)));
         if (d.passagemChecklist) textoChecklistLivro(d.passagemChecklist).forEach(function(l) { add(itPar('', l, { ind: 6 })); });
         var extrasPdf = extrasDoLivro(d);
         extrasPdf.forEach(function(x, i) {
-          if (x.tipo !== 'tabela') { add(itPar((10 + i) + '. ' + x.titulo + ':', textoExtra(x))); return; }
-          add(itPar((10 + i) + '. ' + x.titulo + ':', ''));
+          if (x.tipo !== 'tabela') { add(itPar((nl(d, 10) + i) + '. ' + x.titulo + ':', textoExtra(x))); return; }
+          add(itPar((nl(d, 10) + i) + '. ' + x.titulo + ':', ''));
           add(itTabela([4, 1, 1.2, 1], ['Item', 'Existente', 'Com alteração', 'Na falta'], linhasExtraTabela(x).map(function(l) {
             return [l[0], { t: l[1], al: 'c' }, { t: l[2], al: 'c', fundo: l[2] !== '0' ? [255, 227, 184] : null }, { t: l[3], al: 'c', fundo: l[3] !== '0' ? [252, 214, 214] : null }];
           })));
         });
-        var nItem = 10 + extrasPdf.length;
+        var nItem = nl(d, 10) + extrasPdf.length;
         if (d.anexos && d.anexos.length && livroItemLigado('anexos', d)) { add(itPar(nItem + '. Anexos:', d.anexos.map(function(a) { return a.nome; }).join('; ') + '.')); nItem++; }
 
         // ---- fotos ----
@@ -8159,6 +8505,7 @@
           r.ocorrenciasStatus = oc === 'Sem alteração.' ? 'Sem alteração.' : 'Relatar:'; r.ocorrencias = oc === 'Sem alteração.' ? '' : oc;
         }
         if (d.armarios) { r.armariosStatus = d.armarios.status; r.armarios = d.armarios.itens || []; }
+        r.punidos = (d.punidos || []).map(function(p) { return Object.assign({ herdado: false }, p); }); r.punidosStatus = r.punidos.length ? 'Há punidos:' : 'Não há.';
         r.situacoes = (d.situacoesInstalacoes || []).map(function(s) { return { id: s.id, status: s.status, obs: s.obs || '', materiais: s.materiais }; });
         r.faxina = d.materiaisManutencao || [];
         return r;
@@ -8190,6 +8537,9 @@
         editandoSaindo = false;
         atualizarCbSaindo();
         pernoiteListaAtiva = [];
+        punidosListaAtiva = [];
+        document.getElementById('containerPunidosDetalhes').style.display = 'none';
+        renderizarTabelaPunidos();
         visitaListaAtiva = [];
         limparAnexos();
         document.getElementById('dicaCb').style.display = 'none';
@@ -8376,6 +8726,7 @@
           limpezaStatus: valorRadio('limpezaStatus'), limpezaTexto: valorCampo('limpezaConservacao'),
           armariosStatus: valorRadio('armariosStatus'), armarios: clonar(armariosListaAtiva),
           pernoiteStatus: valorRadio('pernoiteStatus'), pernoite: clonar(pernoiteListaAtiva),
+          punidosStatus: valorRadio('punidosStatus'), punidos: clonar(punidosListaAtiva),
           visitaStatus: valorRadio('visitaMedicaStatus'), visita: clonar(visitaListaAtiva),
           areaStatus: valorRadio('areaExternaStatus'), areaObs: valorCampo('obsAreaExterna'),
           ocorrenciasStatus: valorRadio('ocorrenciasStatus'), ocorrencias: valorCampo('ocorrencias'),
@@ -8452,6 +8803,10 @@
         marcarRadio('pernoiteStatus', r.pernoiteStatus);
         togglePernoiteDetalhes(r.pernoiteStatus === 'Houve:');
         renderizarTabelaPernoite();
+        punidosListaAtiva = r.punidos || [];
+        marcarRadio('punidosStatus', r.punidosStatus || (punidosListaAtiva.length ? 'Há punidos:' : 'Não há.'));
+        document.getElementById('containerPunidosDetalhes').style.display = (r.punidosStatus === 'Há punidos:' || (!r.punidosStatus && punidosListaAtiva.length)) ? 'block' : 'none';
+        renderizarTabelaPunidos();
 
         visitaListaAtiva = r.visita || [];
         marcarRadio('visitaMedicaStatus', r.visitaStatus);
@@ -8585,6 +8940,8 @@
 
       // ===================== REVISÃO FINAL =====================
       function blocoRevisao(icone, titulo, etapa, corpo) {
+        var stRev = stepPorTitulo(titulo.split(' ')[0]), ixRev = stRev ? etapas.indexOf(stRev) : -1;
+        if (ixRev !== -1) etapa = ixRev;
         return '<div class="rev-item"><div class="rev-head"><span class="icon">' + icone + '</span><b>' + titulo + '</b>' +
           '<button type="button" class="btn-add-militar" onclick="irParaEtapa(' + etapa + ')"><span class="icon">edit</span>Editar</button></div>' +
           '<div class="rev-body">' + corpo + '</div></div>';
@@ -8627,6 +8984,7 @@
         var txt = function(v) { return '<div class="txt-rev">' + esc(v) + '</div>'; };
         h += blocoRevisao('cleaning_services', '03. Conservação das instalações', 3, txt(d.limpezaConservacao) + (d.armarios ? '<div><b>Armários:</b> ' + txt(textoArmarios(d.armarios)) + '</div>' : ''));
         h += blocoRevisao('bedtime', '04. Pernoite de militares', 4, txt(d.pernoite));
+        if (!(((cfgSu(valorCampo('subunidade')).livro || {}).off || []).indexOf('punidos') !== -1)) h += blocoRevisao('gavel', '04.1. Punidos', 4, txt(textoPunidos({ punidos: obterPunidos() }) || 'Não há punidos.'));
         h += blocoRevisao('medical_services', '05. Visita médica', 5, txt(d.visitaMedica));
         h += blocoRevisao('yard', '06. Área externa', 6, txt((d.areaExternaStatus || '') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')));
         h += blocoRevisao('report', '07. Ocorrências', 7, txt(d.ocorrencias) + (d.cautelas && d.cautelas.length ? '<div><b>Cautelas de material:</b> ' + textoCautelasLivro(d.cautelas).map(esc).join('<br>') + '</div>' : ''));
@@ -11198,13 +11556,14 @@
           linha(4, 'Conservação das instalações', 'Texto livre') +
           linha('4.1', 'Armários', 'Lista de armários com alteração', 'armarios') +
           linha(5, 'Pernoite de militares', 'Texto livre', 'pernoite') +
-          linha(6, 'Visita médica', 'Texto livre', 'visita') +
-          linha(7, 'Manutenção da área externa', 'Situação e observação', 'area') +
-          linha(8, 'Ocorrências', 'Texto livre') +
-          linha('8.1', 'Cautelas de material', 'Material cautelado e devolvido', 'cautelas') +
-          linha(9, 'Passagem de serviço', 'Checklist abaixo e ciência do entrante') +
-          linha(10, 'Anexos e fotos', 'Até 10 arquivos', 'anexos') +
-          linha(11, 'Alterações posteriores', 'Automático') + '</div>';
+          linha(6, 'Punidos', 'Militar, punição, dias, datas e boletim (repete até o término)', 'punidos') +
+          linha(7, 'Visita médica', 'Texto livre', 'visita') +
+          linha(8, 'Manutenção da área externa', 'Situação e observação', 'area') +
+          linha(9, 'Ocorrências', 'Texto livre') +
+          linha('9.1', 'Cautelas de material', 'Material cautelado e devolvido', 'cautelas') +
+          linha(10, 'Passagem de serviço', 'Checklist abaixo e ciência do entrante') +
+          linha(11, 'Anexos e fotos', 'Até 10 arquivos', 'anexos') +
+          linha(12, 'Alterações posteriores', 'Automático') + '</div>';
         h += secCheck;
         h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">edit_note</span>Textos padrão</div>' +
           '<div class="md-field"><textarea rows="2" placeholder=" " maxlength="300" oninput="cfgTextoLivro(\'recebimento\', this.value)">' + esc(lv.textos.recebimento || '') + '</textarea><label>1. Recebimento (vazio = padrão)</label></div>' +
