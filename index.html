@@ -2070,7 +2070,6 @@
           <button type="button" id="btnLinkLivro" class="vbar-act" onclick="copiarLinkLivro()" title="Copiar o link direto para este livro"><span class="icon">link</span>Link</button>
           <button type="button" id="btnEditarLivro" class="vbar-act" style="display:none;" onclick="abrirConfirmacaoEdicao()" title="Editar livro (pede um código de confirmação)"><span class="icon">edit</span>Editar</button>
           <button type="button" id="btnPdfSalvo" class="vbar-act" title="Baixar o PDF da parte"><span class="icon">cloud_download</span>Baixar PDF</button>
-          <button type="button" class="vbar-act" id="btnImprimirLivro" onclick="imprimirModalVisualizator()" title="Imprimir / salvar PDF"><span class="icon">print</span>Imprimir</button>
           <button type="button" id="btnWhatsLivro" class="vbar-act" title="Encaminhar pelo WhatsApp" onclick="compartilharLivroWhatsApp(livroEmVisualizacao ? cacheLivrosAnteriores.indexOf(livroEmVisualizacao) : -1)"><span class="icon">chat</span>WhatsApp</button>
         </div>
       </div>
@@ -5124,10 +5123,9 @@
         .parte .pt-cab-t { flex: 1; text-align: center; padding: 6px 4px; min-width: 0; }
         .parte .pt-org { font-size: 11.5px; font-weight: 700; margin-bottom: 4px; }
         .parte .pt-desc { font-size: 11px; line-height: 1.4; }
-        .parte .pt-visto { width: 150px; flex: none; border: 1px solid #000; text-align: center; padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between; min-height: 64px; font-size: 9.5px; }
-        .parte .pt-visto b { font-size: 10px; }
-        .parte .vt-carimbo { font-size: 8.5px; line-height: 1.3; margin: 3px 0; }
-        .parte .vt-carimbo b { font-size: 9.5px; }
+        .parte .pt-visto { width: 150px; flex: none; border: 1px solid #000; text-align: center; padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between; min-height: 64px; font-size: 8.5px; }
+        .parte .pt-visto b { font-size: inherit; }
+        .parte .vt-carimbo { line-height: 1.3; margin: 3px 0; }
         .parte .pt-p { margin: 0 0 5px; }
         .parte .pt-sub { margin: 7px 0 3px; }
         .parte .pt-l { margin: 0 0 3px; }
@@ -5418,7 +5416,7 @@
         if (d.rascunho) {
           h += '<div class="tl-aviso">RASCUNHO · não é o livro oficial (sem registro, assinatura nem visto)</div>';
         } else if (d.vistoSgt) {
-          h += '<div class="tl-visto"><div class="tl-sel">✓</div><div><b>Ciência registrada</b><div>' + esc(formatarSgtDia(d.vistoSgt.nome)) + ' · Sgt Dia ' + esc(unidadeSgtDia(sub)) + '</div><div>' + esc(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · ')) + '</div></div></div>';
+          h += '<div class="tl-visto"><div class="tl-sel">✓</div><div><b>Ciência registrada pelo Sgt Dia em ' + esc(d.vistoSgt.em) + '</b><div>' + esc(d.vistoSgt.nome) + ' · Sgt Dia ' + esc(unidadeSgtDia(sub)) + '</div></div></div>';
         }
 
         // 1
@@ -7263,12 +7261,12 @@
         var alts = d.alteracoes || [];
         var dataHora = d.dataHoraRegistro || '';
         var ps = d.pessoalServico || {};
-        var tA = Math.max(7.5, fs - 1.5);
+        var tA = Math.max(7.5, fs - 1.5), tB = Math.max(6.5, tA - 1);
 
         // ---- cabeçalho: título à esquerda, quadro de VISTO à direita ----
         var tituloP = 'Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub) + ' ' + periodoServicoParte(d.dataServicoText) + '.';
         var sgtF = formatarSgtDia((d.vistoSgt && d.vistoSgt.nome) || ps.sgtDia || ''), linha2 = obterTextoLinha1SgtDia(sub);
-        var wv = 40, wt = W - wv - 4, HV = d.vistoSgt ? 27 : 20;
+        var wv = 40, wt = W - wv - 4, HV = d.vistoSgt ? 26 : 20;
         function tamTit() { for (var t = fs + 1; t > 7; t -= 0.25) { if (quebrar(tituloP, wt - 2, t).length <= 2) return t; } return 7; }
         function altCab() { var t = tamTit(); return Math.max(HV, LH(fs + 1) + LH(t) * quebrar(tituloP, wt - 2, t).length + 6) + 1; }
         addBloco({ medir: altCab,
@@ -7278,10 +7276,10 @@
                      tx('21º GRUPO DE ARTILHARIA DE CAMPANHA', X0 + wt / 2, y + 3, fs + 1, 'bold', TEXTO, 'center');
                      var tt = tamTit(); quebrar(tituloP, wt - 2, tt).forEach(function(ln, k) { tx(ln, X0 + wt / 2, y + 3 + LH(fs + 1) + 1.5 + k * LH(tt), tt, 'normal', TEXTO, 'center'); });
                      var cx = X0 + wt + 4 + wv / 2;
-                     tx('VISTO', cx, y + 2.5, tA, 'bold', TEXTO, 'center');
-                     if (d.vistoSgt) { var yc = y + 2.5 + LH(tA) + 1.2; tx('Ciência registrada em', cx, yc, tA - 1, 'normal', TEXTO, 'center'); tx(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · '), cx, yc + LH(tA - 1), tA, 'bold', TEXTO, 'center'); }
-                     tx(sgtF, cx, y + h - 2 - LH(tA) * 2, tA, 'bold', TEXTO, 'center');
-                     tx('Sgt Dia ' + unidadeSgtDia(sub), cx, y + h - 2 - LH(tA), tA, 'normal', TEXTO, 'center');
+                     tx('VISTO', cx, y + 2.5, tB, 'bold', TEXTO, 'center');
+                     if (d.vistoSgt) { var yc = y + 2.5 + LH(tB) + 1.2; tx('Ciência registrada em', cx, yc, tB, 'normal', TEXTO, 'center'); tx(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · '), cx, yc + LH(tB), tB, 'bold', TEXTO, 'center'); }
+                     tx(sgtF, cx, y + h - 2 - LH(tB) * 2, tB, 'bold', TEXTO, 'center');
+                     tx('Sgt Dia ' + unidadeSgtDia(sub), cx, y + h - 2 - LH(tB), tB, 'normal', TEXTO, 'center');
                    } });
         addBloco({ medir: function() { return 1.5; }, desenhar: function() {} });
 
@@ -9931,17 +9929,17 @@
       function renderizarCartaoVistos() {
         var el = document.getElementById('cartaoVistos');
         if (!el) return;
-        var lista = vistosLista.filter(function(x) { return x.status !== 'aprovado'; }).concat(vistosLista.filter(function(x) { return x.status === 'aprovado'; }).slice(0, 2));
+        var lista = vistosLista.filter(function(x) { return x.status !== 'aprovado'; });
         if (!lista.length || modoEdicao) { el.style.display = 'none'; el.innerHTML = ''; return; }
         var esc = escaparHtml;
         var h = '<div class="vt-t"><span class="icon">fact_check</span>Visto do Sgt Dia<span class="rasc-cont-n">' + lista.length + '</span></div>';
         lista.forEach(function(x) {
           var titulo = textoServicoSigla({ dataServicoISO: x.iso, dataServicoText: x.servico }).replace('Serviço do dia ', 'Serviço ').replace(' para ', '→');
-          var pill = { pendente: ['Aguardando visto', 'vt-amb'], devolvido: ['Devolvido para correção', 'vt-verm'], expirado: ['Link expirado', 'vt-cinza'], aprovado: ['Visto dado', 'vt-verde'] }[x.status] || [x.status, 'vt-cinza'];
+          var pill = { pendente: ['Aguardando visto', 'vt-amb'], devolvido: ['Devolvido para correção', 'vt-verm'], expirado: ['Link expirado', 'vt-cinza'], aprovado: ['Ciência registrada', 'vt-verde'] }[x.status] || [x.status, 'vt-cinza'];
           var t = esc(x.token);
           var linha = x.status === 'pendente' ? 'Enviado ' + esc(x.enviadoEm) + ' · link vale até ' + esc(x.expiraEm)
             : x.status === 'devolvido' ? '<b>' + esc(x.sgt) + '</b> devolveu: “' + esc(x.comentario) + '”'
-            : x.status === 'aprovado' ? 'Visto de <b>' + esc(x.sgt) + '</b> em ' + esc(x.em) + '. Livro registrado.'
+            : x.status === 'aprovado' ? 'Ciência de <b>' + esc(x.sgt) + '</b> em ' + esc(x.em) + '. Livro registrado.'
             : 'Ninguém deu o visto a tempo. Corrija se preciso e reenvie.';
           var acoes = x.status === 'pendente'
             ? '<button type="button" onclick="copiarLinkVisto(\'' + t + '\')"><span class="icon">link</span>Copiar link</button><button type="button" onclick="whatsVisto(\'' + t + '\')"><span class="icon">chat</span>WhatsApp</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">close</span>Cancelar envio</button>'
