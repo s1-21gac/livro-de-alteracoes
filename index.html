@@ -972,16 +972,19 @@
   .conf-stp { display: flex; align-items: center; gap: 6px; }
   .conf-stp button { width: 34px; height: 34px; border-radius: 17px; border: 1px solid var(--md-outline); background: transparent; color: var(--md-on-surface); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
   .conf-v { min-width: 28px; text-align: center; font: 500 16px/22px var(--md-font); }
-  .resumo-prev { background: #fff; color: #000; border: 1px solid var(--md-outline-variant); border-radius: 12px; padding: 14px; margin: 10px 0; overflow-x: auto; }
-  .resumo-prev h1 { font: 700 15px/20px var(--md-font); margin: 0; }
-  .resumo-prev .rs-sub { font-size: 12px; margin-bottom: 6px; }
-  .resumo-prev .rs-k { display: flex; gap: 6px; margin: 8px 0; }
-  .resumo-prev .rs-k div { flex: 1; border: 1px solid #000; padding: 5px; text-align: center; font-size: 11px; }
-  .resumo-prev .rs-k b { display: block; font-size: 18px; }
-  .resumo-prev .rs-h { font-weight: 700; margin: 10px 0 4px; border-bottom: 1px solid #000; }
-  .resumo-prev table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  .resumo-prev th, .resumo-prev td { border: 1px solid #000; padding: 2px 5px; text-align: left; }
-  .resumo-prev .rs-gerado { margin-top: 10px; font-size: 11px; }
+  /* Visualização na tela no visual do sistema (a impressão/PDF continua no padrão de folha) */
+  .resumo-prev { background: var(--md-surface-container-lowest); color: var(--md-on-surface); border: 1px solid var(--md-outline-variant); border-radius: 16px; padding: 14px; margin: 10px 0; overflow-x: auto; letter-spacing: 0; }
+  .resumo-prev h1 { font: 500 17px/24px var(--md-font); margin: 0; }
+  .resumo-prev .rs-sub { font: 400 12px/16px var(--md-font); color: var(--md-on-surface-variant); margin: 2px 0 10px; }
+  .resumo-prev .rs-k { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin: 8px 0 4px; }
+  .resumo-prev .rs-k div { border: 0; border-radius: 12px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); padding: 10px 6px; text-align: center; font: 400 11px/14px var(--md-font); }
+  .resumo-prev .rs-k b { display: block; font: 500 22px/28px var(--md-font); }
+  .resumo-prev .rs-h { display: flex; align-items: center; gap: 8px; font: 500 12px/16px var(--md-font); letter-spacing: .5px; text-transform: uppercase; color: var(--md-primary); margin: 16px 0 6px; padding: 0; border: 0; }
+  .resumo-prev .rs-v { font: 400 14px/20px var(--md-font); overflow-wrap: anywhere; }
+  .resumo-prev table { width: 100%; border-collapse: collapse; font: 400 13px/18px var(--md-font); }
+  .resumo-prev th { border: 0; border-bottom: 1px solid var(--md-outline-variant); padding: 6px 6px; text-align: left; font: 500 11px/16px var(--md-font); color: var(--md-on-surface-variant); }
+  .resumo-prev td { border: 0; border-bottom: 1px solid var(--md-surface-container); padding: 6px 6px; text-align: left; vertical-align: top; }
+  .resumo-prev .rs-gerado { margin-top: 12px; font: 400 11px/16px var(--md-font); color: var(--md-on-surface-variant); text-align: center; }
   .hist-abas { margin: 0 0 12px; }
   .mil-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
   .mil-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 14px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font: 500 13px/20px var(--md-font); }
@@ -1520,6 +1523,24 @@
   .visto-corpo .livro-view-box.tela-livro-box { background: transparent; padding: 0; }
   .tela-livro .ms { font-family: 'Material Symbols Outlined'; font-weight: 400; font-style: normal; font-size: 22px; line-height: 1; display: inline-block; white-space: nowrap; letter-spacing: normal; text-transform: none; font-feature-settings: 'liga'; flex: none; color: var(--md-on-surface-variant); }
 </style>
+<style>
+  .cfg-abas { display: flex; overflow-x: auto; border-bottom: 1px solid var(--md-outline-variant); margin: 0 0 12px; }
+  .cfg-aba { flex: none; border: 0; background: transparent; padding: 10px 14px; font: 500 14px/20px var(--md-font); color: var(--md-on-surface-variant); border-bottom: 3px solid transparent; cursor: pointer; }
+  .cfg-aba.on { color: var(--md-primary); border-bottom-color: var(--md-primary); }
+  .cfg-previa { background: var(--md-surface-container-low); border: 1px dashed var(--md-outline); border-radius: 10px; padding: 8px 10px; font: 400 13px/18px var(--md-font); margin: 8px 0; }
+  .cfg-turnos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cfg-turnos .md-field { width: 118px; margin: 4px 0; }
+  .cfg-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--md-outline-variant); }
+  .cfg-item:first-of-type { border-top: 0; }
+  .cfg-num { width: 26px; height: 26px; border-radius: 50%; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font: 700 11px/26px var(--md-font); text-align: center; flex: none; }
+  .cfg-itx { flex: 1; min-width: 0; } .cfg-itx b { display: block; font: 500 14px/18px var(--md-font); } .cfg-itx small { color: var(--md-on-surface-variant); font-size: 12px; }
+  .cfg-fixo { font: 500 11px/16px var(--md-font); color: var(--md-on-surface-variant); background: var(--md-surface-container); border-radius: 8px; padding: 2px 8px; }
+  .cfg-sw1 { position: relative; width: 40px; height: 22px; flex: none; }
+  .cfg-sw1 input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+  .cfg-sw1 span { position: absolute; inset: 0; border-radius: 11px; background: var(--md-outline); transition: background .15s; }
+  .cfg-sw1 span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .cfg-sw1 input:checked + span { background: var(--md-primary); } .cfg-sw1 input:checked + span::after { left: 21px; }
+</style>
 
   </head>
   <body>
@@ -2013,7 +2034,7 @@
           <div id="navAviso" class="nav-aviso" style="display:none;" role="status"></div>
           <button type="button" id="btnVoltar" class="btn-acao btn-ver-anteriores voltar" onclick="voltarEtapa()"><span class="icon">arrow_back</span>Voltar</button>
           <button type="button" id="btnAvancar" class="btn-acao btn-salvar-livro" onclick="avancarEtapa()">Avançar<span class="icon">arrow_forward</span></button>
-          <button type="submit" id="btnSalvar" class="btn-acao btn-salvar-livro" style="display:none;"><span class="icon">send</span>Enviar ao Sgt Dia para visto</button>
+          <button type="submit" id="btnSalvar" class="btn-acao btn-salvar-livro" style="display:none;"><span class="icon">send</span>Enviar ao Sgt Dia para ciência</button>
         </nav>
       </form>
     </main>
@@ -2094,7 +2115,7 @@
             <div class="hist-chips" id="chipsFicha" role="group" aria-label="Subunidade da ficha"></div>
             <div class="ficha-acoes">
               <button type="button" class="btn btn-filled" onclick="acaoFicha('baixar')"><span class="icon">download</span>Baixar</button>
-              <button type="button" class="btn btn-tonal" onclick="acaoFicha('imprimir')"><span class="icon">print</span>Imprimir</button>
+              <button type="button" class="btn btn-tonal" onclick="acaoFicha('imprimir')"><span class="icon">picture_as_pdf</span>Baixar PDF</button>
               <button type="button" class="btn btn-tonal" onclick="acaoFicha('enviar')"><span class="icon">share</span>Enviar</button>
             </div>
             <div id="fichaStatus" class="doc-status" role="status"></div>
@@ -2238,7 +2259,7 @@
           <div id="conteudoLivroMes"><p class="empty-hint">Escolha a subunidade.</p></div>
           <label class="mes-opc"><input type="checkbox" id="mesIncRel" checked> Incluir o Relatório mensal da subunidade</label>
           <label class="mes-opc"><input type="checkbox" id="mesIncCaut" checked> Incluir as cautelas da subunidade</label>
-          <div class="dialogo-acoes"><button type="button" id="btnImprimirMes" class="btn btn-filled" style="display:none;" onclick="imprimirLivroMes()"><span class="icon">print</span>Imprimir / PDF</button></div>
+          <div class="dialogo-acoes"><button type="button" id="btnImprimirMes" class="btn btn-filled" style="display:none;" onclick="imprimirLivroMes()"><span class="icon">picture_as_pdf</span>Baixar PDF</button></div>
         </div>
       </div>
     </div>
@@ -2283,7 +2304,7 @@
           <div class="ficha-opcoes">
             <button type="button" class="btn btn-filled" onclick="fichaMaterialConferir()"><span class="icon">fact_check</span>Conferir material agora</button>
             <button type="button" class="btn btn-tonal" onclick="fichaMaterialAcao('baixar')"><span class="icon">download</span>Baixar ficha de conferência</button>
-            <button type="button" class="btn btn-tonal" onclick="fichaMaterialAcao('imprimir')"><span class="icon">print</span>Imprimir ficha de conferência</button>
+            <button type="button" class="btn btn-tonal" onclick="fichaMaterialAcao('imprimir')"><span class="icon">picture_as_pdf</span>Baixar PDF da ficha de conferência</button>
           </div>
           <div id="fichaStatusMat" class="doc-status" role="status"></div>
         </div>
@@ -2323,7 +2344,7 @@
         <div class="rasc-sheet-cab">
           <span class="icon" id="iconeFerramenta">build</span>
           <h3 id="tituloFerramenta">Ferramenta</h3>
-          <button type="button" id="btnImprimirFerramenta" class="btn btn-tonal" style="display:none;" onclick="if (acaoImprimirFerramenta) acaoImprimirFerramenta()"><span class="icon">print</span><span class="txt-btn">Imprimir</span></button>
+          <button type="button" id="btnImprimirFerramenta" class="btn btn-tonal" style="display:none;" onclick="if (acaoImprimirFerramenta) acaoImprimirFerramenta()"><span class="icon">picture_as_pdf</span><span class="txt-btn">Baixar PDF</span></button>
           <button type="button" class="modal-close" onclick="fecharFerramenta()" title="Fechar" aria-label="Fechar"><span class="icon">close</span></button>
         </div>
         <div id="conteudoFerramenta" class="rasc-lista"></div>
@@ -2421,7 +2442,7 @@
         <div class="modal-header">
           <h3 id="tituloRelatorio">Relatório mensal</h3>
           <div style="display: flex; gap: 4px; align-items: center;">
-            <button type="button" id="btnImprimirRelatorio" class="btn btn-tonal" style="display:none;" onclick="imprimirRelatorio()"><span class="icon">print</span>Imprimir / PDF</button>
+            <button type="button" id="btnImprimirRelatorio" class="btn btn-tonal" style="display:none;" onclick="imprimirRelatorio()"><span class="icon">picture_as_pdf</span>Baixar PDF</button>
             <button type="button" class="modal-close" onclick="fecharRelatorio()" title="Fechar" aria-label="Fechar"><span class="icon">close</span></button>
           </div>
         </div>
@@ -2456,7 +2477,7 @@
             </div>
           </div>
           <details open><summary><span class="icon">edit_note</span>Como preencher a parte</summary>
-            <p>O formulário tem <b>11 etapas</b>, uma por vez, com a barra de progresso no topo. <b>Avançar</b> só passa quando os campos obrigatórios estão preenchidos; <b>Voltar</b> não perde o que você digitou. Na última etapa (<b>Revisão final</b>) confira tudo e toque em <b>Enviar ao Sgt Dia para visto</b>. O livro só é registrado depois que o Sgt Dia abrir o link, conferir e der o visto.</p>
+            <p>O formulário tem cerca de <b>11 etapas</b>, uma por vez, com a barra de progresso no topo. <b>Avançar</b> só passa quando os campos obrigatórios estão preenchidos; <b>Voltar</b> não perde o que você digitou. Na última etapa (<b>Revisão final</b>) confira tudo e toque em <b>Enviar ao Sgt Dia para ciência</b>. O livro só é registrado depois que o Sgt Dia abrir o link, conferir e der o visto.</p>
             <p>Depois de registrar, a parte <b>não pode ser alterada</b>. Só é permitido <b>1 registro por subunidade por dia</b>.</p>
           </details>
           <details><summary><span class="icon">palette</span>Aparência e tour</summary>
@@ -2535,7 +2556,7 @@
         <div class="modal-header">
           <h3 id="tituloResumo">Resumo semanal</h3>
           <div style="display: flex; gap: 4px; align-items: center;">
-            <button type="button" id="btnImprimirResumo" class="btn btn-tonal" style="display:none;" onclick="imprimirResumoPeriodo()"><span class="icon">print</span><span class="txt-btn">Imprimir / PDF</span></button>
+            <button type="button" id="btnImprimirResumo" class="btn btn-tonal" style="display:none;" onclick="imprimirResumoPeriodo()"><span class="icon">picture_as_pdf</span><span class="txt-btn">Baixar PDF</span></button>
             <button type="button" class="modal-close" onclick="fecharResumoPeriodo()" title="Fechar" aria-label="Fechar"><span class="icon">close</span></button>
           </div>
         </div>
@@ -2849,13 +2870,14 @@
       let FAXINA_POR_SUB = {};
       let CHECKLIST_POR_SUB = {};
       let SGT_TEXTO_POR_SUB = {};
+      let SU_CFG = {}; // configuração extra por subunidade (extenso, turnos, livro, exigirVisto)
       let ORDEM_SUB = [];
 
       function listaMaterialDeTexto(texto) { return listaMaterial(String(texto || '')); }
 
       function derivarConfig(cfg) {
         postosPadraoPorSubunidade = {}; situacoesInstalacoesPorSub = {}; itensMaterialPorInstalacao = {};
-        FAXINA_POR_SUB = {}; CHECKLIST_POR_SUB = {}; SGT_TEXTO_POR_SUB = {}; ORDEM_SUB = [];
+        FAXINA_POR_SUB = {}; CHECKLIST_POR_SUB = {}; SGT_TEXTO_POR_SUB = {}; SU_CFG = {}; ORDEM_SUB = [];
         cfg.subunidades.forEach(function(s) {
           ORDEM_SUB.push(s.nome);
           postosPadraoPorSubunidade[s.nome] = (s.postos || []).map(function(p) { return { nome: p.nome, militares: p.militares }; });
@@ -2867,6 +2889,9 @@
           FAXINA_POR_SUB[s.nome] = String(s.faxina || '').split(',').map(function(x) { return x.trim(); }).filter(function(x) { return x; }).map(function(n) { return { nome: n, existente: 0 }; });
           CHECKLIST_POR_SUB[s.nome] = (s.checklist || []).slice();
           SGT_TEXTO_POR_SUB[s.nome] = s.sgtDia || '';
+          var turnos = {};
+          (s.postos || []).forEach(function(p) { var t = (p.turnos || []).map(function(x) { return String(x || '').trim(); }); if (t.some(function(x) { return x; })) turnos[p.nome] = t; });
+          SU_CFG[s.nome] = { extenso: s.extenso || '', artigo: s.artigo || '', exigirVisto: s.exigirVisto !== false, turnos: turnos, livro: s.livro || { off: [], extras: [], textos: {} } };
         });
       }
 
@@ -4422,8 +4447,111 @@
           .obterCbDiaEscala(sub, data);
       }
 
+      // ===================== CONFIGURAÇÃO DO LIVRO NO FORMULÁRIO (itens ligados/desligados e itens adicionais) =====================
+      var extrasValores = {};
+
+      function stepPorTitulo(prefixo) {
+        var lista = document.querySelectorAll('#formLivro .step');
+        for (var i = 0; i < lista.length; i++) {
+          var t = lista[i].querySelector('.card-title');
+          if (t && t.innerText.indexOf(prefixo) === 0) return lista[i];
+        }
+        return null;
+      }
+
+      function extraLer(id, tipo) {
+        var v;
+        if (tipo === 'simnao') {
+          var r = document.querySelector('input[name="ex_' + id + '"]:checked');
+          v = { resp: r ? r.value : '', obs: (document.getElementById('exo_' + id) || {}).value || '' };
+        } else if (tipo === 'lista') {
+          var marc = [];
+          Array.prototype.slice.call(document.querySelectorAll('input[data-ex-lista="' + id + '"]:checked')).forEach(function(c) { marc.push(c.value); });
+          v = { marcados: marc, obs: (document.getElementById('exo_' + id) || {}).value || '' };
+        } else {
+          v = (document.getElementById('ex_' + id) || {}).value || '';
+        }
+        extrasValores[id] = v;
+        rascunhoSujo = true;
+      }
+
+      function renderizarExtrasForm() {
+        var sub = valorCampo('subunidade');
+        var extras = (cfgSu(sub).livro.extras) || [];
+        var anexosStep = stepPorTitulo('09.');
+        var step = document.getElementById('stepExtras');
+        if (!extras.length || !anexosStep) { if (step) step.setAttribute('data-oculto', '1'); if (step) step.style.display = 'none'; return; }
+        if (!step) {
+          step = document.createElement('section');
+          step.className = 'md-card step';
+          step.id = 'stepExtras';
+          anexosStep.parentNode.insertBefore(step, anexosStep);
+        }
+        step.removeAttribute('data-oculto'); step.style.display = '';
+        var esc = escaparHtml;
+        step.innerHTML = '<div class="card-header"><span class="icon-badge"><span class="icon">playlist_add</span></span><div><h2 class="card-title">Itens adicionais</h2><div class="card-subtitle">Itens extras desta subunidade</div></div></div>' +
+          extras.map(function(x) {
+            var v = extrasValores[x.id];
+            var tit = '<div class="group-label">' + esc(x.titulo) + (x.obrig ? ' *' : '') + '</div>';
+            if (x.tipo === 'simnao') {
+              v = v && typeof v === 'object' ? v : {};
+              return tit + (x.pergunta ? '<div class="supporting">' + esc(x.pergunta) + '</div>' : '') + '<div class="radio-group">' +
+                ['sim', 'nao'].map(function(o) { return '<label><input type="radio" name="ex_' + esc(x.id) + '" value="' + o + '"' + (v.resp === o ? ' checked' : '') + (x.obrig ? ' required' : '') + ' onchange="extraLer(\'' + esc(x.id) + '\', \'simnao\')">' + (o === 'sim' ? 'Sim' : 'Não') + '</label>'; }).join('') + '</div>' +
+                '<div class="md-field"><input type="text" id="exo_' + esc(x.id) + '" placeholder=" " value="' + esc(v.obs || '') + '" oninput="extraLer(\'' + esc(x.id) + '\', \'simnao\')"><label for="exo_' + esc(x.id) + '">Observação</label></div>';
+            }
+            if (x.tipo === 'lista') {
+              v = v && typeof v === 'object' ? v : {};
+              var marc = Array.isArray(v.marcados) ? v.marcados : [];
+              return tit + '<div class="supporting">Marque o que tem alteração.</div><div class="radio-group">' +
+                (x.opcoes || []).map(function(o) { return '<label><input type="checkbox" data-ex-lista="' + esc(x.id) + '" value="' + esc(o) + '"' + (marc.indexOf(o) !== -1 ? ' checked' : '') + ' onchange="extraLer(\'' + esc(x.id) + '\', \'lista\')">' + esc(o) + '</label>'; }).join('') + '</div>' +
+                '<div class="md-field"><input type="text" id="exo_' + esc(x.id) + '" placeholder=" " value="' + esc(v.obs || '') + '" oninput="extraLer(\'' + esc(x.id) + '\', \'lista\')"><label for="exo_' + esc(x.id) + '">Observação</label></div>';
+            }
+            return tit + '<div class="md-field"><textarea id="ex_' + esc(x.id) + '" rows="3" placeholder=" "' + (x.obrig ? ' required' : '') + ' oninput="extraLer(\'' + esc(x.id) + '\', \'texto\')">' + esc(typeof v === 'string' ? v : '') + '</textarea><label for="ex_' + esc(x.id) + '">' + esc(x.titulo) + '</label></div>';
+          }).join('');
+      }
+
+      function coletarExtras(sub) {
+        return ((cfgSu(sub).livro.extras) || []).map(function(x) {
+          var v = extrasValores[x.id];
+          if (x.tipo === 'texto') v = typeof v === 'string' ? v : '';
+          else v = v && typeof v === 'object' ? v : (x.tipo === 'lista' ? { marcados: [], obs: '' } : { resp: '', obs: '' });
+          return { id: x.id, titulo: x.titulo, tipo: x.tipo, pergunta: x.pergunta, textoSim: x.textoSim, valor: v };
+        });
+      }
+
+      // Liga/desliga etapas e blocos do formulário conforme a configuração da subunidade
+      function aplicarConfigLivroForm(sub) {
+        var sc = cfgSu(sub), off = (sc.livro && sc.livro.off) || [];
+        function ocultar(el, ocultoSim) { if (!el) return; el.style.display = ocultoSim ? 'none' : ''; }
+        [['04.', 'pernoite'], ['05.', 'visita'], ['06.', 'area'], ['09.', 'anexos']].forEach(function(par) {
+          var st = stepPorTitulo(par[0]);
+          if (!st) return;
+          if (off.indexOf(par[1]) !== -1) st.setAttribute('data-oculto', '1'); else st.removeAttribute('data-oculto');
+          st.style.display = '';
+        });
+        var rad = document.querySelector('input[name="armariosStatus"]');
+        if (rad) {
+          var grp = rad.closest('.radio-group'), lab = grp && grp.previousElementSibling, hr = lab && lab.previousElementSibling;
+          var oc = off.indexOf('armarios') !== -1;
+          [grp, lab, document.getElementById('containerArmariosDetalhes')].forEach(function(el) { if (el) el.style.display = oc ? 'none' : (el.id === 'containerArmariosDetalhes' ? el.style.display : ''); });
+          if (hr && hr.tagName === 'HR') hr.style.display = oc ? 'none' : '';
+        }
+        ocultar(document.getElementById('blocoCautelasDia'), off.indexOf('cautelas') !== -1);
+        renderizarExtrasForm();
+        if (!modoEdicao && document.getElementById('btnSalvar')) document.getElementById('btnSalvar').innerHTML = rotuloBotaoSalvar();
+        var novas = Array.prototype.slice.call(document.querySelectorAll('#formLivro .step')).filter(function(x) { return !x.hasAttribute('data-oculto'); });
+        var mudou = novas.length !== etapas.length || novas.some(function(x, i) { return x !== etapas[i]; });
+        if (mudou && etapas.length) {
+          var atual = etapas[etapaAtual];
+          etapas = novas;
+          var ni = atual ? etapas.indexOf(atual) : -1;
+          irParaEtapa(ni === -1 ? Math.min(etapaAtual, etapas.length - 1) : ni, false);
+        }
+      }
+
       function aoMudarSubunidade() {
         var sub = document.getElementById('subunidade').value;
+        aplicarConfigLivroForm(sub);
         renderizarCartoesPar();
         var msgAviso = document.getElementById('materialMsgAviso');
         var containerMaterial = document.getElementById('materialCompletoContainer');
@@ -4779,6 +4907,10 @@
           gradEntrando: document.getElementById('gradEntrando').value,
           nomeEntrando: document.getElementById('nomeEntrando').value,
           dataHoraRegistro: obterDataHoraAtualFormatada(),
+          parteExtenso: cfgSu(subunidadeSel).extenso ? (cfgSu(subunidadeSel).artigo || 'da') + ' ' + cfgSu(subunidadeSel).extenso : undefined,
+          turnosPostos: cfgSu(subunidadeSel).turnos,
+          livroCfg: { off: (cfgSu(subunidadeSel).livro.off || []).slice(), textos: Object.assign({}, cfgSu(subunidadeSel).livro.textos || {}) },
+          extras: coletarExtras(subunidadeSel),
           situacoesInstalacoes: situacoesInstalacoesAtuais,
           pessoalServico: {
             sgtDia: document.getElementById('gradSgtDia').value + " " + document.getElementById('nomeSgtDia').value,
@@ -4815,6 +4947,12 @@
         return b;
       }
 
+      // Texto do botão final: "Enviar ao Sgt Dia..." ou "Registrar..." conforme a subunidade
+      function rotuloBotaoSalvar() {
+        var sub = (document.getElementById('subunidade') || {}).value;
+        return cfgSu(sub).exigirVisto === false ? '<span class="icon">save</span>Registrar parte de serviço' : '<span class="icon">send</span>Enviar ao Sgt Dia para ciência';
+      }
+
       function enviarLivro(event) {
         event.preventDefault();
 
@@ -4838,11 +4976,13 @@
         var sub = document.getElementById('subunidade').value;
         var dataTxt = document.getElementById('dataServicoText').value;
 
-        var confirmou = confirm(
-          "ATENÇÃO:\n\n" +
-          "Verifique atentamente se todos os dados da " + sub + " estão corretos (" + dataTxt + ").\n\n" +
-          "O livro será ENVIADO ao Sargento de Dia para visto e só será REGISTRADO depois que ele der o ok pelo link. Se ele devolver, você corrige e reenvia.\n\n" +
-          "Enviar para o visto agora?"
+        var direto = cfgSu(sub).exigirVisto === false;
+        var confirmou = confirm(direto
+          ? "ATENÇÃO:\n\nVerifique atentamente se todos os dados da " + sub + " estão corretos (" + dataTxt + ").\n\nO livro será REGISTRADO agora, sem ciência do Sargento de Dia.\n\nRegistrar agora?"
+          : "ATENÇÃO:\n\n" +
+            "Verifique atentamente se todos os dados da " + sub + " estão corretos (" + dataTxt + ").\n\n" +
+            "O livro será ENVIADO ao Sargento de Dia para registrar a ciência e só será REGISTRADO depois que ele fizer isso pelo link. Se ele devolver, você corrige e reenvia.\n\n" +
+            "Enviar para a ciência agora?"
         );
 
         if (!confirmou) {
@@ -4852,15 +4992,15 @@
         var btn = document.getElementById('btnSalvar');
         var msgDiv = document.getElementById('mensagem');
         btn.disabled = true;
-        btn.innerText = anexosAtuais.length > 0 ? "Enviando para visto e subindo anexos..." : "Enviando para visto...";
+        btn.innerText = direto ? (anexosAtuais.length > 0 ? "Registrando e subindo anexos..." : "Registrando...") : (anexosAtuais.length > 0 ? "Enviando e subindo anexos..." : "Enviando...");
 
         var dados = montarObjetoDadosLivro();
         var rascunhoParaVisto = coletarRascunho();
         var anexosEnviados = anexosAtuais.slice();
 
-        google.script.run
+        var chamada = google.script.run
           .withSuccessHandler(function(resposta) {
-            if (resposta && resposta.sucesso) resposta.mensagem = 'Livro enviado ao Sgt Dia para visto. Ele só será registrado depois do visto.';
+            if (resposta && resposta.sucesso && !direto) resposta.mensagem = 'Livro enviado ao Sgt Dia. Ele só será registrado depois da ciência.';
             msgDiv.innerText = resposta.mensagem;
             msgDiv.className = resposta.sucesso ? "sucesso" : "erro";
             msgDiv.style.display = "block";
@@ -4902,12 +5042,21 @@
               irParaEtapa(0, false);
 
               marcarExercicio('livro');
-              carregarVistos();
-              abrirModalVistoEnviado(resposta.token, dados, resposta.expiraEm);
+              if (direto) {
+                var textoBase = resposta.mensagem;
+                if (resposta.codigoVerificacao) dados.codigoVerificacao = resposta.codigoVerificacao;
+                msgDiv.innerText = textoBase + ' Gerando o PDF para guardar no Drive...';
+                salvarPdfNoDrive(dados, resposta, anexosEnviados, function(ok, motivo) {
+                  msgDiv.innerText = textoBase + (ok ? ' PDF da parte salvo no Drive.' : ' Não foi possível guardar o PDF no Drive (' + (motivo || 'erro') + '); gere pelo histórico.');
+                });
+              } else {
+                carregarVistos();
+                abrirModalVistoEnviado(resposta.token, dados, resposta.expiraEm);
+              }
             }
 
             btn.disabled = false;
-            btn.innerHTML = '<span class="icon">send</span>Enviar ao Sgt Dia para visto';
+            btn.innerHTML = rotuloBotaoSalvar();
           })
           .withFailureHandler(function(erro) {
             msgDiv.innerText = "Erro ao enviar: " + erro;
@@ -4915,11 +5064,11 @@
             msgDiv.style.display = "block";
             msgDiv.scrollIntoView({ behavior: "smooth", block: "center" });
             btn.disabled = false;
-            btn.innerHTML = '<span class="icon">send</span>Enviar ao Sgt Dia para visto';
-          })
-          .enviarParaVisto({ dados: dados, rascunho: rascunhoParaVisto, anexos: anexosAtuais.map(function(a) {
-            return { nome: a.nome, mime: a.mime, base64: a.base64 };
-          }) }, MODO);
+            btn.innerHTML = rotuloBotaoSalvar();
+          });
+        var anexosPayload = anexosAtuais.map(function(a) { return { nome: a.nome, mime: a.mime, base64: a.base64 }; });
+        if (direto) chamada.salvarLivroServico(dados, anexosPayload, MODO);
+        else chamada.enviarParaVisto({ dados: dados, rascunho: rascunhoParaVisto, anexos: anexosPayload }, MODO);
       }
 
       // ===================== ANEXOS =====================
@@ -5109,6 +5258,35 @@
         return String(SGT_TEXTO_POR_SUB[sub] || 'Sargento de Dia').replace(/(\bda\s+)(\S.*?)\s+e\s+(\S.*)$/i, '$1$2/$3');
       }
 
+      // Configuração do livro vigente para a subunidade (guardada no livro ao registrar)
+      function cfgSu(sub) { return SU_CFG[sub] || { extenso: '', artigo: '', exigirVisto: true, turnos: {}, livro: { off: [], extras: [], textos: {} } }; }
+      function livroItemLigado(chave, d) { var off = (d && d.livroCfg && d.livroCfg.off) || []; return off.indexOf(chave) === -1; }
+      function textoLivroCfg(d, chave, padrao) { var t = d && d.livroCfg && d.livroCfg.textos && d.livroCfg.textos[chave]; return t ? t : padrao; }
+      function horarioTurno(d, posto, hr) {
+        var t = d && d.turnosPostos && d.turnosPostos[posto];
+        var k = parseInt(hr, 10);
+        return t && k >= 1 ? String(t[k - 1] || '').trim() : '';
+      }
+      function extrasDoLivro(d) { return (d && Array.isArray(d.extras)) ? d.extras : []; }
+      function textoExtra(x) {
+        var v = x.valor || {}, obs = String(v.obs || '').trim();
+        if (x.tipo === 'simnao') {
+          if (v.resp === 'sim') return (x.textoSim || 'Sim.') + (obs ? ' ' + obs : '');
+          return 'Não.' + (obs ? ' ' + obs : '');
+        }
+        if (x.tipo === 'lista') {
+          var m = Array.isArray(v.marcados) ? v.marcados : [];
+          return m.length ? 'Com alteração: ' + m.join(', ') + '.' + (obs ? ' ' + obs : '') : 'Sem alteração.' + (obs ? ' ' + obs : '');
+        }
+        return String(typeof x.valor === 'string' ? x.valor : (v.texto || '')).trim() || 'Sem alteração.';
+      }
+      function textoRecebimento(d) {
+        return textoLivroCfg(d, 'recebimento', 'Recebi o serviço de Cb Dia da {subunidade} do {cabo anterior} com todas as alterações, informações e ordens em vigor.').replace(/\{subunidade\}/g, d.subunidade || '').replace(/\{cabo anterior\}/g, d.caboSaindo || '');
+      }
+      function textoPassagemLivro(d, textoPassagem) {
+        return textoLivroCfg(d, 'passagem', 'Fiz ao {cabo entrante} com todas as alterações, informações e ordens em vigor.').replace(/\{cabo entrante\}/g, textoPassagem);
+      }
+
       // Unidade do Sgt Dia para o quadro de VISTO (ex.: "Bia C/DMSF")
       function unidadeSgtDia(sub) {
         var t = obterTextoLinha1SgtDia(sub).replace(/^Sargento de Dia\s*(da|do|de)?\s*/i, '').trim();
@@ -5201,7 +5379,8 @@
           var col = { '1': [], '2': [], '3': [], '': [] };
           mils.forEach(function(m, i) {
             var hr = ps.horarios && ps.horarios[posto] ? String(ps.horarios[posto][i] || '') : '';
-            col[col[hr] ? hr : ''].push(escaparHtml(m));
+            var ht = horarioTurno(d, posto, hr);
+            col[col[hr] ? hr : ''].push(escaparHtml(m) + (ht ? ' <span class="pt-hor">(' + escaparHtml(ht) + ')</span>' : ''));
           });
           return { nome: posto.replace(/^Plantão (ao|à|aos|às|do|da|de) /i, '').replace(/^Plantão /i, ''), col: col, vazio: !mils.length };
         });
@@ -5356,23 +5535,26 @@
         var area = (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '');
         var mDia = /(\d{2})\/(\d{2})\/(\d{4})/.exec(regOrig), hora = (/(\d{2}:\d{2}:\d{2})/.exec(dataHora) || [])[1] || '';
         var fecho = d.rascunho ? '' : mDia ? 'Em ' + mDia[1] + ' de ' + NOMES_MES_MIN[parseInt(mDia[2], 10) - 1] + ' de ' + mDia[3] + '.' : '';
-        var nItem = 10;
-        var anexos = htmlSecaoAnexos(d, 10);
-        if (anexos) nItem = 11;
+        var extrasP = extrasDoLivro(d);
+        var nItem = 10 + extrasP.length;
+        var anexos = livroItemLigado('anexos', d) ? htmlSecaoAnexos(d, nItem) : '';
+        if (anexos) nItem++;
+        var NA = 'Não se aplica.';
         var h = '<div class="parte' + (d.rascunho ? ' rascunho' : '') + '">' +
           '<div class="pt-cab"><div class="pt-cab-t"><div class="pt-org">21º GRUPO DE ARTILHARIA DE CAMPANHA</div>' +
-          '<div class="pt-desc">' + escaparHtml('Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub) + ' ' + periodoServicoParte(d.dataServicoText) + '.') + '</div></div>' +
+          '<div class="pt-desc">' + escaparHtml('Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub, d) + ' ' + periodoServicoParte(d.dataServicoText) + '.') + '</div></div>' +
           '<div class="pt-visto"><b>VISTO</b>' + (d.vistoSgt ? '<div class="vt-carimbo">Ciência registrada em<br><b>' + escaparHtml(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · ')) + '</b></div>' : '') + '<div><b>' + sgtDiaFormatado + '</b><br>' + linha2Sgt + '</div></div></div>' +
-          ptP('1. Recebimento do serviço:', 'Recebi o serviço de Cb Dia da ' + sub + ' do ' + (d.caboSaindo || '') + ' com todas as alterações, informações e ordens em vigor.') +
+          ptP('1. Recebimento do serviço:', textoRecebimento(d)) +
           htmlSecaoGuarnicao(d) + htmlSecaoMaterial(d) +
-          ptP('4. Conservação das instalações:', d.limpezaConservacao || 'Em condições.') + htmlArmariosDoc(d) +
-          ptP('5. Pernoite de militares:', d.pernoite || 'Não houve.') +
-          ptLinhas('6. Visita médica:', d.visitaMedica, 'Não houve.') +
-          ptP('7. Manutenção da área externa:', area) +
+          ptP('4. Conservação das instalações:', d.limpezaConservacao || textoLivroCfg(d, 'vazio', 'Em condições.')) + (livroItemLigado('armarios', d) ? htmlArmariosDoc(d) : '') +
+          (livroItemLigado('pernoite', d) ? ptP('5. Pernoite de militares:', d.pernoite || 'Não houve.') : ptP('5. Pernoite de militares:', NA)) +
+          (livroItemLigado('visita', d) ? ptLinhas('6. Visita médica:', d.visitaMedica, 'Não houve.') : ptP('6. Visita médica:', NA)) +
+          (livroItemLigado('area', d) ? ptP('7. Manutenção da área externa:', area) : ptP('7. Manutenção da área externa:', NA)) +
           ptP('8. Ocorrências:', d.ocorrencias || 'Sem alteração.') +
-          (d.cautelas && d.cautelas.length ? ptP('8.1. Cautelas de material:', '', 'pt-sub') + textoCautelasLivro(d.cautelas).map(function(l) { return '<p class="pt-l">' + escaparHtml(l) + '</p>'; }).join('') : '') +
-          ptP('9. Passagem de serviço:', 'Fiz ao ' + textoPassagem + ' com todas as alterações, informações e ordens em vigor.') +
+          (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length ? ptP('8.1. Cautelas de material:', '', 'pt-sub') + textoCautelasLivro(d.cautelas).map(function(l) { return '<p class="pt-l">' + escaparHtml(l) + '</p>'; }).join('') : '') +
+          ptP('9. Passagem de serviço:', textoPassagemLivro(d, textoPassagem)) +
           (d.passagemChecklist ? textoChecklistLivro(d.passagemChecklist).map(function(l) { return '<p class="pt-l" style="padding-left:18px">' + escaparHtml(l) + '</p>'; }).join('') : '') +
+          extrasP.map(function(x, i) { return ptP((10 + i) + '. ' + x.titulo + ':', textoExtra(x)); }).join('') +
           anexos +
           (opcoes && opcoes.semFotos ? '' : htmlSecaoFotos(d, opcoes && opcoes.fotosLocais)) +
           htmlSecaoAlteracoes(d, nItem) +
@@ -5435,7 +5617,8 @@
             g2 += '<div class="tl-posto"><div class="tl-pn">' + esc(nome) + '</div><div class="tl-mils">' +
               (mils.length ? mils.map(function(m, i) {
                 var hr = ps.horarios && ps.horarios[posto] ? String(ps.horarios[posto][i] || '') : '';
-                return '<span class="tl-mil">' + (['1', '2', '3'].indexOf(hr) !== -1 ? '<i>' + hr + 'º</i>' : '') + esc(m) + '</span>';
+                var ht = horarioTurno(d, posto, hr);
+                return '<span class="tl-mil">' + (['1', '2', '3'].indexOf(hr) !== -1 ? '<i>' + hr + 'º' + (ht ? ' ' + esc(ht) : '') + '</i>' : '') + esc(m) + '</span>';
               }).join('') : '<span class="tl-mil">-</span>') + '</div></div>';
           });
         }
@@ -5469,30 +5652,32 @@
         h += tlCartao(3, 'Material carga', g3);
 
         // 4 a 9
-        var g4 = tlTexto(d.limpezaConservacao, 'Em condições.');
-        if (d.armarios) {
+        var g4 = tlTexto(d.limpezaConservacao, textoLivroCfg(d, 'vazio', 'Em condições.'));
+        if (d.armarios && livroItemLigado('armarios', d)) {
           var ga = gruposArmarios(d.armarios);
           g4 += '<div class="tl-rot">Armários</div>' + tlTexto(ga.length ? 'Com alteração. ' + ga.map(function(x) { return x.rotulo + ' (' + x.itens.length + '): ' + x.itens.join(', ') + '.'; }).join(' ') : 'Sem alteração.');
         }
         h += tlCartao(4, 'Conservação das instalações', g4);
-        h += tlCartao(5, 'Pernoite de militares', tlTexto(d.pernoite, 'Não houve.'));
-        h += tlCartao(6, 'Visita médica', tlTexto(d.visitaMedica, 'Não houve.'));
-        h += tlCartao(7, 'Manutenção da área externa', tlTexto((d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')));
+        h += tlCartao(5, 'Pernoite de militares', livroItemLigado('pernoite', d) ? tlTexto(d.pernoite, 'Não houve.') : tlTexto('Não se aplica.'));
+        h += tlCartao(6, 'Visita médica', livroItemLigado('visita', d) ? tlTexto(d.visitaMedica, 'Não houve.') : tlTexto('Não se aplica.'));
+        h += tlCartao(7, 'Manutenção da área externa', livroItemLigado('area', d) ? tlTexto((d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')) : tlTexto('Não se aplica.'));
         var g8 = tlTexto(d.ocorrencias, 'Sem alteração.');
-        if (d.cautelas && d.cautelas.length) g8 += '<div class="tl-rot">Cautelas de material</div>' + textoCautelasLivro(d.cautelas).map(function(l) { return tlTexto(l); }).join('');
+        if (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length) g8 += '<div class="tl-rot">Cautelas de material</div>' + textoCautelasLivro(d.cautelas).map(function(l) { return tlTexto(l); }).join('');
         h += tlCartao(8, 'Ocorrências', g8);
         var textoPassagem = d.caboPassagem || ((d.gradPassagem ? d.gradPassagem + ' ' : '') + (d.nomePassagem || ''));
-        var g9 = tlTexto('Passado ao ' + textoPassagem + ' com todas as alterações, informações e ordens em vigor.');
+        var g9 = tlTexto(textoLivroCfg(d, 'passagem', 'Passado ao {cabo entrante} com todas as alterações, informações e ordens em vigor.').replace(/\{cabo entrante\}/g, textoPassagem));
         if (d.passagemChecklist) g9 += textoChecklistLivro(d.passagemChecklist).map(function(l) { return tlTexto(l); }).join('');
         h += tlCartao(9, 'Passagem de serviço', g9);
 
         // Anexos / fotos
-        var nItem = 10;
-        if (d.anexos && d.anexos.length) {
-          h += tlCartao(10, 'Anexos', d.anexos.map(function(a) {
+        var extrasT = extrasDoLivro(d);
+        extrasT.forEach(function(x, i) { h += tlCartao(10 + i, x.titulo, tlTexto(textoExtra(x))); });
+        var nItem = 10 + extrasT.length;
+        if (d.anexos && d.anexos.length && livroItemLigado('anexos', d)) {
+          h += tlCartao(nItem, 'Anexos', d.anexos.map(function(a) {
             return '<div class="tl-anexo"><span class="ms">draft</span><span class="tl-an">' + esc(a.nome) + ' <small>(' + formatarTamanho(a.tamanho || 0) + ')</small></span><button type="button" class="btn-baixar-anexo no-print" data-id="' + esc(a.id) + '" onclick="baixarAnexo(this)">Baixar</button></div>';
           }).join(''));
-          nItem = 11;
+          nItem++;
         }
         var imgs = (d.anexos || []).filter(ehImagemExibivel);
         if (imgs.length) {
@@ -6214,7 +6399,7 @@
             '<span class="doc-icone"><span class="icon">picture_as_pdf</span></span>' +
             '<div class="doc-info"><div class="doc-nome">' + escaparHtml(d.nome) + '</div><div class="doc-detalhe">' + escaparHtml(detalhe) + '</div></div>' +
             '<div class="doc-acoes">' +
-              '<button type="button" class="icon-btn" title="Imprimir" aria-label="Imprimir" onclick="imprimirDocumento(' + idx + ', this)"><span class="icon">print</span></button>' +
+              '<button type="button" class="icon-btn" title="Baixar PDF" aria-label="Baixar PDF" onclick="imprimirDocumento(' + idx + ', this)"><span class="icon">picture_as_pdf</span></button>' +
               '<button type="button" class="icon-btn" title="Compartilhar arquivo" aria-label="Compartilhar arquivo" onclick="compartilharDocumento(' + idx + ', this)"><span class="icon">share</span></button>' +
               '<button type="button" class="icon-btn" title="Enviar link pelo WhatsApp" aria-label="Enviar link pelo WhatsApp" onclick="compartilharWhatsApp(' + idx + ')"><span class="icon">chat</span></button>' +
               '<button type="button" class="icon-btn" title="Baixar" aria-label="Baixar" onclick="baixarDocumento(' + idx + ', this)"><span class="icon">download</span></button>' +
@@ -7164,7 +7349,8 @@
       }
 
       // Monta a lista de blocos (formato "parte" militar: itens numerados, tabelas de bordas pretas) para um tamanho de letra e de foto
-      function nomeExtensoSubParte(sub) {
+      function nomeExtensoSubParte(sub, d) {
+        if (d && d.parteExtenso) return d.parteExtenso;
         var mapa = { 'Bia C': 'à Bateria de Comando', 'DMSF': 'à Divisão de Manutenção e Segurança dos Fortes', '1ª BO': 'à 1ª Bateria de Obuses', '2ª BO': 'à 2ª Bateria de Obuses' };
         var ps = String(sub || '').split('/').map(function(s) { return s.trim(); }).filter(Boolean);
         if (ps.length && ps.every(function(s) { return mapa[s]; })) return ps.map(function(s) { return mapa[s]; }).join(' e ');
@@ -7279,7 +7465,7 @@
         var tA = Math.max(7.5, fs - 1.5), tB = Math.max(6.5, tA - 1);
 
         // ---- cabeçalho: título à esquerda, quadro de VISTO à direita ----
-        var tituloP = 'Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub) + ' ' + periodoServicoParte(d.dataServicoText) + '.';
+        var tituloP = 'Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub, d) + ' ' + periodoServicoParte(d.dataServicoText) + '.';
         var sgtF = formatarSgtDia((d.vistoSgt && d.vistoSgt.nome) || ps.sgtDia || ''), linha2 = obterTextoLinha1SgtDia(sub);
         var wv = 40, wt = W - wv - 4, HV = d.vistoSgt ? 26 : 20;
         function tamTit() { for (var t = fs + 1; t > 7; t -= 0.25) { if (quebrar(tituloP, wt - 2, t).length <= 2) return t; } return 7; }
@@ -7299,7 +7485,7 @@
         addBloco({ medir: function() { return 1.5; }, desenhar: function() {} });
 
         // ---- 1 recebimento ----
-        add(itPar('1. Recebimento do serviço:', 'Recebi o serviço de Cb Dia da ' + sub + ' do ' + (d.caboSaindo || '') + ' com todas as alterações, informações e ordens em vigor.'));
+        add(itPar('1. Recebimento do serviço:', textoRecebimento(d)));
 
         // ---- 2 guarnição ----
         var t2 = '2. Guarnição de serviço:';
@@ -7309,7 +7495,7 @@
           var linhasG = ps.listaPostos.map(function(posto) {
             var mils = (ps.plantoes && ps.plantoes[posto]) || [];
             var col = { '1': [], '2': [], '3': [], '': [] };
-            mils.forEach(function(m, i) { var hr = ps.horarios && ps.horarios[posto] ? String(ps.horarios[posto][i] || '') : ''; col[col[hr] ? hr : ''].push(m); });
+            mils.forEach(function(m, i) { var hr = ps.horarios && ps.horarios[posto] ? String(ps.horarios[posto][i] || '') : ''; var ht = horarioTurno(d, posto, hr); col[col[hr] ? hr : ''].push(m + (ht ? ' (' + ht + ')' : '')); });
             return { nome: posto.replace(/^Plantão (ao|à|aos|às|do|da|de) /i, '').replace(/^Plantão /i, ''), col: col, vazio: !mils.length };
           });
           var temSem = linhasG.some(function(l) { return l.col[''].length || l.vazio; });
@@ -7395,31 +7581,33 @@
         }
 
         // ---- 4 a 8 ----
-        add(itPar('4. Conservação das instalações:', d.limpezaConservacao || 'Em condições.'));
-        if (d.armarios) {
+        add(itPar('4. Conservação das instalações:', d.limpezaConservacao || textoLivroCfg(d, 'vazio', 'Em condições.')));
+        if (d.armarios && livroItemLigado('armarios', d)) {
           var g = gruposArmarios(d.armarios);
           add(itPar('4.1. Armários:', g.length ? 'com alteração. ' + g.map(function(x) { return x.rotulo + ' (' + x.itens.length + '): ' + x.itens.join(', ') + '.'; }).join(' ') : 'sem alteração.'));
         }
-        add(itPar('5. Pernoite de militares:', d.pernoite || 'Não houve.'));
+        add(itPar('5. Pernoite de militares:', livroItemLigado('pernoite', d) ? (d.pernoite || 'Não houve.') : 'Não se aplica.'));
         function paragrafosLinhas(titulo, texto, vazio) {
           var ls = String(texto || '').split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
           if (ls.length <= 1) { add(itPar(titulo, ls[0] || vazio)); return; }
           add(itPar(titulo, '')); ls.forEach(function(l) { add(itPar('', l)); });
         }
-        paragrafosLinhas('6. Visita médica:', d.visitaMedica, 'Não houve.');
-        add(itPar('7. Manutenção da área externa:', (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')));
+        if (livroItemLigado('visita', d)) paragrafosLinhas('6. Visita médica:', d.visitaMedica, 'Não houve.'); else add(itPar('6. Visita médica:', 'Não se aplica.'));
+        add(itPar('7. Manutenção da área externa:', livroItemLigado('area', d) ? (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '') : 'Não se aplica.'));
         add(itPar('8. Ocorrências:', d.ocorrencias || 'Sem alteração.'));
-        if (d.cautelas && d.cautelas.length) {
+        if (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length) {
           add(itPar('8.1. Cautelas de material:', ''));
           textoCautelasLivro(d.cautelas).forEach(function(l) { add(itPar('', l)); });
         }
 
         // ---- 9 passagem, 10 anexos ----
         var textoPassagem = d.caboPassagem || ((d.gradPassagem ? d.gradPassagem + ' ' : '') + (d.nomePassagem || ''));
-        add(itPar('9. Passagem de serviço:', 'Fiz ao ' + textoPassagem + ' com todas as alterações, informações e ordens em vigor.'));
+        add(itPar('9. Passagem de serviço:', textoPassagemLivro(d, textoPassagem)));
         if (d.passagemChecklist) textoChecklistLivro(d.passagemChecklist).forEach(function(l) { add(itPar('', l, { ind: 6 })); });
-        var nItem = 10;
-        if (d.anexos && d.anexos.length) { add(itPar('10. Anexos:', d.anexos.map(function(a) { return a.nome; }).join('; ') + '.')); nItem = 11; }
+        var extrasPdf = extrasDoLivro(d);
+        extrasPdf.forEach(function(x, i) { add(itPar((10 + i) + '. ' + x.titulo + ':', textoExtra(x))); });
+        var nItem = 10 + extrasPdf.length;
+        if (d.anexos && d.anexos.length && livroItemLigado('anexos', d)) { add(itPar(nItem + '. Anexos:', d.anexos.map(function(a) { return a.nome; }).join('; ') + '.')); nItem++; }
 
         // ---- fotos ----
         if (fotos && fotos.length) {
@@ -7786,6 +7974,8 @@
 
       function limparFormularioCompleto() {
         document.getElementById('formLivro').reset();
+        extrasValores = {};
+        if (document.getElementById('stepExtras')) renderizarExtrasForm();
         document.getElementById('containerPlantoes').innerHTML = '<p class="empty-hint">Selecione uma Subunidade acima para carregar os postos de plantão correspondentes.</p>';
         resetarLiberacaoPostos();
         document.getElementById('materialMsgAviso').style.display = 'block';
@@ -7827,7 +8017,7 @@
         document.getElementById('motivoAlteracao').required = emEdicao;
         if (!emEdicao) document.getElementById('motivoAlteracao').value = '';
         var salvar = document.getElementById('btnSalvar');
-        salvar.innerHTML = emEdicao ? '<span class="icon">save</span>Salvar alterações' : '<span class="icon">send</span>Enviar ao Sgt Dia para visto';
+        salvar.innerHTML = emEdicao ? '<span class="icon">save</span>Salvar alterações' : rotuloBotaoSalvar();
         var ex = document.getElementById('anexosExistentes');
         if (emEdicao && modoEdicao.anexosExistentes.length > 0) {
           ex.style.display = 'block';
@@ -7998,7 +8188,8 @@
           areaStatus: valorRadio('areaExternaStatus'), areaObs: valorCampo('obsAreaExterna'),
           ocorrenciasStatus: valorRadio('ocorrenciasStatus'), ocorrencias: valorCampo('ocorrencias'),
           gradPassagem: valorCampo('gradPassagem'), nomePassagem: valorCampo('nomePassagem'),
-          checklist: clonar(checklistPassagem)
+          checklist: clonar(checklistPassagem),
+          extras: clonar(extrasValores)
         };
       }
 
@@ -8032,6 +8223,7 @@
 
         // monta as telas da subunidade e impede que o "último livro" sobrescreva o rascunho
         ignorarUltimoLivro = true;
+        extrasValores = clonar(r.extras || {});
         aoMudarSubunidade();
 
         postosAtuaisSubunidade = r.postos || [];
@@ -10070,20 +10262,6 @@
         }
       }
 
-      // Reduz o livro (largura mínima 680 px) para caber na largura do celular
-      function ajustarLivroVisto() {
-        var box = document.getElementById('telaVistoLivro');
-        if (!box) return;
-        var parte = box.querySelector('.parte');
-        if (!parte) return;
-        box.style.zoom = '';
-        var cs = getComputedStyle(box);
-        var disp = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        var z = disp / 680;
-        if (z < 1) box.style.zoom = String(Math.max(0.3, z));
-      }
-      window.addEventListener('resize', function() { if (document.getElementById('telaVisto').style.display !== 'none') ajustarLivroVisto(); });
-
       function darVisto() {
         var nome = document.getElementById('vtNome').value.trim();
         var st = document.getElementById('vtStatus');
@@ -10410,7 +10588,7 @@
           ['inventory_2', 'Relatório de material', 'Quebras, pendências e cautelas', 'abrirRelFiscal'], ['folder_zip', 'Pacote do mês', 'Livros, relatório e cautelas em um PDF', 'abrirLivroMes']];
         abrirFerramenta('Relatórios', 'description', itens.map(function(i) {
           return '<div class="row"><span class="icon">' + i[0] + '</span><div class="g"><b>' + i[1] + '</b><div class="mini">' + i[2] + '</div></div><button type="button" class="btn btn-tonal" onclick="fecharFerramenta(); ' + i[3] + '()">Gerar</button></div>';
-        }).join('') + '<div class="cap">Todos os relatórios saem no mesmo padrão impresso, com numeração de páginas. Ao tocar em Gerar, escolha a subunidade e o período e use Imprimir.</div>');
+        }).join('') + '<div class="cap">Todos os relatórios saem no mesmo padrão impresso, com numeração de páginas. Ao tocar em Gerar, escolha a subunidade e o período e use Baixar PDF.</div>');
       }
 
       // ===================== AVISO DE PARTE NÃO REGISTRADA (etapa 1) =====================
@@ -10772,6 +10950,94 @@
       function cfgPostoCampo(i, campo, v) { cfgSub().postos[i][campo] = campo === 'militares' ? Math.max(0, Math.min(12, parseInt(v, 10) || 0)) : v; }
       function cfgInstCampo(i, campo, v) { cfgSub().instalacoes[i][campo] = v; }
 
+      var cfgAba = 'sub';
+
+      var ARTIGOS_CFG = ['à', 'ao', 'da', 'do'];
+      function cfgExtensoHtml(s) {
+        var esc = escaparHtml;
+        return '<div class="md-field"><input type="text" id="cfgExtenso" placeholder=" " maxlength="120" value="' + esc(s.extenso || '') + '" oninput="cfgAtualizar(\'extenso\', this.value); cfgPreviaTitulo()"><label for="cfgExtenso">Nome por extenso (título da parte)</label></div>' +
+          '<div class="group-label">Artigo</div><div class="cfg-cores">' + ARTIGOS_CFG.map(function(a) { return '<button type="button" class="hist-chip' + (s.artigo === a ? ' on' : '') + '" onclick="cfgAtualizar(\'artigo\', \'' + a + '\'); renderizarConfig()">' + a + '</button>'; }).join('') + '</div>' +
+          '<div class="mini">Vazio = usa o padrão do sistema. Ex.: artigo “à” + “Bateria de Comando”.</div>' +
+          '<div class="cfg-previa" id="cfgPrevia"></div>' +
+          '<label class="cfg-sw"><input type="checkbox" ' + (s.exigirVisto !== false ? 'checked ' : '') + 'onchange="cfgSub().exigirVisto = this.checked"><span>Exigir a ciência do Sgt Dia antes de registrar o livro</span></label>';
+      }
+      function cfgPreviaTitulo() {
+        var el = document.getElementById('cfgPrevia');
+        if (!el) return;
+        var s = cfgSub();
+        var ext = s.extenso ? (s.artigo || 'da') + ' ' + s.extenso : nomeExtensoSubParte(s.nome);
+        el.innerText = 'Parte do serviço de Cabo de Dia ' + ext + ' do dia 12 para o dia 13 de dezembro de 2026.';
+      }
+
+      function cfgTurnosHtml(p, i) {
+        var esc = escaparHtml, t = p.turnos || [];
+        return '<div class="mini" style="margin:6px 0 2px">Horários dos turnos (aparecem no livro e no PDF)</div><div class="cfg-turnos">' +
+          t.map(function(x, k) { return '<div class="md-field"><input type="text" placeholder=" " maxlength="20" value="' + esc(x) + '" oninput="cfgSub().postos[' + i + '].turnos[' + k + '] = this.value"><label>' + (k + 1) + 'º turno</label></div>'; }).join('') +
+          (t.length < 4 ? '<button type="button" class="btn btn-tonal" onclick="var q = cfgSub().postos[' + i + ']; q.turnos = q.turnos || []; q.turnos.push(\'\'); renderizarConfig()"><span class="icon">add</span>Turno</button>' : '') +
+          (t.length ? '<button type="button" class="btn btn-tonal" onclick="cfgSub().postos[' + i + '].turnos.pop(); renderizarConfig()"><span class="icon">remove</span></button>' : '') + '</div>';
+      }
+
+      function cfgLivro() { var s = cfgSub(); s.livro = s.livro || { off: [], extras: [], textos: {} }; s.livro.off = s.livro.off || []; s.livro.extras = s.livro.extras || []; s.livro.textos = s.livro.textos || {}; return s.livro; }
+      function cfgLivroLigado(chave) { return cfgLivro().off.indexOf(chave) === -1; }
+      function cfgLivroToggle(chave, on) { var o = cfgLivro().off, i = o.indexOf(chave); if (on && i !== -1) o.splice(i, 1); if (!on && i === -1) o.push(chave); renderizarConfig(); }
+      function cfgTextoLivro(k, v) { cfgLivro().textos[k] = v; }
+      function cfgExtraAdd() { var l = cfgLivro().extras; if (l.length >= 8) { alert('No máximo 8 itens adicionais.'); return; } l.push({ id: '', titulo: 'Novo item', tipo: 'texto', pergunta: '', textoSim: '', obrig: false, opcoes: [] }); renderizarConfig(); }
+      function cfgExtraCampo(i, campo, v) { cfgLivro().extras[i][campo] = v; }
+
+      function cfgLivroHtml(s, secCheck) {
+        var esc = escaparHtml, lv = cfgLivro();
+        function linha(num, tit, sub, chave) {
+          return '<div class="cfg-item"><span class="cfg-num">' + num + '</span><div class="cfg-itx"><b>' + tit + '</b><small>' + sub + '</small></div>' +
+            (chave ? '<label class="cfg-sw1"><input type="checkbox" ' + (cfgLivroLigado(chave) ? 'checked ' : '') + 'onchange="cfgLivroToggle(\'' + chave + '\', this.checked)"><span></span></label>' : '<span class="cfg-fixo">fixo</span>') + '</div>';
+        }
+        var h = '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">toggle_on</span>Itens do livro</div><div class="mini" style="margin-bottom:8px">Item desligado não é preenchido no formulário e sai no livro como “Não se aplica.” (a numeração não muda).</div>' +
+          linha(1, 'Recebimento do serviço', 'Cb Dia entrante e de quem recebeu') +
+          linha(2, 'Guarnição de serviço', 'Sgt Dia, Cb Dia e plantões (aba Postos)') +
+          linha(3, 'Material carga', 'Instalações e faxina (aba Material)') +
+          linha(4, 'Conservação das instalações', 'Texto livre') +
+          linha('4.1', 'Armários', 'Lista de armários com alteração', 'armarios') +
+          linha(5, 'Pernoite de militares', 'Texto livre', 'pernoite') +
+          linha(6, 'Visita médica', 'Texto livre', 'visita') +
+          linha(7, 'Manutenção da área externa', 'Situação e observação', 'area') +
+          linha(8, 'Ocorrências', 'Texto livre') +
+          linha('8.1', 'Cautelas de material', 'Material cautelado e devolvido', 'cautelas') +
+          linha(9, 'Passagem de serviço', 'Checklist abaixo e ciência do entrante') +
+          linha(10, 'Anexos e fotos', 'Até 10 arquivos', 'anexos') +
+          linha(11, 'Alterações posteriores', 'Automático') + '</div>';
+        h += secCheck;
+        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">edit_note</span>Textos padrão</div>' +
+          '<div class="md-field"><textarea rows="2" placeholder=" " maxlength="300" oninput="cfgTextoLivro(\'recebimento\', this.value)">' + esc(lv.textos.recebimento || '') + '</textarea><label>1. Recebimento (vazio = padrão)</label></div>' +
+          '<div class="mini">Use {subunidade} e {cabo anterior}. Padrão: Recebi o serviço de Cb Dia da {subunidade} do {cabo anterior} com todas as alterações, informações e ordens em vigor.</div>' +
+          '<div class="md-field"><textarea rows="2" placeholder=" " maxlength="300" oninput="cfgTextoLivro(\'passagem\', this.value)">' + esc(lv.textos.passagem || '') + '</textarea><label>9. Passagem (vazio = padrão)</label></div>' +
+          '<div class="mini">Use {cabo entrante}. Padrão: Fiz ao {cabo entrante} com todas as alterações, informações e ordens em vigor.</div>' +
+          '<div class="md-field"><input type="text" placeholder=" " maxlength="300" value="' + esc(lv.textos.vazio || '') + '" oninput="cfgTextoLivro(\'vazio\', this.value)"><label>Texto da conservação quando vazia (padrão: Em condições.)</label></div></div>';
+        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">playlist_add</span>Itens adicionais desta subunidade</div><div class="mini" style="margin-bottom:8px">Aparecem no formulário (etapa “Itens adicionais”), na tela do livro e no PDF, depois do item 9. Só valem para livros novos.</div>' +
+          (lv.extras.length ? lv.extras.map(function(x, i) {
+            return '<div class="cfg-card"><div class="cfg-lin"><div class="md-field" style="flex:1 1 100%"><input type="text" placeholder=" " maxlength="80" value="' + esc(x.titulo) + '" oninput="cfgExtraCampo(' + i + ', \'titulo\', this.value)"><label>Título do item</label></div></div>' +
+              '<div class="group-label">Tipo</div><div class="cfg-cores">' + [['texto', 'Texto livre'], ['simnao', 'Sim / Não + obs.'], ['lista', 'Lista de verificação']].map(function(t) { return '<button type="button" class="hist-chip' + (x.tipo === t[0] ? ' on' : '') + '" onclick="cfgExtraCampo(' + i + ', \'tipo\', \'' + t[0] + '\'); renderizarConfig()">' + t[1] + '</button>'; }).join('') + '</div>' +
+              (x.tipo === 'simnao' ? '<div class="md-field"><input type="text" placeholder=" " maxlength="160" value="' + esc(x.pergunta) + '" oninput="cfgExtraCampo(' + i + ', \'pergunta\', this.value)"><label>Pergunta</label></div><div class="md-field"><input type="text" placeholder=" " maxlength="160" value="' + esc(x.textoSim) + '" oninput="cfgExtraCampo(' + i + ', \'textoSim\', this.value)"><label>Texto no livro quando “Sim”</label></div>' : '') +
+              (x.tipo === 'lista' ? '<div class="md-field"><input type="text" placeholder=" " maxlength="400" value="' + esc((x.opcoes || []).join(', ')) + '" oninput="cfgExtraCampo(' + i + ', \'opcoes\', this.value.split(\',\'))"><label>Opções, separadas por vírgula</label></div>' : '') +
+              '<label class="cfg-sw"><input type="checkbox" ' + (x.obrig ? 'checked ' : '') + 'onchange="cfgExtraCampo(' + i + ', \'obrig\', this.checked)"><span>Obrigatório preencher</span></label>' +
+              '<div class="cfg-mv"><button type="button" class="icon-btn" aria-label="Subir" onclick="cfgListaMover(cfgLivro().extras, ' + i + ', -1)"><span class="icon">arrow_upward</span></button><button type="button" class="icon-btn" aria-label="Descer" onclick="cfgListaMover(cfgLivro().extras, ' + i + ', 1)"><span class="icon">arrow_downward</span></button><button type="button" class="icon-btn" aria-label="Remover item" onclick="cfgLivro().extras.splice(' + i + ', 1); renderizarConfig()"><span class="icon">delete</span></button></div></div>';
+          }).join('') : '<div class="empty-hint">Nenhum item adicional.</div>') +
+          '<button type="button" class="btn btn-tonal" onclick="cfgExtraAdd()"><span class="icon">add</span>Adicionar item ao livro</button></div>';
+        return h;
+      }
+
+      function cfgRegrasHtml() {
+        cfgEdicao.regras = cfgEdicao.regras || {};
+        var r = cfgEdicao.regras;
+        function campo(chave, rot, padrao, min, max) {
+          return '<div class="md-field"><input type="number" min="' + min + '" max="' + max + '" placeholder=" " value="' + (r[chave] === undefined ? padrao : r[chave]) + '" oninput="cfgEdicao.regras[\'' + chave + '\'] = parseInt(this.value, 10)"><label>' + rot + '</label></div>';
+        }
+        return '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">rule</span>Regras gerais (valem para todas as subunidades)</div>' +
+          campo('alertaHora', 'Alerta de parte não registrada a partir das (hora)', 12, 0, 23) +
+          campo('servicosSeguidos', 'Material em falta/defeito: alerta após (serviços seguidos)', 3, 1, 30) +
+          campo('vistoHoras', 'Validade do link de ciência do Sgt Dia (horas)', 24, 1, 168) +
+          campo('rascunhoDias', 'Rascunho guardado por (dias)', 2, 1, 30) +
+          '<div class="mini">Exigir ciência do Sgt Dia é escolhido em cada subunidade (aba Subunidade).</div></div>';
+      }
+
       function renderizarConfig() {
         if (cfgJunta) { renderizarJuntar(); return; }
         var esc = escaparHtml;
@@ -10782,37 +11048,42 @@
         h += '<div class="hist-chips" id="cfgChips">' + cfgEdicao.subunidades.map(function(x, i) {
           return '<button type="button" class="hist-chip' + (i === cfgSel ? ' on' : '') + (x.ativa === false ? ' cfg-inativa' : '') + '" onclick="cfgEscolher(' + i + ')">' + esc(x.nome || '(sem nome)') + '</button>';
         }).join('') + '<button type="button" class="hist-chip" onclick="cfgNovaSub()"><span class="icon">add</span>Nova</button></div>';
-        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">badge</span>Subunidade (um livro e um Cb Dia por dia)</div>' +
+        var secIdent = '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">badge</span>Subunidade (um livro e um Cb Dia por dia)</div>' +
           '<div class="md-field"><input type="text" id="cfgNome" placeholder=" " maxlength="30" value="' + esc(s.nome) + '" oninput="cfgNomeAlterado(this.value)"><label for="cfgNome">Nome da subunidade</label></div>' +
           '<div class="mini">Mudar o nome não altera os livros antigos, que continuam com o nome que tinham.</div>' +
           '<label class="cfg-sw"><input type="checkbox" ' + (s.ativa !== false ? 'checked ' : '') + 'onchange="cfgAtivar(this.checked)"><span>Subunidade ativa (aparece no formulário, nos avisos e no Painel)</span></label>' +
           '<div class="group-label">Cor</div><div class="cfg-cores">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function(c) { return '<button type="button" class="hist-sub hs-' + c + (parseInt(s.cor, 10) === c ? ' cfg-cor-on' : '') + '" onclick="cfgCor(' + c + ')" aria-label="Cor ' + (c + 1) + '">' + (parseInt(s.cor, 10) === c ? '✓' : '&nbsp;') + '</button>'; }).join('') + '</div>' +
           '<div class="md-field"><input type="text" id="cfgEscala" placeholder=" " maxlength="120" value="' + esc(s.escala || '') + '" oninput="cfgAtualizar(\'escala\', this.value)"><label for="cfgEscala">Linha do Cb Dia na escala</label></div>' +
           '<div class="mini">Vazio = "CB DIA ' + esc(String(s.nome).toUpperCase()) + '". Para mais de uma linha, separe com | (ex.: CB DIA BIA C|CB DIA DMSF).</div>' +
-          '<div class="md-field"><input type="text" id="cfgSgt" placeholder=" " maxlength="120" value="' + esc(s.sgtDia || '') + '" oninput="cfgAtualizar(\'sgtDia\', this.value)"><label for="cfgSgt">Texto do Sargento de Dia no livro</label></div></div>';
-        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">shield</span>Postos de plantão</div>' +
+          '<div class="md-field"><input type="text" id="cfgSgt" placeholder=" " maxlength="120" value="' + esc(s.sgtDia || '') + '" oninput="cfgAtualizar(\'sgtDia\', this.value)"><label for="cfgSgt">Texto do Sargento de Dia no livro</label></div>' + cfgExtensoHtml(s) + '</div>';
+        var secPostos = '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">shield</span>Postos de plantão</div>' +
           (s.postos.length ? s.postos.map(function(p, i) {
-            return '<div class="cfg-lin"><div class="md-field" style="flex:1 1 100%"><input type="text" placeholder=" " maxlength="80" value="' + esc(p.nome) + '" oninput="cfgPostoCampo(' + i + ', \'nome\', this.value)"><label>Posto</label></div>' +
+            return '<div class="cfg-card"><div class="cfg-lin"><div class="md-field" style="flex:1 1 100%"><input type="text" placeholder=" " maxlength="80" value="' + esc(p.nome) + '" oninput="cfgPostoCampo(' + i + ', \'nome\', this.value)"><label>Posto</label></div>' +
               '<div class="md-field" style="width:84px"><input type="number" min="0" max="12" placeholder=" " value="' + p.militares + '" oninput="cfgPostoCampo(' + i + ', \'militares\', this.value)"><label>Sd EV</label></div>' +
-              '<div class="cfg-mv"><button type="button" class="icon-btn" aria-label="Subir" onclick="cfgListaMover(cfgSub().postos, ' + i + ', -1)"><span class="icon">arrow_upward</span></button><button type="button" class="icon-btn" aria-label="Descer" onclick="cfgListaMover(cfgSub().postos, ' + i + ', 1)"><span class="icon">arrow_downward</span></button><button type="button" class="icon-btn" aria-label="Remover posto" onclick="cfgSub().postos.splice(' + i + ', 1); renderizarConfig()"><span class="icon">delete</span></button></div></div>';
+              '<div class="cfg-mv"><button type="button" class="icon-btn" aria-label="Subir" onclick="cfgListaMover(cfgSub().postos, ' + i + ', -1)"><span class="icon">arrow_upward</span></button><button type="button" class="icon-btn" aria-label="Descer" onclick="cfgListaMover(cfgSub().postos, ' + i + ', 1)"><span class="icon">arrow_downward</span></button><button type="button" class="icon-btn" aria-label="Remover posto" onclick="cfgSub().postos.splice(' + i + ', 1); renderizarConfig()"><span class="icon">delete</span></button></div></div>' + cfgTurnosHtml(p, i) + '</div>';
           }).join('') : '<div class="empty-hint">Sem postos de plantão (só Sgt Dia e Cb Dia).</div>') +
           '<button type="button" class="btn btn-tonal" onclick="cfgAddPosto()"><span class="icon">add</span>Posto</button></div>';
-        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">inventory_2</span>Instalações e material carga</div>' +
+        var secInst = '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">inventory_2</span>Instalações e material carga</div>' +
           s.instalacoes.map(function(inst, i) {
             return '<div class="cfg-card"><div class="cfg-lin"><div class="md-field" style="flex:1 1 100%"><input type="text" placeholder=" " maxlength="100" value="' + esc(inst.label) + '" oninput="cfgInstCampo(' + i + ', \'label\', this.value)"><label>Instalação</label></div>' +
               '<div class="cfg-mv"><button type="button" class="icon-btn" aria-label="Subir" onclick="cfgListaMover(cfgSub().instalacoes, ' + i + ', -1)"><span class="icon">arrow_upward</span></button><button type="button" class="icon-btn" aria-label="Descer" onclick="cfgListaMover(cfgSub().instalacoes, ' + i + ', 1)"><span class="icon">arrow_downward</span></button><button type="button" class="icon-btn" aria-label="Remover instalação" onclick="cfgSub().instalacoes.splice(' + i + ', 1); renderizarConfig()"><span class="icon">delete</span></button></div></div>' +
               '<div class="md-field"><textarea rows="3" placeholder=" " maxlength="1500" oninput="cfgInstCampo(' + i + ', \'itens\', this.value)">' + esc(inst.itens) + '</textarea><label>Itens, separados por vírgula (* = tem contagem de existente)</label></div></div>';
           }).join('') + '<button type="button" class="btn btn-tonal" onclick="cfgAddInst()"><span class="icon">add</span>Instalação</button></div>';
-        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">cleaning_services</span>Material de faxina</div><div class="md-field"><textarea rows="2" placeholder=" " maxlength="800" oninput="cfgAtualizar(\'faxina\', this.value)">' + esc(s.faxina || '') + '</textarea><label>Itens, separados por vírgula</label></div></div>';
-        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">checklist</span>Checklist da passagem de serviço</div><div class="md-field"><textarea rows="2" placeholder=" " maxlength="800" oninput="cfgSub().checklist = this.value.split(\'\\n\').map(function(x) { return x.trim(); }).filter(function(x) { return x; })">' + esc((s.checklist || []).join('\n')) + '</textarea><label>Um item por linha (deixe vazio se não houver)</label></div></div>';
-        h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">tune</span>Esta subunidade</div><div class="cfg-barra">' +
+        var secFaxina = '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">cleaning_services</span>Material de faxina</div><div class="md-field"><textarea rows="2" placeholder=" " maxlength="800" oninput="cfgAtualizar(\'faxina\', this.value)">' + esc(s.faxina || '') + '</textarea><label>Itens, separados por vírgula</label></div></div>';
+        var secCheck = '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">checklist</span>Checklist da passagem de serviço</div><div class="md-field"><textarea rows="2" placeholder=" " maxlength="800" oninput="cfgSub().checklist = this.value.split(\'\\n\').map(function(x) { return x.trim(); }).filter(function(x) { return x; })">' + esc((s.checklist || []).join('\n')) + '</textarea><label>Um item por linha (deixe vazio se não houver)</label></div></div>';
+        var secSub = '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">tune</span>Esta subunidade</div><div class="cfg-barra">' +
           '<button type="button" class="btn btn-tonal" onclick="cfgMoverSub(-1)"><span class="icon">arrow_back</span>Subir na ordem</button><button type="button" class="btn btn-tonal" onclick="cfgMoverSub(1)"><span class="icon">arrow_forward</span>Descer na ordem</button>' +
           '<button type="button" class="btn btn-tonal" onclick="cfgDuplicarSub()"><span class="icon">content_copy</span>Duplicar</button><button type="button" class="btn btn-tonal" onclick="cfgRemoverSub()"><span class="icon">delete</span>Remover</button>' +
           '<button type="button" class="btn btn-filled" onclick="cfgAbrirJuntar()"><span class="icon">merge</span>Criar par com outra subunidade</button></div>' + (s.par ? '<div class="cfg-card"><b>Par: ' + esc((s.componentes || []).join(' + ')) + '</b><div class="mini">Aparece no formulário como opção "' + esc((s.componentes || []).join(' + ')) + '" (um livro só). Pode editar postos, instalações e checklist do par aqui.</div></div>' : '') + '</div>';
+        var abas = [['sub', 'Subunidade'], ['postos', 'Postos'], ['material', 'Material'], ['livro', 'Livro'], ['regras', 'Regras']];
+        var barra = '<div class="cfg-abas">' + abas.map(function(x) { return '<button type="button" class="cfg-aba' + (cfgAba === x[0] ? ' on' : '') + '" onclick="cfgAba = \'' + x[0] + '\'; renderizarConfig()">' + x[1] + '</button>'; }).join('') + '</div>';
+        var corpo = cfgAba === 'postos' ? secPostos : cfgAba === 'material' ? secInst + secFaxina : cfgAba === 'livro' ? cfgLivroHtml(s, secCheck) : cfgAba === 'regras' ? cfgRegrasHtml() : secIdent + secSub;
+        h += barra + corpo;
         var alvo = document.getElementById('conteudoConfig');
         var rolagem = alvo.scrollTop;
         alvo.innerHTML = h;
         alvo.scrollTop = rolagem;
+        cfgPreviaTitulo();
       }
 
       function cfgStatus(txt, ok) { var el = document.getElementById('cfgStatus'); if (el) { el.innerText = txt || ''; el.className = 'doc-status ' + (ok ? 'ok-doc' : 'erro-doc'); } }
