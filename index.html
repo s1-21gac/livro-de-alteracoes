@@ -930,6 +930,10 @@
   .rasc-prog i { display: block; height: 100%; background: var(--md-primary); }
   .rasc-b-ac { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
   .rasc-b-ac .rasc-u { flex: 1; }
+  .rasc-exp-l { margin-top: 6px; display: flex; justify-content: center; }
+  .rasc-exp-l button { border: 0; background: transparent; color: var(--md-primary); font: 500 13px/18px var(--md-font); display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; cursor: pointer; }
+  .rasc-exp-l .icon { font-size: 18px; }
+  .rasc-sec-exp { margin-top: -4px; }
   .rasc-b .rasc-lixo { margin-left: auto; }
 
   /* ===== Alertas do painel, aviso de rascunho antigo, conferência, resumo, militar e backup ===== */
@@ -1440,6 +1444,83 @@
   }
 </style>
 
+<style>
+  .vt-card { margin: 0 0 12px; border: 1px solid var(--md-outline-variant, #c3c8bb); border-radius: 16px; background: var(--md-surface, #fff); padding: 10px 12px; }
+  .vt-t { display: flex; align-items: center; gap: 8px; font: 500 15px/20px var(--md-font); color: var(--md-on-surface); margin-bottom: 6px; }
+  .vt-t .icon { color: var(--md-primary); }
+  .vt-t .rasc-cont-n { margin-left: auto; }
+  .vt-it { border-top: 1px solid var(--md-outline-variant, #dde1d6); padding: 10px 0 4px; }
+  .vt-l1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .vt-dt { font: 500 15px/20px var(--md-font); }
+  .vt-pill { margin-left: auto; font: 500 11px/16px var(--md-font); border-radius: 10px; padding: 2px 8px; }
+  .vt-amb { background: #ffe9c7; color: #6b4400; } .vt-verm { background: #ffdad6; color: #8c1d18; } .vt-verde { background: #d7e8cd; color: #121f0e; } .vt-cinza { background: #e1e3dc; color: #44483f; }
+  .vt-u { font: 400 13px/18px var(--md-font); color: var(--md-on-surface-variant, #555); margin: 6px 0; }
+  .vt-ac { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  .vt-ac button { border: 0; background: transparent; color: var(--md-primary); font: 500 13px/18px var(--md-font); display: inline-flex; gap: 4px; align-items: center; padding: 6px 8px; cursor: pointer; border-radius: 14px; }
+  .vt-ac .icon { font-size: 18px; }
+  .vt-link { width: 100%; margin: 8px 0; padding: 10px; border: 1px solid var(--md-outline, #888); border-radius: 10px; font: 400 12px/16px var(--md-font); background: transparent; color: inherit; }
+  .visto-tela { position: fixed; inset: 0; z-index: 6000; background: var(--md-surface-container, #f1f3ec); color: var(--md-on-surface, #1c1c1c); flex-direction: column; }
+  .visto-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top, 0px)); background: var(--md-primary-container, #d7e8cd); font: 500 16px/20px var(--md-font); }
+  .visto-sub { font: 400 13px/18px var(--md-font); opacity: .8; }
+  .visto-corpo { flex: 1; overflow: auto; padding: 12px; }
+  .visto-corpo .livro-view-box { background: #fff; border-radius: 8px; padding: 12px; overflow-x: hidden; }
+  .visto-acoes { padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); background: var(--md-surface, #fff); border-top: 1px solid var(--md-outline-variant, #c3c8bb); display: flex; flex-direction: column; gap: 8px; }
+  .visto-acoes:empty { display: none; }
+  .visto-acoes input, .visto-acoes textarea { width: 100%; padding: 10px; border: 1px solid var(--md-outline, #888); border-radius: 10px; font: 400 15px/20px var(--md-font); background: transparent; color: inherit; }
+  .visto-acoes label { font: 500 12px/16px var(--md-font); display: block; margin-bottom: 4px; }
+  .vt-bts { display: flex; gap: 8px; } .vt-bts .btn { flex: 1; }
+  .vt-msg { padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; background: #fff3d6; color: #5a3d00; font: 400 14px/20px var(--md-font); }
+  .vt-msg.vt-ok { background: #d7e8cd; color: #121f0e; } .vt-msg.vt-erro { background: #ffdad6; color: #8c1d18; }
+  .vt-status { font: 400 13px/18px var(--md-font); min-height: 18px; }
+</style>
+<style>
+  /* Tela do livro no visual do sistema (PDF e impressão seguem o formato de parte) */
+  .livro-view-box.tela-livro-box { background: transparent; border: 0; padding: 0; color: var(--md-on-surface); overflow: visible; }
+  .tela-livro { display: flex; flex-direction: column; gap: 10px; font: 400 14px/20px var(--md-font); }
+  .tl-card { background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant); border-radius: 16px; padding: 12px 14px; }
+  .tl-card h3 { margin: 0 0 8px; font: 500 15px/20px var(--md-font); display: flex; align-items: center; gap: 8px; }
+  .tl-n { width: 22px; height: 22px; border-radius: 50%; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font: 700 12px/22px var(--md-font); text-align: center; flex: none; }
+  .tl-rot { font: 500 11px/16px var(--md-font); color: var(--md-on-surface-variant); text-transform: uppercase; letter-spacing: .4px; margin-top: 4px; }
+  .tl-val { margin-bottom: 6px; }
+  .tl-tx { white-space: pre-line; overflow-wrap: anywhere; margin-bottom: 4px; }
+  .tl-fraco { color: var(--md-on-surface-variant); font-size: 13px; }
+  .tl-visto { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+  .tl-visto b { display: block; font: 500 15px/20px var(--md-font); }
+  .tl-visto div div { font-size: 13px; line-height: 18px; }
+  .tl-sel { width: 44px; height: 44px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); display: grid; place-items: center; font: 700 22px/1 var(--md-font); flex: none; }
+  .tl-aviso { background: #FFE9C7; color: #6b4400; border-radius: 12px; padding: 10px 14px; font: 500 13px/18px var(--md-font); }
+  .tl-posto { border-top: 1px solid var(--md-outline-variant); padding: 8px 0 4px; margin-top: 6px; }
+  .tl-pn { font: 500 13px/18px var(--md-font); }
+  .tl-mils { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+  .tl-mil { background: var(--md-surface-container); border-radius: 8px; padding: 2px 8px; font-size: 12.5px; }
+  .tl-mil i { font-style: normal; color: var(--md-on-surface-variant); margin-right: 4px; }
+  .tl-inst { border-top: 1px solid var(--md-outline-variant); padding: 10px 0 4px; }
+  .tl-inst:first-of-type { border-top: 0; padding-top: 0; }
+  .tl-it { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 500 14px/20px var(--md-font); }
+  .tl-pill { border-radius: 10px; padding: 2px 8px; font: 500 11px/16px var(--md-font); flex: none; }
+  .tl-pill.ok { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  .tl-pill.alt { background: #FFE9C7; color: #6b4400; }
+  .tl-obs { font-size: 13px; color: var(--md-on-surface-variant); margin: 4px 0; }
+  .tl-t { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 4px 0 2px; }
+  .tl-t th { text-align: left; font: 500 11px/16px var(--md-font); color: var(--md-on-surface-variant); padding: 4px; border-bottom: 1px solid var(--md-outline-variant); }
+  .tl-t td { padding: 5px 4px; border-bottom: 1px solid var(--md-surface-container); }
+  .tl-t .c { text-align: center; width: 52px; }
+  .tl-t td.falta { background: var(--md-error-container); color: var(--md-on-error-container); font-weight: 500; }
+  .tl-t td.alt { background: #FFE9C7; color: #6b4400; font-weight: 500; }
+  .tl-anexo { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .tl-an { flex: 1; overflow-wrap: anywhere; } .tl-an small { color: var(--md-on-surface-variant); }
+  .tl-fotos .fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .tl-fotos .foto { margin: 0; } .tl-fotos .foto-box { background: var(--md-surface-container); border-radius: 10px; min-height: 80px; display: grid; place-items: center; overflow: hidden; }
+  .tl-fotos .foto-box img { width: 100%; height: auto; display: block; }
+  .tl-fotos figcaption { font-size: 11px; color: var(--md-on-surface-variant); margin-top: 2px; overflow-wrap: anywhere; }
+  .tl-alt { border-top: 1px solid var(--md-outline-variant); padding: 6px 0; } .tl-alt:first-of-type { border-top: 0; }
+  .tl-ass { text-align: center; } .tl-ass .tl-val { font-weight: 500; margin: 2px 0; }
+  .tl-cod { font-size: 12px; margin-top: 6px; color: var(--md-on-surface-variant); }
+  .tl-rod { font-size: 11px; color: var(--md-on-surface-variant); text-align: center; padding: 2px 8px 10px; }
+  .visto-corpo .livro-view-box.tela-livro-box { background: transparent; padding: 0; }
+  .tela-livro .ms { font-family: 'Material Symbols Outlined'; font-weight: 400; font-style: normal; font-size: 22px; line-height: 1; display: inline-block; white-space: nowrap; letter-spacing: normal; text-transform: none; font-feature-settings: 'liga'; flex: none; color: var(--md-on-surface-variant); }
+</style>
+
   </head>
   <body>
 <script src="config.js"></script>
@@ -1546,6 +1627,7 @@
           <div id="avisoRascunhoAntigo" class="aviso-rasc-antigo" style="display:none;"></div>
           <div id="bloqueioCb" class="av-bloq" style="display:none;" role="alert"></div>
           <div id="avisosValidacao" class="aviso-valid"></div>
+          <div id="cartaoVistos" class="vt-card" style="display:none;"></div>
           <div id="cartaoRascunhos" class="rasc-card" style="display:none;"></div>
           <div class="card-header">
             <span class="icon-badge"><span class="icon">badge</span></span>
@@ -1925,12 +2007,13 @@
         <div id="blocoRascunhoServidor" style="display:none;">
           <div class="rasc-dica" id="rascDica">Dados que chegam ao longo do serviço? Salve agora e finalize no término.</div>
           <div class="rasc-sec"><button type="button" id="btnRascunhoServidor" onclick="salvarRascunhoNoServidor()"><span class="icon">edit_note</span><span id="rascRotulo">Salvar rascunho e finalizar ao término do serviço</span></button></div>
+          <div class="rasc-sec rasc-sec-exp"><button type="button" id="btnExportarRascunho" onclick="exportarRascunhoForm()"><span class="icon">picture_as_pdf</span>Exportar rascunho (PDF / visualização)</button></div>
         </div>
         <nav class="step-nav" aria-label="Navegação entre etapas">
           <div id="navAviso" class="nav-aviso" style="display:none;" role="status"></div>
           <button type="button" id="btnVoltar" class="btn-acao btn-ver-anteriores voltar" onclick="voltarEtapa()"><span class="icon">arrow_back</span>Voltar</button>
           <button type="button" id="btnAvancar" class="btn-acao btn-salvar-livro" onclick="avancarEtapa()">Avançar<span class="icon">arrow_forward</span></button>
-          <button type="submit" id="btnSalvar" class="btn-acao btn-salvar-livro" style="display:none;"><span class="icon">task_alt</span>Registrar parte de serviço</button>
+          <button type="submit" id="btnSalvar" class="btn-acao btn-salvar-livro" style="display:none;"><span class="icon">send</span>Enviar ao Sgt Dia para visto</button>
         </nav>
       </form>
     </main>
@@ -1984,7 +2067,7 @@
           <div id="conteudoLivroHtml" class="livro-view-box"></div>
         </div>
         <div class="vbar">
-          <button type="button" class="vbar-act" onclick="copiarLinkLivro()" title="Copiar o link direto para este livro"><span class="icon">link</span>Link</button>
+          <button type="button" id="btnLinkLivro" class="vbar-act" onclick="copiarLinkLivro()" title="Copiar o link direto para este livro"><span class="icon">link</span>Link</button>
           <button type="button" id="btnEditarLivro" class="vbar-act" style="display:none;" onclick="abrirConfirmacaoEdicao()" title="Editar livro (pede um código de confirmação)"><span class="icon">edit</span>Editar</button>
           <button type="button" id="btnPdfSalvo" class="vbar-act" title="Baixar o PDF da parte"><span class="icon">cloud_download</span>Baixar PDF</button>
           <button type="button" class="vbar-act" onclick="imprimirModalVisualizator()" title="Imprimir / salvar PDF"><span class="icon">print</span>Imprimir</button>
@@ -2374,7 +2457,7 @@
             </div>
           </div>
           <details open><summary><span class="icon">edit_note</span>Como preencher a parte</summary>
-            <p>O formulário tem <b>11 etapas</b>, uma por vez, com a barra de progresso no topo. <b>Avançar</b> só passa quando os campos obrigatórios estão preenchidos; <b>Voltar</b> não perde o que você digitou. Na última etapa (<b>Revisão final</b>) confira tudo e toque em <b>Registrar parte de serviço</b>.</p>
+            <p>O formulário tem <b>11 etapas</b>, uma por vez, com a barra de progresso no topo. <b>Avançar</b> só passa quando os campos obrigatórios estão preenchidos; <b>Voltar</b> não perde o que você digitou. Na última etapa (<b>Revisão final</b>) confira tudo e toque em <b>Enviar ao Sgt Dia para visto</b>. O livro só é registrado depois que o Sgt Dia abrir o link, conferir e der o visto.</p>
             <p>Depois de registrar, a parte <b>não pode ser alterada</b>. Só é permitido <b>1 registro por subunidade por dia</b>.</p>
           </details>
           <details><summary><span class="icon">palette</span>Aparência e tour</summary>
@@ -2508,6 +2591,24 @@
     </div>
 
     <!-- DIÁLOGO: RASCUNHO SALVO -->
+    <div id="modalVistoEnviado" class="modal-overlay">
+      <div class="modal-container pequeno" role="dialog" aria-modal="true" aria-labelledby="tituloVistoEnviado">
+        <div class="modal-body">
+          <h3 id="tituloVistoEnviado" class="excluir-titulo">Enviado para o visto</h3>
+          <div id="vistoEnviadoInfo" class="excluir-resumo" style="text-align:center"></div>
+          <div class="rasc-info"><b>O livro ainda NÃO foi registrado.</b> Mande o link abaixo ao Sargento de Dia. Ele confere o livro e dá o visto (aí o livro é registrado) ou devolve para você corrigir.</div>
+          <input type="text" id="vistoEnviadoLink" class="vt-link" readonly onclick="this.select()">
+          <div class="dialogo-acoes"><button type="button" class="btn btn-tonal" id="btnCopiarVisto"><span class="icon">link</span>Copiar link</button><button type="button" class="btn btn-tonal" id="btnWhatsVistoModal"><span class="icon">chat</span>WhatsApp</button><button type="button" class="btn btn-filled" onclick="document.getElementById('modalVistoEnviado').style.display='none'">Entendi</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="telaVisto" class="visto-tela" style="display:none;">
+      <div class="visto-top"><span class="icon">fact_check</span><div><b>Visto do Sargento de Dia</b><div id="vtSub" class="visto-sub"></div></div></div>
+      <div class="visto-corpo"><div id="vtBanner"></div><div id="telaVistoLivro" class="livro-view-box"></div></div>
+      <div class="visto-acoes" id="vtAcoes"></div>
+    </div>
+
     <div id="modalRascunhoSalvo" class="modal-overlay">
       <div class="modal-container pequeno" role="dialog" aria-modal="true" aria-labelledby="tituloRascunhoSalvo">
         <div class="modal-body excluir-corpo">
@@ -3300,6 +3401,7 @@
           '<div class="rasc-prog"><i style="width:' + pct + '%"></i></div>' +
           '<div class="rasc-b-ac"><span class="rasc-u">Parou na etapa ' + n + ' de ' + total + '</span>' +
             '<button type="button" class="btn btn-filled rasc-cont" onclick="continuarRascunhoServidor(\'' + chave + '\')">Continuar</button></div>' +
+          '<div class="rasc-exp-l"><button type="button" onclick="exportarRascunhoSalvo(\'' + chave + '\')"><span class="icon">picture_as_pdf</span>Exportar PDF / visualização</button></div>' +
           '</div>';
       }
 
@@ -3385,7 +3487,7 @@
         });
       }
 
-      function continuarRascunhoServidor(chave) {
+      function continuarRascunhoServidor(chave, aoTerminar) {
         google.script.run
           .withSuccessHandler(function(r) {
             if (!r || !r.sucesso) { alert((r && r.mensagem) || 'Não foi possível abrir o rascunho.'); carregarRascunhosServidor(); return; }
@@ -3397,9 +3499,41 @@
             irParaEtapa(Math.max(0, parseInt(r.rascunho.etapa, 10) || 0), false);
             rascunhoSujo = false;
             window.scrollTo(0, 0);
+            if (typeof aoTerminar === 'function') aoTerminar();
           })
           .withFailureHandler(function(erro) { alert('Erro: ' + (erro && erro.message ? erro.message : erro)); })
           .obterRascunhoServico(chave, MODO);
+      }
+
+      // Exporta o que está preenchido agora como RASCUNHO (visualização com marca d'água + PDF), sem registrar nada
+      function exportarRascunhoForm() {
+        if (!valorCampo('subunidade') || !valorCampo('dataServico')) { alert('Escolha a subunidade e a data do serviço (etapa 1) antes de exportar o rascunho.'); irParaEtapa(0); return; }
+        var dados;
+        try { dados = montarObjetoDadosLivro(); } catch (e) { alert('Não foi possível montar o rascunho: ' + (e && e.message ? e.message : e)); return; }
+        delete dados.formularioBruto;
+        dados.rascunho = true;
+        dados.dataHoraRegistro = obterDataHoraAtualFormatada();
+        dados.anexos = [];
+        abrirVisualizacaoRascunho(dados);
+      }
+
+      // Rascunho já salvo no servidor: carrega no formulário e exporta
+      function exportarRascunhoSalvo(chave) {
+        if (rascunhoSujo && !confirm('Para exportar, o rascunho será carregado no formulário e substituirá o que está preenchido agora. Continuar?')) return;
+        continuarRascunhoServidor(chave, exportarRascunhoForm);
+      }
+
+      function abrirVisualizacaoRascunho(dados) {
+        var livro = { data: dados.dataHoraRegistro, dadosJson: dados, subunidade: dados.subunidade, rascunho: true };
+        mostrarTelaLivro('#conteudoLivroHtml', livro);
+        fotosPendentes = Promise.resolve();
+        preencherTopoVisualizador(dados, livro);
+        livroEmVisualizacao = livro;
+        ['btnEditarLivro', 'btnMaisLivro', 'btnLinkLivro', 'btnWhatsLivro'].forEach(function(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
+        var btnPdf = document.getElementById('btnPdfSalvo');
+        btnPdf.style.display = ''; btnPdf.onclick = function() { baixarPdfLivro(); };
+        fecharListaRascunhos();
+        document.getElementById('modalVisualizator').style.display = 'flex';
       }
 
       function salvarRascunhoNoServidor() {
@@ -4707,8 +4841,8 @@
         var confirmou = confirm(
           "ATENÇÃO:\n\n" +
           "Verifique atentamente se todos os dados da " + sub + " estão corretos (" + dataTxt + ").\n\n" +
-          "Após o registro, NÃO SERÁ POSSÍVEL alterar ou reenviar a parte deste dia.\n\n" +
-          "Deseja confirmar e registrar agora?"
+          "O livro será ENVIADO ao Sargento de Dia para visto e só será REGISTRADO depois que ele der o ok pelo link. Se ele devolver, você corrige e reenvia.\n\n" +
+          "Enviar para o visto agora?"
         );
 
         if (!confirmou) {
@@ -4718,13 +4852,15 @@
         var btn = document.getElementById('btnSalvar');
         var msgDiv = document.getElementById('mensagem');
         btn.disabled = true;
-        btn.innerText = anexosAtuais.length > 0 ? "Registrando Parte e enviando anexos..." : "Registrando Parte...";
+        btn.innerText = anexosAtuais.length > 0 ? "Enviando para visto e subindo anexos..." : "Enviando para visto...";
 
         var dados = montarObjetoDadosLivro();
+        var rascunhoParaVisto = coletarRascunho();
         var anexosEnviados = anexosAtuais.slice();
 
         google.script.run
           .withSuccessHandler(function(resposta) {
+            if (resposta && resposta.sucesso) resposta.mensagem = 'Livro enviado ao Sgt Dia para visto. Ele só será registrado depois do visto.';
             msgDiv.innerText = resposta.mensagem;
             msgDiv.className = resposta.sucesso ? "sucesso" : "erro";
             msgDiv.style.display = "block";
@@ -4765,17 +4901,13 @@
               sincronizarCbDia();
               irParaEtapa(0, false);
 
-              var textoBase = resposta.mensagem;
-              if (resposta.codigoVerificacao) dados.codigoVerificacao = resposta.codigoVerificacao;
               marcarExercicio('livro');
-              msgDiv.innerText = textoBase + ' Gerando o PDF para guardar no Drive...';
-              salvarPdfNoDrive(dados, resposta, anexosEnviados, function(ok, motivo) {
-                msgDiv.innerText = textoBase + (ok ? ' PDF da parte salvo no Drive.' : ' Não foi possível guardar o PDF no Drive (' + (motivo || 'erro') + '); gere pelo histórico.');
-              });
+              carregarVistos();
+              abrirModalVistoEnviado(resposta.token, dados, resposta.expiraEm);
             }
 
             btn.disabled = false;
-            btn.innerText = "Registrar parte de serviço";
+            btn.innerHTML = '<span class="icon">send</span>Enviar ao Sgt Dia para visto';
           })
           .withFailureHandler(function(erro) {
             msgDiv.innerText = "Erro ao enviar: " + erro;
@@ -4783,11 +4915,11 @@
             msgDiv.style.display = "block";
             msgDiv.scrollIntoView({ behavior: "smooth", block: "center" });
             btn.disabled = false;
-            btn.innerText = "Registrar parte de serviço";
+            btn.innerHTML = '<span class="icon">send</span>Enviar ao Sgt Dia para visto';
           })
-          .salvarLivroServico(dados, anexosAtuais.map(function(a) {
+          .enviarParaVisto({ dados: dados, rascunho: rascunhoParaVisto, anexos: anexosAtuais.map(function(a) {
             return { nome: a.nome, mime: a.mime, base64: a.base64 };
-          }), MODO);
+          }) }, MODO);
       }
 
       // ===================== ANEXOS =====================
@@ -4977,6 +5109,12 @@
         return String(SGT_TEXTO_POR_SUB[sub] || 'Sargento de Dia').replace(/(\bda\s+)(\S.*?)\s+e\s+(\S.*)$/i, '$1$2/$3');
       }
 
+      // Unidade do Sgt Dia para o quadro de VISTO (ex.: "Bia C/DMSF")
+      function unidadeSgtDia(sub) {
+        var t = obterTextoLinha1SgtDia(sub).replace(/^Sargento de Dia\s*(da|do|de)?\s*/i, '').trim();
+        return t || String(sub || '');
+      }
+
       // ===================== PARTE DE SERVIÇO (visualização / PDF em 1 página A4) =====================
       const ESTILO_PARTE = `
         .parte { font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 10.5px; line-height: 1.4; width: 100%; min-width: 680px; letter-spacing: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-align: left; }
@@ -4988,6 +5126,8 @@
         .parte .pt-desc { font-size: 11px; line-height: 1.4; }
         .parte .pt-visto { width: 150px; flex: none; border: 1px solid #000; text-align: center; padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between; min-height: 64px; font-size: 9.5px; }
         .parte .pt-visto b { font-size: 10px; }
+        .parte .vt-carimbo { font-size: 8.5px; line-height: 1.3; margin: 3px 0; }
+        .parte .vt-carimbo b { font-size: 9.5px; }
         .parte .pt-p { margin: 0 0 5px; }
         .parte .pt-sub { margin: 7px 0 3px; }
         .parte .pt-l { margin: 0 0 3px; }
@@ -5019,6 +5159,8 @@
         .parte .foto-box { height: 120px; border: 1px solid #bbb; background: #fafafa; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #888; }
         .parte .foto-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
         .parte .foto figcaption { font-size: 8.5px; color: #555; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 1px; }
+        .parte.rascunho { position: relative; isolation: isolate; }
+        .parte.rascunho::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='340' height='340'><text x='170' y='170' text-anchor='middle' dominant-baseline='middle' transform='rotate(-35 170 170)' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='50' fill='%23808080' fill-opacity='0.2'>RASCUNHO</text></svg>"); background-repeat: repeat; }
         .parte .no-print { }
       `;
 
@@ -5174,8 +5316,8 @@
 
       // Busca cada foto no Drive (via servidor) e a embute como data URI; devolve uma Promise
       var fotosPendentes = Promise.resolve();
-      function carregarFotosParte() {
-        var caixas = Array.prototype.slice.call(document.querySelectorAll('#conteudoLivroHtml .foto-box[data-anexo-id]'));
+      function carregarFotosParte(seletor) {
+        var caixas = Array.prototype.slice.call(document.querySelectorAll((seletor || '#conteudoLivroHtml') + ' .foto-box[data-anexo-id]'));
         return Promise.all(caixas.map(function(caixa) {
           var id = caixa.getAttribute('data-anexo-id');
           return new Promise(function(resolve) {
@@ -5202,8 +5344,8 @@
         var ps = d.pessoalServico || {};
         var nomeUpper = escaparHtml((d.nomeEntrando || d.caboEntrante || '').toUpperCase());
         var grad = escaparHtml(d.gradEntrando || '');
-        var sgtDiaFormatado = escaparHtml(formatarSgtDia(ps.sgtDia || ''));
-        var linha2Sgt = escaparHtml(obterTextoLinha1SgtDia(d.subunidade).replace(/^Sargento de Dia\s+(da|do|de)\s+/i, 'Sgt Dia ').replace(/^Sargento de Dia/i, 'Sgt Dia'));
+        var sgtDiaFormatado = escaparHtml(formatarSgtDia((d.vistoSgt && d.vistoSgt.nome) || ps.sgtDia || ''));
+        var linha2Sgt = 'Sgt Dia ' + escaparHtml(unidadeSgtDia(d.subunidade));
         var dataHora = d.dataHoraRegistro || livro.data || '';
         var alteracoes = d.alteracoes || [];
         var regOrig = d.registroOriginal || livro.data || dataHora;
@@ -5214,14 +5356,14 @@
         var textoPassagem = d.caboPassagem || ((d.gradPassagem ? d.gradPassagem + ' ' : '') + (d.nomePassagem || ''));
         var area = (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '');
         var mDia = /(\d{2})\/(\d{2})\/(\d{4})/.exec(regOrig), hora = (/(\d{2}:\d{2}:\d{2})/.exec(dataHora) || [])[1] || '';
-        var fecho = mDia ? 'Em ' + mDia[1] + ' de ' + NOMES_MES_MIN[parseInt(mDia[2], 10) - 1] + ' de ' + mDia[3] + '.' : '';
+        var fecho = d.rascunho ? '' : mDia ? 'Em ' + mDia[1] + ' de ' + NOMES_MES_MIN[parseInt(mDia[2], 10) - 1] + ' de ' + mDia[3] + '.' : '';
         var nItem = 10;
         var anexos = htmlSecaoAnexos(d, 10);
         if (anexos) nItem = 11;
-        var h = '<div class="parte">' +
+        var h = '<div class="parte' + (d.rascunho ? ' rascunho' : '') + '">' +
           '<div class="pt-cab"><div class="pt-cab-t"><div class="pt-org">21º GRUPO DE ARTILHARIA DE CAMPANHA</div>' +
           '<div class="pt-desc">' + escaparHtml('Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub) + ' ' + periodoServicoParte(d.dataServicoText) + '.') + '</div></div>' +
-          '<div class="pt-visto"><b>VISTO</b><div><b>' + sgtDiaFormatado + '</b><br>' + linha2Sgt + '</div></div></div>' +
+          '<div class="pt-visto"><b>VISTO</b>' + (d.vistoSgt ? '<div class="vt-carimbo">Ciência registrada em<br><b>' + escaparHtml(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · ')) + '</b></div>' : '') + '<div><b>' + sgtDiaFormatado + '</b><br>' + linha2Sgt + '</div></div></div>' +
           ptP('1. Recebimento do serviço:', 'Recebi o serviço de Cb Dia da ' + sub + ' do ' + (d.caboSaindo || '') + ' com todas as alterações, informações e ordens em vigor.') +
           htmlSecaoGuarnicao(d) + htmlSecaoMaterial(d) +
           ptP('4. Conservação das instalações:', d.limpezaConservacao || 'Em condições.') + htmlArmariosDoc(d) +
@@ -5236,11 +5378,151 @@
           (opcoes && opcoes.semFotos ? '' : htmlSecaoFotos(d, opcoes && opcoes.fotosLocais)) +
           htmlSecaoAlteracoes(d, nItem) +
           (fecho ? '<div class="pt-fecho">' + escaparHtml(fecho) + '</div>' : '') +
-          '<div class="pt-ass"><div class="carimbo">ASSINADO DIGITALMENTE' + (hora ? ' ÀS ' + escaparHtml(hora) : '') + '</div><div class="nm">' + nomeUpper + ' - ' + grad + '</div><div>Cb Dia ' + escaparHtml(sub) + '</div>' +
+          '<div class="pt-ass"><div class="carimbo">' + (d.rascunho ? 'RASCUNHO · SEM ASSINATURA' : 'ASSINADO DIGITALMENTE' + (hora ? ' ÀS ' + escaparHtml(hora) : '')) + '</div><div class="nm">' + nomeUpper + ' - ' + grad + '</div><div>Cb Dia ' + escaparHtml(sub) + '</div>' +
           (d.codigoVerificacao ? '<div class="cod-verif">Código de verificação: <b>' + escaparHtml(d.codigoVerificacao) + '</b></div>' : '') + infoAlteracao + '</div>' +
-          '<div class="pt-rod">Registrado em ' + escaparHtml(regOrig) + (alteracoes.length ? ' · Alterado em ' + escaparHtml(dataHora) : '') + (d.codigoVerificacao ? ' · Código de autenticação ' + escaparHtml(d.codigoVerificacao) : '') + '</div>' +
+          '<div class="pt-rod">' + (d.rascunho ? 'Rascunho gerado em ' + escaparHtml(dataHora) + ' · não é o livro oficial (sem registro, assinatura nem código de autenticação)' : 'Registrado em ' + escaparHtml(regOrig)) + (d.rascunho ? '' : (alteracoes.length ? ' · Alterado em ' + escaparHtml(dataHora) : '') + (d.codigoVerificacao ? ' · Código de autenticação ' + escaparHtml(d.codigoVerificacao) : '')) + '</div>' +
           '</div>';
         return h;
+      }
+
+      // ===================== TELA DO LIVRO (visual do sistema; o PDF/impressão seguem o formato de parte) =====================
+      function tlCartao(num, titulo, corpo, cls) {
+        return '<section class="tl-card ' + (cls || '') + '"><h3>' + (num ? '<span class="tl-n">' + num + '</span>' : '') + escaparHtml(titulo) + '</h3>' + corpo + '</section>';
+      }
+      function tlTexto(t, vazio) {
+        var s = String(t || '').trim();
+        return '<div class="tl-tx">' + escaparHtml(s || vazio || '-') + '</div>';
+      }
+      function tlRotVal(rot, val) {
+        return '<div class="tl-rot">' + escaparHtml(rot) + '</div><div class="tl-val">' + escaparHtml(val || '-') + '</div>';
+      }
+      function tlTabela(cab, linhas) {
+        return '<table class="tl-t"><thead><tr>' + cab.map(function(c, i) { return '<th' + (i ? ' class="c"' : '') + '>' + escaparHtml(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          linhas.map(function(r) { return '<tr>' + r.map(function(c, i) { return '<td' + (i ? ' class="c' + (c.cls ? ' ' + c.cls : '') + '"' : '') + '>' + escaparHtml(c.t) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+      }
+      function tlTabelaMaterial(mats) {
+        return tlTabela(['Item', 'Exist.', 'Alt.', 'Falta'], mats.map(function(m) {
+          var a = parseInt(m.alteracao, 10) || 0, f = parseInt(m.falta, 10) || 0;
+          return [{ t: m.nome }, { t: String(m.temExistente ? (m.existente || 0) : '-') }, { t: String(a), cls: a > 0 ? 'alt' : '' }, { t: String(f), cls: f > 0 ? 'falta' : '' }];
+        }));
+      }
+
+      function gerarTelaLivro(livro) {
+        var d = livro.dadosJson, ps = d.pessoalServico || {}, sub = d.subunidade || '';
+        var esc = escaparHtml, h = '';
+        var alts = d.alteracoes || [];
+        var dataHora = d.dataHoraRegistro || livro.data || '';
+        var regOrig = d.registroOriginal || livro.data || dataHora;
+
+        // Situação / visto
+        if (d.rascunho) {
+          h += '<div class="tl-aviso">RASCUNHO · não é o livro oficial (sem registro, assinatura nem visto)</div>';
+        } else if (d.vistoSgt) {
+          h += '<div class="tl-visto"><div class="tl-sel">✓</div><div><b>Ciência registrada</b><div>' + esc(formatarSgtDia(d.vistoSgt.nome)) + ' · Sgt Dia ' + esc(unidadeSgtDia(sub)) + '</div><div>' + esc(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · ')) + '</div></div></div>';
+        }
+
+        // 1
+        h += tlCartao(1, 'Recebimento do serviço', tlRotVal('Cb Dia entrante', d.caboEntrante || ((d.gradEntrando || '') + ' ' + (d.nomeEntrando || '')).trim()) + tlRotVal('Recebeu de', d.caboSaindo) + '<div class="tl-tx tl-fraco">Recebido com todas as alterações, informações e ordens em vigor.</div>');
+
+        // 2
+        var postos = ps.listaPostos || [], g2 = tlRotVal('Sargento de Dia', ps.sgtDia) + tlRotVal('Cabo de Dia', ps.cbDia);
+        if (ps.semPlantao || !postos.length) {
+          g2 += '<div class="tl-tx tl-fraco">Sem plantão.</div>';
+        } else {
+          postos.forEach(function(posto) {
+            var mils = (ps.plantoes && ps.plantoes[posto]) || [];
+            var nome = posto.replace(/^Plantão (ao|à|aos|às|do|da|de) /i, '').replace(/^Plantão /i, '');
+            g2 += '<div class="tl-posto"><div class="tl-pn">' + esc(nome) + '</div><div class="tl-mils">' +
+              (mils.length ? mils.map(function(m, i) {
+                var hr = ps.horarios && ps.horarios[posto] ? String(ps.horarios[posto][i] || '') : '';
+                return '<span class="tl-mil">' + (['1', '2', '3'].indexOf(hr) !== -1 ? '<i>' + hr + 'º</i>' : '') + esc(m) + '</span>';
+              }).join('') : '<span class="tl-mil">-</span>') + '</div></div>';
+          });
+        }
+        h += tlCartao(2, 'Guarnição de serviço', g2);
+
+        // 3
+        var g3 = '', algumaTabela = false;
+        function comTab(x) { return x && Array.isArray(x.materiais) && x.materiais.length > 0; }
+        if (d.situacoesInstalacoes && d.situacoesInstalacoes.length) {
+          d.situacoesInstalacoes.forEach(function(sit) {
+            var alt = sit.status === 'com alteração';
+            g3 += '<div class="tl-inst"><div class="tl-it"><span>' + esc(rotuloArea(sit.label)) + '</span><span class="tl-pill ' + (alt ? 'alt' : 'ok') + '">' + esc(sit.status.charAt(0).toUpperCase() + sit.status.slice(1)) + '</span></div>' +
+              (alt && sit.obs ? '<div class="tl-obs">' + esc(sit.obs) + '</div>' : '') + (comTab(sit) ? tlTabelaMaterial(sit.materiais) : '') + '</div>';
+            if (comTab(sit)) algumaTabela = true;
+          });
+        } else if (d.materialCarga) {
+          d.materialCarga.split('\n').forEach(function(l) { if (l.indexOf('Situação') !== -1) g3 += tlTexto(l); });
+        }
+        if (!algumaTabela && !(d.situacoesInstalacoes && d.situacoesInstalacoes.length)) {
+          var mats = (ps.materiaisPersonalizados) ? ps.materiaisPersonalizados : itensMaterialPadrao1Bo;
+          if (mats && mats.length) g3 += tlTabelaMaterial(mats);
+        }
+        if (d.materiaisManutencao && d.materiaisManutencao.length) {
+          var temProb = d.materiaisManutencao.some(function(i) { return (parseInt(i.falta, 10) || 0) > 0 || (parseInt(i.defeito, 10) || 0) > 0; });
+          g3 += '<div class="tl-inst"><div class="tl-it"><span>Material de faxina</span><span class="tl-pill ' + (temProb ? 'alt' : 'ok') + '">' + (temProb ? 'Falta / defeito' : 'Sem alteração') + '</span></div>' +
+            tlTabela(['Item', 'Exist.', 'Falta', 'Defeito'], d.materiaisManutencao.map(function(i) {
+              var f = parseInt(i.falta, 10) || 0, df = parseInt(i.defeito, 10) || 0;
+              return [{ t: i.nome }, { t: String(i.existente || 0) }, { t: String(f), cls: f > 0 ? 'falta' : '' }, { t: String(df), cls: df > 0 ? 'alt' : '' }];
+            })) + '</div>';
+        }
+        h += tlCartao(3, 'Material carga', g3);
+
+        // 4 a 9
+        var g4 = tlTexto(d.limpezaConservacao, 'Em condições.');
+        if (d.armarios) {
+          var ga = gruposArmarios(d.armarios);
+          g4 += '<div class="tl-rot">Armários</div>' + tlTexto(ga.length ? 'Com alteração. ' + ga.map(function(x) { return x.rotulo + ' (' + x.itens.length + '): ' + x.itens.join(', ') + '.'; }).join(' ') : 'Sem alteração.');
+        }
+        h += tlCartao(4, 'Conservação das instalações', g4);
+        h += tlCartao(5, 'Pernoite de militares', tlTexto(d.pernoite, 'Não houve.'));
+        h += tlCartao(6, 'Visita médica', tlTexto(d.visitaMedica, 'Não houve.'));
+        h += tlCartao(7, 'Manutenção da área externa', tlTexto((d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')));
+        var g8 = tlTexto(d.ocorrencias, 'Sem alteração.');
+        if (d.cautelas && d.cautelas.length) g8 += '<div class="tl-rot">Cautelas de material</div>' + textoCautelasLivro(d.cautelas).map(function(l) { return tlTexto(l); }).join('');
+        h += tlCartao(8, 'Ocorrências', g8);
+        var textoPassagem = d.caboPassagem || ((d.gradPassagem ? d.gradPassagem + ' ' : '') + (d.nomePassagem || ''));
+        var g9 = tlTexto('Passado ao ' + textoPassagem + ' com todas as alterações, informações e ordens em vigor.');
+        if (d.passagemChecklist) g9 += textoChecklistLivro(d.passagemChecklist).map(function(l) { return tlTexto(l); }).join('');
+        h += tlCartao(9, 'Passagem de serviço', g9);
+
+        // Anexos / fotos
+        var nItem = 10;
+        if (d.anexos && d.anexos.length) {
+          h += tlCartao(10, 'Anexos', d.anexos.map(function(a) {
+            return '<div class="tl-anexo"><span class="ms">draft</span><span class="tl-an">' + esc(a.nome) + ' <small>(' + formatarTamanho(a.tamanho || 0) + ')</small></span><button type="button" class="btn-baixar-anexo no-print" data-id="' + esc(a.id) + '" onclick="baixarAnexo(this)">Baixar</button></div>';
+          }).join(''));
+          nItem = 11;
+        }
+        var imgs = (d.anexos || []).filter(ehImagemExibivel);
+        if (imgs.length) {
+          h += tlCartao('', 'Fotos anexas', '<div class="fotos">' + imgs.map(function(a) {
+            return '<figure class="foto"><div class="foto-box" data-anexo-id="' + esc(a.id) + '"><span class="ms">hourglass_empty</span></div><figcaption>' + esc(a.nome) + '</figcaption></figure>';
+          }).join('') + '</div>', 'tl-fotos');
+        }
+        if (alts.length) {
+          h += '<div class="p-alts">' + tlCartao(nItem, 'Alterações posteriores ao registro', alts.map(function(a, i) {
+            var res = (a.resumo || []).join('; ');
+            return '<div class="tl-alt"><div class="tl-rot">' + esc(a.em) + (i === alts.length - 1 ? ' · vale como assinatura' : '') + '</div>' + tlTexto((a.motivo ? a.motivo + '. ' : '') + res + (res ? '.' : '')) + '</div>';
+          }).join('')) + '</div>';
+        }
+
+        // Assinatura
+        if (!d.rascunho) {
+          var hora = (/(\d{2}:\d{2}:\d{2})/.exec(dataHora) || [])[1] || '';
+          h += '<section class="tl-card tl-ass"><div class="tl-rot">Assinado digitalmente' + (hora ? ' às ' + esc(hora) : '') + '</div><div class="tl-val">' + esc(((d.nomeEntrando || d.caboEntrante || '') + (d.gradEntrando ? ' - ' + d.gradEntrando : '')).trim()) + '</div>' +
+            '<div class="tl-fraco">Cb Dia ' + esc(sub) + '</div>' + (d.codigoVerificacao ? '<div class="tl-cod">Código de verificação: <b>' + esc(d.codigoVerificacao) + '</b></div>' : '') +
+            (alts.length ? '<div class="tl-fraco">Assinatura válida desde a última alteração (' + alts.length + (alts.length === 1 ? ' alteração' : ' alterações') + ')</div>' : '') + '</section>';
+        }
+        h += '<div class="tl-rod">' + (d.rascunho ? 'Rascunho gerado em ' + esc(dataHora) : 'Registrado em ' + esc(regOrig)) + '</div>';
+        return '<div class="tela-livro">' + h + '</div>';
+      }
+
+      // Mostra o livro na tela no visual do sistema
+      function mostrarTelaLivro(seletor, livro) {
+        var el = document.querySelector(seletor);
+        el.className = 'livro-view-box tela-livro-box';
+        el.innerHTML = gerarTelaLivro(livro);
       }
 
       // Topo do visualizador: chip da subunidade, título curto e situação da assinatura
@@ -5263,7 +5545,7 @@
         chip.className = 'hist-sub ' + classeSub(d.subunidade);
         document.getElementById('tituloVisualizador').innerText = tituloCurtoServico(d);
         var alts = d.alteracoes || [];
-        var sub = alts.length > 0
+        var sub = d.rascunho ? 'RASCUNHO · gerado em ' + (d.dataHoraRegistro || '') + ' · sem valor de registro' : alts.length > 0
           ? 'Alterado em ' + (alts[alts.length - 1].em || d.dataHoraRegistro || '') + ' · ' + alts.length + (alts.length === 1 ? ' alteração' : ' alterações')
           : 'Registrado em ' + (d.dataHoraRegistro || livro.data || '');
         document.getElementById('vSubtitulo').innerText = sub;
@@ -5352,12 +5634,12 @@
           return;
         }
         var d = livro.dadosJson;
-        garantirEstiloParte();
-        document.getElementById('conteudoLivroHtml').innerHTML = gerarHtmlParte(livro);
+        mostrarTelaLivro('#conteudoLivroHtml', livro);
         fotosPendentes = carregarFotosParte();
         preencherTopoVisualizador(d, livro);
         livroEmVisualizacao = livro;
         document.getElementById('btnEditarLivro').style.display = '';
+        ['btnMaisLivro', 'btnLinkLivro', 'btnWhatsLivro'].forEach(function(id) { var el = document.getElementById(id); if (el) el.style.display = ''; });
         var btnPdf = document.getElementById('btnPdfSalvo');
         btnPdf.style.display = ''; btnPdf.onclick = function() { baixarPdfLivro(); };
         document.getElementById('modalVisualizator').style.display = 'flex';
@@ -5385,8 +5667,16 @@
         doc.body.style.fontFamily = 'Arial, sans-serif';
         doc.body.textContent = 'Preparando documento (carregando fotos anexas)...';
 
-        Promise.resolve(fotosPendentes).then(function() {
-          montarJanelaImpressao(win, document.getElementById('conteudoLivroHtml').innerHTML);
+        // A impressão usa o formato de parte (folha A4), não a tela do sistema
+        var tmp = document.createElement('div');
+        tmp.id = 'tmpImpressao';
+        tmp.style.cssText = 'position:absolute;left:-9999px;top:0;width:760px;';
+        garantirEstiloParte();
+        tmp.innerHTML = gerarHtmlParte(livroEmVisualizacao);
+        document.body.appendChild(tmp);
+        carregarFotosParte('#tmpImpressao').then(function() {
+          montarJanelaImpressao(win, tmp.innerHTML);
+          tmp.remove();
         });
       }
 
@@ -6976,8 +7266,8 @@
 
         // ---- cabeçalho: título à esquerda, quadro de VISTO à direita ----
         var tituloP = 'Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub) + ' ' + periodoServicoParte(d.dataServicoText) + '.';
-        var sgtF = formatarSgtDia(ps.sgtDia || ''), linha2 = obterTextoLinha1SgtDia(sub);
-        var wv = 40, wt = W - wv - 4, HV = 20;
+        var sgtF = formatarSgtDia((d.vistoSgt && d.vistoSgt.nome) || ps.sgtDia || ''), linha2 = obterTextoLinha1SgtDia(sub);
+        var wv = 40, wt = W - wv - 4, HV = d.vistoSgt ? 27 : 20;
         function tamTit() { for (var t = fs + 1; t > 7; t -= 0.25) { if (quebrar(tituloP, wt - 2, t).length <= 2) return t; } return 7; }
         function altCab() { var t = tamTit(); return Math.max(HV, LH(fs + 1) + LH(t) * quebrar(tituloP, wt - 2, t).length + 6) + 1; }
         addBloco({ medir: altCab,
@@ -6988,8 +7278,9 @@
                      var tt = tamTit(); quebrar(tituloP, wt - 2, tt).forEach(function(ln, k) { tx(ln, X0 + wt / 2, y + 3 + LH(fs + 1) + 1.5 + k * LH(tt), tt, 'normal', TEXTO, 'center'); });
                      var cx = X0 + wt + 4 + wv / 2;
                      tx('VISTO', cx, y + 2.5, tA, 'bold', TEXTO, 'center');
+                     if (d.vistoSgt) { var yc = y + 2.5 + LH(tA) + 1.2; tx('Ciência registrada em', cx, yc, tA - 1, 'normal', TEXTO, 'center'); tx(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · '), cx, yc + LH(tA - 1), tA, 'bold', TEXTO, 'center'); }
                      tx(sgtF, cx, y + h - 2 - LH(tA) * 2, tA, 'bold', TEXTO, 'center');
-                     tx(linha2.replace(/^Sargento de Dia\s+(da|do|de)\s+/i, 'Sgt Dia ').replace(/^Sargento de Dia/i, 'Sgt Dia'), cx, y + h - 2 - LH(tA), tA, 'normal', TEXTO, 'center');
+                     tx('Sgt Dia ' + unidadeSgtDia(sub), cx, y + h - 2 - LH(tA), tA, 'normal', TEXTO, 'center');
                    } });
         addBloco({ medir: function() { return 1.5; }, desenhar: function() {} });
 
@@ -7151,7 +7442,7 @@
         // ---- fecho e assinatura digital ----
         var mDia = /(\d{2})\/(\d{2})\/(\d{4})/.exec(d._regOrig || dataHora), hora = (/(\d{2}:\d{2}:\d{2})/.exec(dataHora) || [])[1] || '';
         var mesesF = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-        var fecho = mDia ? 'Em ' + mDia[1] + ' de ' + mesesF[parseInt(mDia[2], 10) - 1] + ' de ' + mDia[3] + '.' : '';
+        var fecho = d.rascunho ? '' : mDia ? 'Em ' + mDia[1] + ' de ' + mesesF[parseInt(mDia[2], 10) - 1] + ' de ' + mDia[3] + '.' : '';
         var nomeUp = String(d.nomeEntrando || d.caboEntrante || '').toUpperCase();
         var infoAlt1 = alts.length ? 'Assinatura válida desde a última alteração (' + alts.length + (alts.length === 1 ? ' alteração' : ' alterações') + ')' : '';
         function alturaAss() { return (fecho ? LH(fs) + 3 : 0) + LH(tA) * 4 + 4 + (d.codigoVerificacao ? LH(tA - 1) + 1 : 0) + (infoAlt1 ? LH(tA - 2) + 1.5 : 0); }
@@ -7159,7 +7450,7 @@
                    desenhar: function(y) {
                      var cx = X0 + W / 2, yy = y;
                      if (fecho) { tx(fecho, cx, yy + 1, fs, 'normal', TEXTO, 'center'); yy += LH(fs) + 3; }
-                     tx('ASSINADO DIGITALMENTE' + (hora ? ' ÀS ' + hora : ''), cx, yy + 1.5, tA - 0.5, 'bolditalic', TEXTO, 'center'); yy += LH(tA) + 3;
+                     tx(d.rascunho ? 'RASCUNHO · SEM ASSINATURA' : 'ASSINADO DIGITALMENTE' + (hora ? ' ÀS ' + hora : ''), cx, yy + 1.5, tA - 0.5, 'bolditalic', TEXTO, 'center'); yy += LH(tA) + 3;
                      tx(nomeUp + ' - ' + (d.gradEntrando || ''), cx, yy, tA, 'bold', TEXTO, 'center'); yy += LH(tA);
                      tx('Cb Dia ' + sub, cx, yy, tA, 'normal', TEXTO, 'center'); yy += LH(tA);
                      if (d.codigoVerificacao) { tx('Código de verificação: ' + d.codigoVerificacao, cx, yy + 0.8, tA - 1, 'normal', [85, 85, 85], 'center'); yy += LH(tA - 1) + 1; }
@@ -7209,6 +7500,14 @@
           var total = escolha.paginas;
           for (var p = 1; p < total; p++) pdf.addPage();
           var tituloCont = 'Parte do serviço de Cabo de Dia da ' + (d.subunidade || '') + ' (continuação)';
+          if (d.rascunho) {
+            for (var pw = 1; pw <= total; pw++) {
+              pdf.setPage(pw);
+              pdf.setFont('helvetica', 'bold'); pdf.setFontSize(96); pdf.setTextColor(226, 226, 226);
+              var ww = pdf.getTextWidth('RASCUNHO'), ang = 35 * Math.PI / 180;
+              pdf.text('RASCUNHO', 105 - (ww / 2) * Math.cos(ang) + 10 * Math.sin(ang), 148.5 + (ww / 2) * Math.sin(ang) + 10 * Math.cos(ang), { angle: 35 });
+            }
+          }
           escolha.pos.forEach(function(it) {
             pdf.setPage(it.pg + 1);
             it.b.desenhar(it.y);
@@ -7217,7 +7516,7 @@
             pdf.setPage(p2);
             pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(120, 120, 120);
             if (p2 > 1) { pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.text(limpaPdf(tituloCont), 10, 8, { baseline: 'top' }); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); }
-            var regF = 'Registrado em ' + (d._regOrig || d.dataHoraRegistro || '') + ((d.alteracoes || []).length ? ' · Alterado em ' + (d.dataHoraRegistro || '') : '') + (d.codigoVerificacao ? ' · Código de autenticação ' + d.codigoVerificacao : '');
+            var regF = d.rascunho ? 'Rascunho gerado em ' + (d.dataHoraRegistro || '') + ' · não é o livro oficial (sem registro, assinatura nem código)' : 'Registrado em ' + (d._regOrig || d.dataHoraRegistro || '') + ((d.alteracoes || []).length ? ' · Alterado em ' + (d.dataHoraRegistro || '') : '') + (d.codigoVerificacao ? ' · Código de autenticação ' + d.codigoVerificacao : '');
             pdf.text(limpaPdf(regF), 12, 289, { baseline: 'top' });
             pdf.text('Página ' + p2 + ' de ' + total, 198, 289, { align: 'right', baseline: 'top' });
           }
@@ -7255,7 +7554,7 @@
           botao.disabled = false;
           var iso = String(d.dataServicoISO || '').split('-');
           var dia = iso.length === 3 ? iso[2] + '-' + iso[1] + '-' + iso[0] : String(d.dataServicoText || 'servico').replace(/[^0-9A-Za-z]+/g, '-');
-          var nome = ('Parte ' + String(d.subunidade || '').replace(/\//g, '_') + ' ' + dia + ' - ' + (d.gradEntrando || '') + ' ' + String(d.nomeEntrando || d.caboEntrante || '').toUpperCase() + '.pdf').replace(/[\\:*?"<>|]/g, '_').replace(/\s+/g, ' ');
+          var nome = ((d.rascunho ? 'RASCUNHO - ' : '') + 'Parte ' + String(d.subunidade || '').replace(/\//g, '_') + ' ' + dia + ' - ' + (d.gradEntrando || '') + ' ' + String(d.nomeEntrando || d.caboEntrante || '').toUpperCase() + '.pdf').replace(/[\\:*?"<>|]/g, '_').replace(/\s+/g, ' ');
           var url = URL.createObjectURL(base64ParaBlob(base64, 'application/pdf'));
           var a = document.createElement('a');
           a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
@@ -7514,7 +7813,7 @@
         document.getElementById('motivoAlteracao').required = emEdicao;
         if (!emEdicao) document.getElementById('motivoAlteracao').value = '';
         var salvar = document.getElementById('btnSalvar');
-        salvar.innerHTML = emEdicao ? '<span class="icon">save</span>Salvar alterações' : '<span class="icon">task_alt</span>Registrar parte de serviço';
+        salvar.innerHTML = emEdicao ? '<span class="icon">save</span>Salvar alterações' : '<span class="icon">send</span>Enviar ao Sgt Dia para visto';
         var ex = document.getElementById('anexosExistentes');
         if (emEdicao && modoEdicao.anexosExistentes.length > 0) {
           ex.style.display = 'block';
@@ -9605,10 +9904,216 @@
           '<button type="button" class="btn btn-tonal" onclick="try { localStorage.removeItem(\'siralt_treino_ex\'); } catch (e) {} renderizarTreinoGuiado()">Recomeçar</button></details>';
       }
 
+      // ===================== VISTO DO SARGENTO DE DIA =====================
+      var vistosLista = [], timerVistos = null;
+
+      function linkVisto(token) {
+        return (URL_APP || '') + (URL_APP.indexOf('?') === -1 ? '?' : '&') + 'visto=' + encodeURIComponent(token) + (MODO_TREINO ? '&modo=treino' : '');
+      }
+
+      function carregarVistos() {
+        google.script.run
+          .withSuccessHandler(function(r) { vistosLista = (r && r.sucesso && Array.isArray(r.lista)) ? r.lista : []; renderizarCartaoVistos(); agendarVistos(); })
+          .withFailureHandler(function() { vistosLista = []; renderizarCartaoVistos(); })
+          .listarVistos(MODO);
+      }
+
+      function agendarVistos() {
+        clearTimeout(timerVistos);
+        if (vistosLista.some(function(x) { return x.status === 'pendente'; })) timerVistos = setTimeout(function() { if (!document.hidden) carregarVistos(); else agendarVistos(); }, 45000);
+      }
+
+      function textoWhatsVisto(x) {
+        return '*Visto do Sargento de Dia*\nParte de Serviço - Cabo de Dia - ' + x.sub + '\n' + x.servico + '\nCb Dia: ' + x.cb + '\n\nConfira o livro e dê o visto (ou devolva para correção) neste link:\n' + linkVisto(x.token);
+      }
+
+      function renderizarCartaoVistos() {
+        var el = document.getElementById('cartaoVistos');
+        if (!el) return;
+        var lista = vistosLista.filter(function(x) { return x.status !== 'aprovado'; }).concat(vistosLista.filter(function(x) { return x.status === 'aprovado'; }).slice(0, 2));
+        if (!lista.length || modoEdicao) { el.style.display = 'none'; el.innerHTML = ''; return; }
+        var esc = escaparHtml;
+        var h = '<div class="vt-t"><span class="icon">fact_check</span>Visto do Sgt Dia<span class="rasc-cont-n">' + lista.length + '</span></div>';
+        lista.forEach(function(x) {
+          var titulo = textoServicoSigla({ dataServicoISO: x.iso, dataServicoText: x.servico }).replace('Serviço do dia ', 'Serviço ').replace(' para ', '→');
+          var pill = { pendente: ['Aguardando visto', 'vt-amb'], devolvido: ['Devolvido para correção', 'vt-verm'], expirado: ['Link expirado', 'vt-cinza'], aprovado: ['Visto dado', 'vt-verde'] }[x.status] || [x.status, 'vt-cinza'];
+          var t = esc(x.token);
+          var linha = x.status === 'pendente' ? 'Enviado ' + esc(x.enviadoEm) + ' · link vale até ' + esc(x.expiraEm)
+            : x.status === 'devolvido' ? '<b>' + esc(x.sgt) + '</b> devolveu: “' + esc(x.comentario) + '”'
+            : x.status === 'aprovado' ? 'Visto de <b>' + esc(x.sgt) + '</b> em ' + esc(x.em) + '. Livro registrado.'
+            : 'Ninguém deu o visto a tempo. Corrija se preciso e reenvie.';
+          var acoes = x.status === 'pendente'
+            ? '<button type="button" onclick="copiarLinkVisto(\'' + t + '\')"><span class="icon">link</span>Copiar link</button><button type="button" onclick="whatsVisto(\'' + t + '\')"><span class="icon">chat</span>WhatsApp</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">close</span>Cancelar envio</button>'
+            : x.status === 'aprovado'
+              ? '<button type="button" onclick="abrirLivroPorChave(\'' + esc(x.sub) + '\', \'' + esc(x.iso) + '\')"><span class="icon">visibility</span>Ver livro</button>'
+              : '<button type="button" onclick="corrigirVisto(\'' + t + '\')"><span class="icon">edit</span>Corrigir e reenviar</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">delete</span>Descartar</button>';
+          h += '<div class="vt-it"><div class="vt-l1"><span class="hist-sub ' + classeSub(x.sub) + '">' + esc(x.sub) + '</span><span class="vt-dt">' + esc(titulo) + '</span><span class="vt-pill ' + pill[1] + '">' + pill[0] + '</span></div>' +
+            '<div class="vt-u">' + linha + '</div><div class="vt-ac">' + acoes + '</div></div>';
+        });
+        el.innerHTML = h;
+        el.style.display = 'block';
+      }
+
+      function copiarTextoVisto(texto, aviso) {
+        var ok = function() { mostrarAvisoRapido(aviso); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, function() { window.prompt('Copie o link:', texto); });
+        else window.prompt('Copie o link:', texto);
+      }
+      function copiarLinkVisto(token) { copiarTextoVisto(linkVisto(token), '<b>Link copiado.</b> Envie ao Sgt Dia.'); }
+      function whatsVisto(token) {
+        var x = vistosLista.filter(function(y) { return y.token === token; })[0];
+        if (!x) return;
+        var win = window.open(HTTPS_PREFIXO + 'wa.me/?text=' + encodeURIComponent(textoWhatsVisto(x)), '_blank');
+        if (!win) copiarLinkVisto(token);
+      }
+
+      function cancelarVistoUI(token) {
+        if (!confirm('Cancelar este envio? O link deixa de funcionar e o livro enviado é descartado (você precisará preencher de novo, a menos que tenha salvo rascunho).')) return;
+        google.script.run
+          .withSuccessHandler(function(r) { if (!r || !r.sucesso) alert((r && r.mensagem) || 'Não foi possível cancelar.'); carregarVistos(); })
+          .withFailureHandler(function(erro) { alert('Erro: ' + (erro && erro.message ? erro.message : erro)); })
+          .cancelarVisto(token, MODO);
+      }
+
+      // Devolvido (ou expirado): traz o formulário de volta para corrigir e reenviar
+      function corrigirVisto(token) {
+        if (rascunhoSujo && !confirm('O formulário será substituído pelo livro devolvido. Continuar?')) return;
+        google.script.run
+          .withSuccessHandler(function(r) {
+            if (!r || !r.sucesso) { alert((r && r.mensagem) || 'Não foi possível abrir o envio.'); carregarVistos(); return; }
+            limparFormularioCompleto();
+            restaurarRascunho(r.rascunho);
+            rascunhoServidorAtual = null;
+            limparFaixasRascunho();
+            etapas.forEach(function(sec) {
+              var f = document.createElement('div');
+              f.className = 'faixa-rasc';
+              f.innerHTML = '<span class="icon">fact_check</span><span>' + (r.comentario ? '<b>' + escaparHtml(r.sgt || 'Sgt Dia') + ' pediu correção:</b> “' + escaparHtml(r.comentario) + '”. ' : '') + 'Corrija e envie de novo. Anexe os arquivos outra vez, se houver.</span>';
+              sec.insertBefore(f, sec.firstChild);
+            });
+            irParaEtapa(0, false);
+            rascunhoSujo = false;
+            window.scrollTo(0, 0);
+          })
+          .withFailureHandler(function(erro) { alert('Erro: ' + (erro && erro.message ? erro.message : erro)); })
+          .obterRascunhoDoVisto(token, MODO);
+      }
+
+      function abrirModalVistoEnviado(token, dados, expiraEm) {
+        if (!token) return;
+        var x = { token: token, sub: dados.subunidade, servico: dados.dataServicoText, cb: dados.caboEntrante };
+        vistosLista = vistosLista.filter(function(y) { return y.token !== token; }).concat([x]);
+        document.getElementById('vistoEnviadoInfo').innerHTML = '<span class="chip-resumo">' + escaparHtml(dados.subunidade) + '</span><span class="chip-resumo">' + escaparHtml(dados.dataServicoText) + '</span><span class="chip-resumo">Link vale até ' + escaparHtml(expiraEm || '') + '</span>';
+        document.getElementById('vistoEnviadoLink').value = linkVisto(token);
+        document.getElementById('btnCopiarVisto').onclick = function() { copiarLinkVisto(token); };
+        document.getElementById('btnWhatsVistoModal').onclick = function() { whatsVisto(token); };
+        document.getElementById('modalVistoEnviado').style.display = 'flex';
+      }
+
+      // ---------- Tela do Sargento de Dia (abre pelo link ?visto=) ----------
+      var vistoAtual = null;
+
+      function abrirTelaVisto(token) {
+        var tela = document.getElementById('telaVisto');
+        tela.style.display = 'flex';
+        document.getElementById('vtBanner').innerHTML = '<div class="vt-msg">Carregando o livro…</div>';
+        document.getElementById('telaVistoLivro').innerHTML = '';
+        document.getElementById('vtAcoes').innerHTML = '';
+        google.script.run
+          .withSuccessHandler(function(r) { vistoAtual = { token: token, r: r }; renderizarTelaVisto(); })
+          .withFailureHandler(function(erro) { document.getElementById('vtBanner').innerHTML = '<div class="vt-msg vt-erro">Não foi possível abrir o livro: ' + escaparHtml(erro && erro.message ? erro.message : erro) + '</div>'; })
+          .obterLivroParaVisto(token, MODO);
+      }
+
+      function renderizarTelaVisto() {
+        var r = vistoAtual && vistoAtual.r, esc = escaparHtml;
+        var banner = document.getElementById('vtBanner'), acoes = document.getElementById('vtAcoes'), livro = document.getElementById('telaVistoLivro');
+        acoes.innerHTML = '';
+        if (!r || !r.sucesso) { banner.innerHTML = '<div class="vt-msg vt-erro">' + esc((r && r.mensagem) || 'Link inválido.') + '</div>'; livro.innerHTML = ''; return; }
+        var d = r.dados;
+        document.getElementById('vtSub').innerText = d.subunidade + ' · ' + (d.dataServicoText || '');
+        mostrarTelaLivro('#telaVistoLivro', { data: d.dataHoraRegistro, dadosJson: d });
+        carregarFotosParte('#telaVistoLivro');
+        var st = r.status;
+        if (st === 'pendente') {
+          banner.innerHTML = '<div class="vt-msg">Confira o livro abaixo. Ele só será registrado depois da sua ciência. O link vale até <b>' + esc(r.expiraEm) + '</b>.</div>';
+          var nomePadrao = '';
+          try { nomePadrao = localStorage.getItem('siralt_nome_sgt') || ''; } catch (e) {}
+          if (!nomePadrao && d.pessoalServico) nomePadrao = d.pessoalServico.sgtDia || '';
+          acoes.innerHTML = '<div class="vt-nome"><label for="vtNome">Seu nome (Sgt Dia)</label><input type="text" id="vtNome" value="' + esc(nomePadrao) + '" autocomplete="name" placeholder="Ex.: 3º Sgt França"></div>' +
+            '<div id="vtDevBox" style="display:none;"><label for="vtComentario">O que precisa ser corrigido?</label><textarea id="vtComentario" rows="3" placeholder="Descreva o ajuste que o Cb Dia deve fazer"></textarea>' +
+            '<div class="vt-bts"><button type="button" class="btn btn-tonal" onclick="document.getElementById(\'vtDevBox\').style.display=\'none\';document.getElementById(\'vtBts\').style.display=\'flex\'">Voltar</button><button type="button" class="btn btn-perigo" id="btnVtDev" onclick="devolverVisto()"><span class="icon">undo</span>Enviar devolução</button></div></div>' +
+            '<div class="vt-bts" id="vtBts"><button type="button" class="btn btn-tonal" onclick="document.getElementById(\'vtBts\').style.display=\'none\';document.getElementById(\'vtDevBox\').style.display=\'block\'"><span class="icon">undo</span>Devolver para correção</button>' +
+            '<button type="button" class="btn btn-filled" id="btnVtOk" onclick="darVisto()"><span class="icon">verified</span>Registrar ciência</button></div><div id="vtStatus" class="vt-status"></div>';
+        } else if (st === 'aprovado') {
+          banner.innerHTML = '<div class="vt-msg vt-ok">Ciência registrada por <b>' + esc(r.sgt) + '</b> em ' + esc(r.em) + '. O livro está registrado.</div>';
+        } else if (st === 'devolvido') {
+          banner.innerHTML = '<div class="vt-msg vt-erro">Este livro foi devolvido para correção por <b>' + esc(r.sgt) + '</b>: “' + esc(r.comentario) + '”. Aguarde o novo link do Cb Dia.</div>';
+        } else if (st === 'expirado') {
+          banner.innerHTML = '<div class="vt-msg vt-erro">O link expirou. Peça um novo ao Cb Dia.</div>';
+        } else {
+          banner.innerHTML = '<div class="vt-msg vt-erro">Este envio foi cancelado.</div>';
+        }
+      }
+
+      // Reduz o livro (largura mínima 680 px) para caber na largura do celular
+      function ajustarLivroVisto() {
+        var box = document.getElementById('telaVistoLivro');
+        if (!box) return;
+        var parte = box.querySelector('.parte');
+        if (!parte) return;
+        box.style.zoom = '';
+        var cs = getComputedStyle(box);
+        var disp = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        var z = disp / 680;
+        if (z < 1) box.style.zoom = String(Math.max(0.3, z));
+      }
+      window.addEventListener('resize', function() { if (document.getElementById('telaVisto').style.display !== 'none') ajustarLivroVisto(); });
+
+      function darVisto() {
+        var nome = document.getElementById('vtNome').value.trim();
+        var st = document.getElementById('vtStatus');
+        if (nome.length < 3) { st.innerText = 'Digite o seu nome para registrar a ciência.'; return; }
+        if (!confirm('Registrar a CIÊNCIA neste livro como "' + nome + '"? O livro será registrado agora e não poderá ser desfeito.')) return;
+        try { localStorage.setItem('siralt_nome_sgt', nome); } catch (e) {}
+        var b = document.getElementById('btnVtOk');
+        b.disabled = true; st.innerText = 'Registrando…';
+        google.script.run
+          .withSuccessHandler(function(r) {
+            if (!r || !r.sucesso) { b.disabled = false; st.innerText = (r && r.mensagem) || 'Não foi possível registrar a ciência.'; return; }
+            vistoAtual.r = Object.assign({}, vistoAtual.r, { status: 'aprovado', sgt: nome, em: r.dados.vistoSgt.em, dados: r.dados });
+            renderizarTelaVisto();
+            document.getElementById('vtAcoes').innerHTML = '<div id="vtStatus" class="vt-status">Guardando o PDF no Drive…</div>';
+            salvarPdfAposAlteracao({ dados: r.dados }, function(ok, motivo) {
+              document.getElementById('vtStatus').innerText = ok ? 'PDF da parte guardado no Drive. Pode fechar esta página.' : 'Livro registrado. O PDF não foi guardado agora (' + (motivo || 'erro') + '); o Cb Dia pode gerá-lo pelo histórico.';
+            });
+          })
+          .withFailureHandler(function(erro) { b.disabled = false; st.innerText = 'Erro: ' + (erro && erro.message ? erro.message : erro); })
+          .darVistoSargento({ token: vistoAtual.token, nome: nome }, MODO);
+      }
+
+      function devolverVisto() {
+        var nome = document.getElementById('vtNome').value.trim(), com = document.getElementById('vtComentario').value.trim();
+        var st = document.getElementById('vtStatus');
+        if (nome.length < 3) { st.innerText = 'Digite o seu nome.'; return; }
+        if (com.length < 3) { st.innerText = 'Escreva o que precisa ser corrigido.'; return; }
+        var b = document.getElementById('btnVtDev');
+        b.disabled = true; st.innerText = 'Enviando…';
+        google.script.run
+          .withSuccessHandler(function(r) {
+            if (!r || !r.sucesso) { b.disabled = false; st.innerText = (r && r.mensagem) || 'Não foi possível devolver.'; return; }
+            vistoAtual.r = Object.assign({}, vistoAtual.r, { status: 'devolvido', sgt: nome, comentario: com });
+            renderizarTelaVisto();
+          })
+          .withFailureHandler(function(erro) { b.disabled = false; st.innerText = 'Erro: ' + (erro && erro.message ? erro.message : erro); })
+          .devolverParaCorrecao({ token: vistoAtual.token, nome: nome, comentario: com }, MODO);
+      }
+
       // ---------- Link direto e QR: parâmetros da URL ----------
       var PARAMS_URL = (function() { try { return JSON.parse(decodeURIComponent(document.body.getAttribute('data-params') || '%7B%7D')) || {}; } catch (e) { return {}; } })();
 
       function aplicarParametrosUrl() {
+        if (PARAMS_URL.visto) { abrirTelaVisto(PARAMS_URL.visto); return; }
         if (PARAMS_URL.livro) {
           var pos = String(PARAMS_URL.livro).lastIndexOf('_');
           if (pos > 0) abrirLivroPorChave(PARAMS_URL.livro.substring(0, pos), PARAMS_URL.livro.substring(pos + 1));
@@ -10490,6 +10995,7 @@
         atualizarPontoNovidade();
         renderizarTreinoGuiado();
         aplicarParametrosUrl();
+        carregarVistos();
         iniciarTourPrimeiroUso();
         carregarPartesAusentes();
         setInterval(function() { try { atualizarAvisoRascunhoAntigo(); } catch (e) {} }, 300000);
