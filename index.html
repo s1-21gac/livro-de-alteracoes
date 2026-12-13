@@ -1585,6 +1585,46 @@
   .field-pair .md-field > input { padding: 0 16px; }
   .field-pair .md-field > select { padding-left: 16px; }
 </style>
+<style>
+  .ex-tab-w { overflow-x: auto; margin: 0 0 12px; }
+  .ex-tab { width: 100%; border-collapse: collapse; font: 400 13px/18px var(--md-font); }
+  .ex-tab th { text-align: center; font-weight: 600; padding: 6px 4px; color: var(--md-on-surface-variant); } .ex-tab th:first-child { text-align: left; }
+  .ex-tab td { padding: 3px 4px; border-top: 1px solid var(--md-outline-variant); text-align: center; } .ex-tab td.n { text-align: left; font-weight: 500; }
+  .ex-tab input.ex-num { width: 56px; height: 36px; text-align: center; padding: 0 4px; }
+</style>
+<style>
+  .cfg-mil { border: 1px solid var(--md-outline-variant); border-radius: 12px; padding: 8px; margin: 0 0 8px; display: grid; gap: 6px; }
+  .cfg-mil.off { opacity: .55; }
+  .cfg-mil-l { display: flex; gap: 6px; align-items: center; }
+  .cfg-mil select, .cfg-mil input[type="text"] { height: 40px; min-width: 0; }
+  .cfg-mil select { flex: 1 1 90px; } .cfg-mil input.n { flex: 0 0 64px; } .cfg-mil input.nm { flex: 2 1 120px; }
+  .cfg-mil-at { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+</style>
+<style>
+  /* Altura única (56px) para campos de texto e de seleção com rótulo flutuante */
+  .md-field > input[type="text"], .md-field > input[type="number"], .md-field > input[type="date"], .md-field > input[type="password"], .md-field > select { height: 56px; }
+  .md-field > input[type="text"], .md-field > input[type="number"], .md-field > input[type="password"] { padding: 0 16px; }
+  .md-field > select { padding-left: 16px; }
+</style>
+<style>
+  :root[data-theme="tatico"] .hist-busca input { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+</style>
+<style>
+  .rs-abrir { border: 0; background: var(--md-secondary-container); color: var(--md-on-secondary-container); width: 26px; height: 26px; border-radius: 50%; vertical-align: middle; margin-left: 4px; cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
+  .rs-abrir .icon { font-size: 16px; }
+</style>
+<style>
+  /* o livro aberto a partir de relatórios/pesquisa fica acima das outras janelas */
+  #modalVisualizator { z-index: 10000; }
+  #modalExcluir { z-index: 10001; }
+</style>
+<style>
+  .ac-excl { margin: -8px 0 12px; border: 1px solid var(--md-outline-variant); border-radius: 12px; background: var(--md-surface-container-lowest); overflow: hidden; }
+  .ac-excl[hidden] { display: none; }
+  .ac-excl-it { display: flex; flex-direction: column; align-items: flex-start; width: 100%; border: 0; background: transparent; padding: 8px 12px; text-align: left; cursor: pointer; font: 400 13px/18px var(--md-font); color: var(--md-on-surface); border-top: 1px solid var(--md-outline-variant); }
+  .ac-excl-it:first-child { border-top: 0; } .ac-excl-it:hover { background: var(--md-surface-container); }
+  .ac-excl-it span { color: var(--md-on-surface-variant); font-size: 12px; }
+</style>
 
   </head>
   <body>
@@ -2721,6 +2761,11 @@
             <input type="text" id="senhaExcluir" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="7" oninput="this.value = normalizaCodigoExclusao(this.value); atualizarBotaoExcluir()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmarExclusao(); }">
             <label for="senhaExcluir">Código de confirmação</label>
           </div>
+          <div class="md-field">
+            <input type="text" id="nomeExcluindo" placeholder=" " autocomplete="off" maxlength="60" oninput="buscarQuemExclui(this.value)" onfocus="buscarQuemExclui(this.value)">
+            <label for="nomeExcluindo">Quem está excluindo (escolha na lista)</label>
+          </div>
+          <div id="listaExcluindo" class="ac-excl" hidden></div>
           <label class="excluir-check"><input type="checkbox" id="checkExcluir" onchange="atualizarBotaoExcluir()"><span>Entendo que a exclusão é definitiva e não pode ser desfeita.</span></label>
           <div id="excluirStatus" class="doc-status erro-doc"></div>
           <div class="dialogo-acoes">
@@ -3849,20 +3894,26 @@
           .withSuccessHandler(function(r) {
             if (!r || !r.sucesso) { document.getElementById('conteudoResumo').innerHTML = '<p class="doc-status erro-doc">' + escaparHtml((r && r.mensagem) || 'Resposta inválida do servidor.') + '</p>'; return; }
             ultimoResumo = r;
-            document.getElementById('conteudoResumo').innerHTML = r.resultado.map(function(x) { return '<div class="resumo-prev">' + htmlResumoPagina(x, r) + '</div>'; }).join('');
+            document.getElementById('conteudoResumo').innerHTML = r.resultado.map(function(x) { return '<div class="resumo-prev">' + htmlResumoPagina(x, r, true) + '</div>'; }).join('');
             document.getElementById('btnImprimirResumo').style.display = '';
           })
           .withFailureHandler(function(erro) { document.getElementById('conteudoResumo').innerHTML = '<p class="doc-status erro-doc">Erro: ' + escaparHtml(erro && erro.message ? erro.message : erro) + '</p>'; })
           .resumoPeriodo(resumoSub, resumoDias, MODO);
       }
 
-      function htmlResumoPagina(x, r) {
+      // Botão "ver livro" (só na tela; abre a tela nova do livro). Não vai para o PDF/impressão.
+      function botaoVerLivro(sub, iso, tela) {
+        if (!tela || !iso) return '';
+        return ' <button type="button" class="rs-abrir" title="Abrir o livro" aria-label="Abrir o livro" onclick="abrirLivroPorChave(\'' + escaparHtml(sub).split("'").join('') + '\', \'' + escaparHtml(iso) + '\')"><span class="icon">visibility</span></button>';
+      }
+
+      function htmlResumoPagina(x, r, tela) {
         var esc = escaparHtml;
         var h = '<h1>RESUMO ' + (resumoDias === 7 ? 'SEMANAL' : 'DE ' + resumoDias + ' DIAS') + ' — ' + esc(r.de) + ' a ' + esc(r.ate) + '</h1><div class="rs-sub">21º GAC · ' + esc(x.sub) + '</div>' +
           '<div class="rs-k"><div><b>' + x.registradas + '/' + x.previstas + '</b>partes registradas</div><div><b>' + x.ocorrencias.length + '</b>ocorrências</div><div><b>' + x.pernoites + '</b>pernoites</div><div><b>' + x.visitas + '</b>visitas médicas</div></div>';
         h += '<div class="rs-h">Ocorrências</div>';
         h += x.ocorrencias.length === 0 ? '<div class="rs-v">Nenhuma ocorrência no período.</div>'
-          : '<table><thead><tr><th style="width:12%">Data</th><th>Texto</th></tr></thead><tbody>' + x.ocorrencias.map(function(o) { return '<tr><td>' + esc(o.data) + '</td><td>' + esc(o.texto) + '</td></tr>'; }).join('') + '</tbody></table>';
+          : '<table><thead><tr><th style="width:12%">Data</th><th>Texto</th></tr></thead><tbody>' + x.ocorrencias.map(function(o) { return '<tr><td>' + esc(o.data) + botaoVerLivro(x.sub, o.iso, tela) + '</td><td>' + esc(o.texto) + '</td></tr>'; }).join('') + '</tbody></table>';
         h += '<div class="rs-h">Material em falta ou com defeito (último livro)</div>';
         var mat = x.material.filter(function(m) { return m.falta > 0 || m.defeito > 0; });
         h += mat.length === 0 ? '<div class="rs-v">Nenhum item em falta ou com defeito.</div>'
@@ -4513,6 +4564,14 @@
           var marc = [];
           Array.prototype.slice.call(document.querySelectorAll('input[data-ex-lista="' + id + '"]:checked')).forEach(function(c) { marc.push(c.value); });
           v = { marcados: marc, obs: (document.getElementById('exo_' + id) || {}).value || '' };
+        } else if (tipo === 'tabela') {
+          var lin = {};
+          Array.prototype.slice.call(document.querySelectorAll('input[data-ex-tab="' + id + '"]')).forEach(function(inp) {
+            var it = inp.getAttribute('data-item'), c = inp.getAttribute('data-col');
+            lin[it] = lin[it] || {};
+            lin[it][c] = inp.value;
+          });
+          v = { linhas: lin };
         } else {
           v = (document.getElementById('ex_' + id) || {}).value || '';
         }
@@ -4551,6 +4610,12 @@
                 (x.opcoes || []).map(function(o) { return '<label><input type="checkbox" data-ex-lista="' + esc(x.id) + '" value="' + esc(o) + '"' + (marc.indexOf(o) !== -1 ? ' checked' : '') + ' onchange="extraLer(\'' + esc(x.id) + '\', \'lista\')">' + esc(o) + '</label>'; }).join('') + '</div>' +
                 '<div class="md-field"><input type="text" id="exo_' + esc(x.id) + '" placeholder=" " value="' + esc(v.obs || '') + '" oninput="extraLer(\'' + esc(x.id) + '\', \'lista\')"><label for="exo_' + esc(x.id) + '">Observação</label></div>';
             }
+            if (x.tipo === 'tabela') {
+              var lv = (v && v.linhas) || {};
+              var cel = function(it, c, ph) { var val = (lv[it.nome] && lv[it.nome][c]) || ''; return '<td><input type="number" min="0" inputmode="numeric" class="ex-num" data-ex-tab="' + esc(x.id) + '" data-item="' + esc(it.nome) + '" data-col="' + c + '" value="' + esc(val) + '" placeholder="' + ph + '" oninput="extraLer(\'' + esc(x.id) + '\', \'tabela\')"></td>'; };
+              return tit + '<div class="supporting">Preencha só o que tiver alteração.</div><div class="ex-tab-w"><table class="ex-tab"><thead><tr><th>Item</th><th>Exist.</th><th>Alt.</th><th>Falta</th></tr></thead><tbody>' +
+                itensTabelaExtra(x).map(function(it) { return '<tr><td class="n">' + esc(it.nome) + '</td>' + (it.temEx ? cel(it, 'ex', '0') : '<td class="c">-</td>') + cel(it, 'alt', '0') + cel(it, 'falta', '0') + '</tr>'; }).join('') + '</tbody></table></div>';
+            }
             return tit + '<div class="md-field"><textarea id="ex_' + esc(x.id) + '" rows="3" placeholder=" "' + (x.obrig ? ' required' : '') + ' oninput="extraLer(\'' + esc(x.id) + '\', \'texto\')">' + esc(typeof v === 'string' ? v : '') + '</textarea><label for="ex_' + esc(x.id) + '">' + esc(x.titulo) + '</label></div>';
           }).join('');
       }
@@ -4559,8 +4624,8 @@
         return ((cfgSu(sub).livro.extras) || []).map(function(x) {
           var v = extrasValores[x.id];
           if (x.tipo === 'texto') v = typeof v === 'string' ? v : '';
-          else v = v && typeof v === 'object' ? v : (x.tipo === 'lista' ? { marcados: [], obs: '' } : { resp: '', obs: '' });
-          return { id: x.id, titulo: x.titulo, tipo: x.tipo, pergunta: x.pergunta, textoSim: x.textoSim, valor: v };
+          else v = v && typeof v === 'object' ? v : (x.tipo === 'lista' ? { marcados: [], obs: '' } : x.tipo === 'tabela' ? { linhas: {} } : { resp: '', obs: '' });
+          return { id: x.id, titulo: x.titulo, tipo: x.tipo, pergunta: x.pergunta, textoSim: x.textoSim, opcoes: x.tipo === 'tabela' ? (x.opcoes || []).slice() : undefined, valor: v };
         });
       }
 
@@ -5345,8 +5410,20 @@
         return custom || janelasHorario(d && d.horarioModo, hr);
       }
       function extrasDoLivro(d) { return (d && Array.isArray(d.extras)) ? d.extras : []; }
+      function itensTabelaExtra(x) {
+        return (x.opcoes || []).map(function(o) { var n = String(o || '').trim(); return { nome: n.replace(/\*$/, '').trim(), temEx: /\*$/.test(n) }; }).filter(function(i) { return i.nome; });
+      }
+      // linhas [nome, existente, alteração, falta] da tabela adicional
+      function linhasExtraTabela(x) {
+        var lv = (x.valor && x.valor.linhas) || {};
+        return itensTabelaExtra(x).map(function(it) {
+          var l = lv[it.nome] || {};
+          return [it.nome, it.temEx ? String(parseInt(l.ex, 10) || 0) : '-', String(parseInt(l.alt, 10) || 0), String(parseInt(l.falta, 10) || 0)];
+        });
+      }
       function textoExtra(x) {
         var v = x.valor || {}, obs = String(v.obs || '').trim();
+        if (x.tipo === 'tabela') return linhasExtraTabela(x).map(function(l) { return l[0] + ': exist. ' + l[1] + ', alt. ' + l[2] + ', falta ' + l[3]; }).join('; ') + '.';
         if (x.tipo === 'simnao') {
           if (v.resp === 'sim') return (x.textoSim || 'Sim.') + (obs ? ' ' + obs : '');
           return 'Não.' + (obs ? ' ' + obs : '');
@@ -5631,7 +5708,7 @@
           (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length ? ptP('8.1. Cautelas de material:', '', 'pt-sub') + textoCautelasLivro(d.cautelas).map(function(l) { return '<p class="pt-l">' + escaparHtml(l) + '</p>'; }).join('') : '') +
           ptP('9. Passagem de serviço:', textoPassagemLivro(d, textoPassagem)) +
           (d.passagemChecklist ? textoChecklistLivro(d.passagemChecklist).map(function(l) { return '<p class="pt-l" style="padding-left:18px">' + escaparHtml(l) + '</p>'; }).join('') : '') +
-          extrasP.map(function(x, i) { return ptP((10 + i) + '. ' + x.titulo + ':', textoExtra(x)); }).join('') +
+          extrasP.map(function(x, i) { return x.tipo === 'tabela' ? ptP((10 + i) + '. ' + x.titulo + ':', '') + ptTabela(['Item', 'Existente', 'Com alteração', 'Na falta'], linhasExtraTabela(x).map(function(l) { return [{ t: l[0] }, { t: l[1], cls: 'c' }, { t: l[2], cls: 'c' }, { t: l[3], cls: 'c' }]; }), 'pt-mat') : ptP((10 + i) + '. ' + x.titulo + ':', textoExtra(x)); }).join('') +
           anexos +
           (opcoes && opcoes.semFotos ? '' : htmlSecaoFotos(d, opcoes && opcoes.fotosLocais)) +
           htmlSecaoAlteracoes(d, nItem) +
@@ -5748,7 +5825,7 @@
 
         // Anexos / fotos
         var extrasT = extrasDoLivro(d);
-        extrasT.forEach(function(x, i) { h += tlCartao(10 + i, x.titulo, tlTexto(textoExtra(x))); });
+        extrasT.forEach(function(x, i) { h += tlCartao(10 + i, x.titulo, x.tipo === 'tabela' ? tlTabela(['Item', 'Exist.', 'Alt.', 'Falta'], linhasExtraTabela(x).map(function(l) { return [{ t: l[0] }, { t: l[1] }, { t: l[2], cls: l[2] !== '0' ? 'alt' : '' }, { t: l[3], cls: l[3] !== '0' ? 'falta' : '' }]; })) : tlTexto(textoExtra(x))); });
         var nItem = 10 + extrasT.length;
         if (d.anexos && d.anexos.length && livroItemLigado('anexos', d)) {
           h += tlCartao(nItem, 'Anexos', d.anexos.map(function(a) {
@@ -5855,6 +5932,10 @@
         document.getElementById('codigoExcluirTxt').innerText = codigoExclusaoAtual;
         document.getElementById('excluirResumo').innerHTML = '<b>' + escaparHtml(d.subunidade || '') + ' · ' + escaparHtml(tituloCurtoServico(d)) + '</b><br>Cb Dia ' + escaparHtml(d.caboEntrante || livroEmVisualizacao.cbDia || '-') + ' · Sgt Dia ' + escaparHtml((d.pessoalServico && d.pessoalServico.sgtDia) || livroEmVisualizacao.sgtDia || '-');
         document.getElementById('senhaExcluir').value = '';
+        quemExclui = '';
+        document.getElementById('nomeExcluindo').value = '';
+        document.getElementById('listaExcluindo').hidden = true;
+        try { var ult = localStorage.getItem('nomeExcluindo') || ''; if (ult && rotulosMilitaresAtivos().indexOf(ult) !== -1) { quemExclui = ult; document.getElementById('nomeExcluindo').value = ult; } } catch (e) {}
         document.getElementById('checkExcluir').checked = false;
         document.getElementById('excluirStatus').innerText = '';
         atualizarBotaoExcluir();
@@ -5867,9 +5948,34 @@
         document.getElementById('senhaExcluir').value = '';
       }
 
+      // Quem exclui precisa ser um militar do cadastro (se o cadastro não carregou, vale o texto digitado)
+      var quemExclui = '';
+      function rotuloMilitar(m) { return [gradDoApp(m.grad), m.num && gradDoApp(m.grad) === 'Sd EV' ? 'Nº ' + m.num : '', m.nome].filter(function(x) { return x; }).join(' '); }
+      function rotulosMilitaresAtivos() { return (militaresCadastro || []).map(rotuloMilitar); }
+      function quemExcluiOk() {
+        if (!militaresCadastro || !militaresCadastro.length) return document.getElementById('nomeExcluindo').value.trim().length >= 3;
+        return !!quemExclui;
+      }
+      function buscarQuemExclui(v) {
+        quemExclui = '';
+        var box = document.getElementById('listaExcluindo'), t = normalizarTexto(v).trim();
+        atualizarBotaoExcluir();
+        if (!militaresCadastro || !militaresCadastro.length) { box.hidden = true; return; }
+        var ach = militaresCadastro.filter(function(m) { return !t || normalizarTexto(m.grad + ' ' + m.num + ' ' + m.nome).indexOf(t) !== -1; }).slice(0, 6);
+        box.innerHTML = ach.length ? ach.map(function(m) { return '<button type="button" class="ac-excl-it" onclick="escolherQuemExclui(' + militaresCadastro.indexOf(m) + ')"><b>' + escaparHtml(m.nome) + '</b><span>' + escaparHtml([m.grad, m.num ? 'Nº ' + m.num : '', m.sub].filter(function(x) { return x; }).join(' · ')) + '</span></button>'; }).join('') : '<div class="mini" style="padding:8px">Ninguém encontrado no cadastro.</div>';
+        box.hidden = false;
+      }
+      function escolherQuemExclui(i) {
+        var m = militaresCadastro[i]; if (!m) return;
+        quemExclui = rotuloMilitar(m);
+        document.getElementById('nomeExcluindo').value = quemExclui;
+        document.getElementById('listaExcluindo').hidden = true;
+        atualizarBotaoExcluir();
+      }
+
       function atualizarBotaoExcluir() {
         var d = livroEmVisualizacao && livroEmVisualizacao.dadosJson;
-        var pronto = !!d && normalizaCodigoExclusao(document.getElementById('senhaExcluir').value) === codigoExclusaoAtual && document.getElementById('checkExcluir').checked;
+        var pronto = !!d && normalizaCodigoExclusao(document.getElementById('senhaExcluir').value) === codigoExclusaoAtual && document.getElementById('checkExcluir').checked && quemExcluiOk();
         document.getElementById('btnConfirmarExcluir').disabled = !pronto;
       }
 
@@ -5878,6 +5984,7 @@
         if (botao.disabled || !livroEmVisualizacao) return;
         var livro = livroEmVisualizacao, d = livro.dadosJson || {};
         var status = document.getElementById('excluirStatus');
+        try { localStorage.setItem('nomeExcluindo', quemExclui); } catch (e) {}
         botao.disabled = true;
         status.innerText = 'Excluindo...';
         google.script.run
@@ -5900,7 +6007,7 @@
             status.innerText = 'Erro: ' + (erro && erro.message ? erro.message : erro);
             atualizarBotaoExcluir();
           })
-          .excluirLivroServico({ registro: livro.data, subunidade: d.subunidade || livro.subunidade, dataServicoText: d.dataServicoText || livro.dataServico, codigo: normalizaCodigoExclusao(document.getElementById('senhaExcluir').value), codigoEsperado: codigoExclusaoAtual }, MODO);
+          .excluirLivroServico({ por: quemExclui || document.getElementById('nomeExcluindo').value.trim(), registro: livro.data, subunidade: d.subunidade || livro.subunidade, dataServicoText: d.dataServicoText || livro.dataServico, codigo: normalizaCodigoExclusao(document.getElementById('senhaExcluir').value), codigoEsperado: codigoExclusaoAtual }, MODO);
       }
 
       function visualizarLivroHtml(index) {
@@ -7323,7 +7430,7 @@
       }
 
       // Cada subunidade ocupa uma folha no mesmo padrão do Resumo semanal; as pendências resolvidas vão em folha própria
-      function paginasRelatorio(r) {
+      function paginasRelatorio(r, tela) {
         var esc = escaparHtml;
         var tit = 'RELATÓRIO MENSAL — ' + NOMES_MESES[r.mes - 1].toUpperCase() + ' DE ' + r.ano + (r.treino ? ' (TREINAMENTO)' : '');
         var rodape = '<div class="rs-gerado">Gerado em ' + esc(r.geradoEm) + '</div>';
@@ -7333,7 +7440,7 @@
           h += '<div class="rs-h">Dias sem parte</div><div class="rs-v">' + (s.semParte.length ? s.semParte.map(esc).join(', ') : 'Nenhum.') + '</div>';
           h += '<div class="rs-h">Ocorrências</div>';
           h += s.ocorrencias.length === 0 ? '<div class="rs-v">Nenhuma ocorrência no mês.</div>'
-            : '<table><thead><tr><th style="width:12%">Data</th><th>Texto</th></tr></thead><tbody>' + s.ocorrencias.map(function(o) { return '<tr><td>' + esc(o.data) + '</td><td>' + esc(o.texto) + '</td></tr>'; }).join('') + '</tbody></table>';
+            : '<table><thead><tr><th style="width:12%">Data</th><th>Texto</th></tr></thead><tbody>' + s.ocorrencias.map(function(o) { return '<tr><td>' + esc(o.data) + botaoVerLivro(s.sub, o.iso, tela) + '</td><td>' + esc(o.texto) + '</td></tr>'; }).join('') + '</tbody></table>';
           h += '<div class="rs-h">Instalações com alteração</div>';
           h += s.instalacoesAlteradas.length === 0 ? '<div class="rs-v">Nenhuma.</div>'
             : '<div class="rs-v">' + s.instalacoesAlteradas.map(function(i) { return esc(i.instalacao) + ' (' + i.dias + (i.dias === 1 ? ' dia' : ' dias') + ')'; }).join('; ') + '</div>';
@@ -7353,7 +7460,7 @@
       }
 
       function htmlRelatorio(r) {
-        return paginasRelatorio(r).map(function(h) { return '<div class="resumo-prev">' + h + '</div>'; }).join('');
+        return paginasRelatorio(r, true).map(function(h) { return '<div class="resumo-prev">' + h + '</div>'; }).join('');
       }
 
       function imprimirRelatorio() {
@@ -7684,7 +7791,13 @@
         add(itPar('9. Passagem de serviço:', textoPassagemLivro(d, textoPassagem)));
         if (d.passagemChecklist) textoChecklistLivro(d.passagemChecklist).forEach(function(l) { add(itPar('', l, { ind: 6 })); });
         var extrasPdf = extrasDoLivro(d);
-        extrasPdf.forEach(function(x, i) { add(itPar((10 + i) + '. ' + x.titulo + ':', textoExtra(x))); });
+        extrasPdf.forEach(function(x, i) {
+          if (x.tipo !== 'tabela') { add(itPar((10 + i) + '. ' + x.titulo + ':', textoExtra(x))); return; }
+          add(itPar((10 + i) + '. ' + x.titulo + ':', ''));
+          add(itTabela([4, 1, 1.2, 1], ['Item', 'Existente', 'Com alteração', 'Na falta'], linhasExtraTabela(x).map(function(l) {
+            return [l[0], { t: l[1], al: 'c' }, { t: l[2], al: 'c', fundo: l[2] !== '0' ? [255, 227, 184] : null }, { t: l[3], al: 'c', fundo: l[3] !== '0' ? [252, 214, 214] : null }];
+          })));
+        });
         var nItem = 10 + extrasPdf.length;
         if (d.anexos && d.anexos.length && livroItemLigado('anexos', d)) { add(itPar(nItem + '. Anexos:', d.anexos.map(function(a) { return a.nome; }).join('; ') + '.')); nItem++; }
 
@@ -10797,6 +10910,7 @@
             document.getElementById('senhaConfigCampo').value = '';
             fecharSenhaConfig();
             cfgEdicao = copiaProfunda(normalizarPares(r.config || CONFIG));
+            cfgMil = null; cfgMilBusca = ''; cfgMilSub = '';
             cfgSel = 0;
             renderizarConfig();
             document.getElementById('modalConfig').style.display = 'flex';
@@ -10808,7 +10922,7 @@
       function fecharConfig() {
         document.getElementById('modalConfig').style.display = 'none';
         senhaConfig = '';
-        cfgEdicao = null;
+        cfgEdicao = null; cfgMil = null;
         cfgJunta = null;
       }
 
@@ -11101,14 +11215,65 @@
         h += '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">playlist_add</span>Itens adicionais desta subunidade</div><div class="mini" style="margin-bottom:8px">Aparecem no formulário (etapa “Itens adicionais”), na tela do livro e no PDF, depois do item 9. Só valem para livros novos.</div>' +
           (lv.extras.length ? lv.extras.map(function(x, i) {
             return '<div class="cfg-card"><div class="cfg-lin"><div class="md-field" style="flex:1 1 100%"><input type="text" placeholder=" " maxlength="80" value="' + esc(x.titulo) + '" oninput="cfgExtraCampo(' + i + ', \'titulo\', this.value)"><label>Título do item</label></div></div>' +
-              '<div class="group-label">Tipo</div><div class="cfg-cores">' + [['texto', 'Texto livre'], ['simnao', 'Sim / Não + obs.'], ['lista', 'Lista de verificação']].map(function(t) { return '<button type="button" class="hist-chip' + (x.tipo === t[0] ? ' on' : '') + '" onclick="cfgExtraCampo(' + i + ', \'tipo\', \'' + t[0] + '\'); renderizarConfig()">' + t[1] + '</button>'; }).join('') + '</div>' +
+              '<div class="group-label">Tipo</div><div class="cfg-cores">' + [['texto', 'Texto livre'], ['simnao', 'Sim / Não + obs.'], ['lista', 'Lista de verificação'], ['tabela', 'Tabela de material']].map(function(t) { return '<button type="button" class="hist-chip' + (x.tipo === t[0] ? ' on' : '') + '" onclick="cfgExtraCampo(' + i + ', \'tipo\', \'' + t[0] + '\'); renderizarConfig()">' + t[1] + '</button>'; }).join('') + '</div>' +
               (x.tipo === 'simnao' ? '<div class="md-field"><input type="text" placeholder=" " maxlength="160" value="' + esc(x.pergunta) + '" oninput="cfgExtraCampo(' + i + ', \'pergunta\', this.value)"><label>Pergunta</label></div><div class="md-field"><input type="text" placeholder=" " maxlength="160" value="' + esc(x.textoSim) + '" oninput="cfgExtraCampo(' + i + ', \'textoSim\', this.value)"><label>Texto no livro quando “Sim”</label></div>' : '') +
-              (x.tipo === 'lista' ? '<div class="md-field"><input type="text" placeholder=" " maxlength="400" value="' + esc((x.opcoes || []).join(', ')) + '" oninput="cfgExtraCampo(' + i + ', \'opcoes\', this.value.split(\',\'))"><label>Opções, separadas por vírgula</label></div>' : '') +
+              ((x.tipo === 'lista' || x.tipo === 'tabela') ? '<div class="md-field"><input type="text" placeholder=" " maxlength="400" value="' + esc((x.opcoes || []).join(', ')) + '" oninput="cfgExtraCampo(' + i + ', \'opcoes\', this.value.split(\',\'))"><label>' + (x.tipo === 'tabela' ? 'Itens da tabela, separados por vírgula (* = tem existente)' : 'Opções, separadas por vírgula') + '</label></div>' : '') +
               '<label class="cfg-sw"><input type="checkbox" ' + (x.obrig ? 'checked ' : '') + 'onchange="cfgExtraCampo(' + i + ', \'obrig\', this.checked)"><span>Obrigatório preencher</span></label>' +
               '<div class="cfg-mv"><button type="button" class="icon-btn" aria-label="Subir" onclick="cfgListaMover(cfgLivro().extras, ' + i + ', -1)"><span class="icon">arrow_upward</span></button><button type="button" class="icon-btn" aria-label="Descer" onclick="cfgListaMover(cfgLivro().extras, ' + i + ', 1)"><span class="icon">arrow_downward</span></button><button type="button" class="icon-btn" aria-label="Remover item" onclick="cfgLivro().extras.splice(' + i + ', 1); renderizarConfig()"><span class="icon">delete</span></button></div></div>';
           }).join('') : '<div class="empty-hint">Nenhum item adicional.</div>') +
           '<button type="button" class="btn btn-tonal" onclick="cfgExtraAdd()"><span class="icon">add</span>Adicionar item ao livro</button></div>';
         return h;
+      }
+
+      // ---- Cadastro de militares (aba "Militares" da planilha) ----
+      var cfgMil = null, cfgMilBusca = '', cfgMilSub = '', GRADS_MIL = ['Sd EV', 'Sd EP', 'Cb', '3º Sgt', '2º Sgt', '1º Sgt', 'Sub Ten', 'Asp', '2º Ten', '1º Ten', 'Cap'];
+      function cfgMilGarantir() { if (!cfgMil) cfgMil = (militaresCadastro || []).map(function(m) { return { grad: m.grad, num: m.num, nome: m.nome, sub: m.sub, ativo: true }; }); return cfgMil; }
+      function cfgMilHtml() {
+        var esc = escaparHtml, lista = cfgMilGarantir(), t = normalizarTexto(cfgMilBusca);
+        var linhas = [];
+        lista.forEach(function(m, i) {
+          if (cfgMilSub && m.sub !== cfgMilSub) return;
+          if (t && normalizarTexto(m.grad + ' ' + m.num + ' ' + m.nome + ' ' + m.sub).indexOf(t) === -1) return;
+          linhas.push(i);
+        });
+        var mostrar = linhas.slice(0, 40);
+        var subs = subsTodas();
+        return mostrar.map(function(i) {
+          var m = lista[i];
+          var gs = GRADS_MIL.indexOf(m.grad) === -1 && m.grad ? GRADS_MIL.concat([m.grad]) : GRADS_MIL;
+          return '<div class="cfg-mil' + (m.ativo === false ? ' off' : '') + '"><div class="cfg-mil-l">' +
+            '<select aria-label="Graduação" onchange="cfgMilCampo(' + i + ', \'grad\', this.value)">' + gs.map(function(g) { return '<option' + (g === m.grad ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' +
+            '<input type="text" class="n" placeholder="Nº" aria-label="Número" value="' + esc(m.num) + '" maxlength="10" oninput="cfgMilCampo(' + i + ', \'num\', this.value)">' +
+            '<input type="text" class="nm" placeholder="Nome" aria-label="Nome" value="' + esc(m.nome) + '" maxlength="60" oninput="cfgMilCampo(' + i + ', \'nome\', this.value)"></div>' +
+            '<div class="cfg-mil-l"><select aria-label="Subunidade" onchange="cfgMilCampo(' + i + ', \'sub\', this.value)"><option value="">Sem subunidade</option>' + subs.map(function(n) { return '<option' + (n === m.sub ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' +
+            '<label class="cfg-mil-at"><input type="checkbox"' + (m.ativo !== false ? ' checked' : '') + ' onchange="cfgMilCampo(' + i + ', \'ativo\', this.checked); renderizarConfig()">Ativo</label>' +
+            '<button type="button" class="icon-btn" aria-label="Remover" onclick="cfgMil.splice(' + i + ', 1); renderizarConfig()"><span class="icon">delete</span></button></div></div>';
+        }).join('') + (linhas.length > 40 ? '<div class="mini">Mostrando 40 de ' + linhas.length + '. Use a busca para achar os demais.</div>' : '') + (!linhas.length ? '<div class="empty-hint">Nenhum militar encontrado.</div>' : '');
+      }
+      function cfgMilCampo(i, c, v) { cfgMil[i][c] = v; }
+      function cfgMilBuscar(v) { cfgMilBusca = v; document.getElementById('cfgMilLista').innerHTML = cfgMilHtml(); }
+      function cfgMilFiltroSub(v) { cfgMilSub = v; renderizarConfig(); }
+      function cfgMilAdd() { cfgMilGarantir().unshift({ grad: 'Sd EV', num: '', nome: '', sub: cfgMilSub || '', ativo: true }); cfgMilBusca = ''; renderizarConfig(); }
+      function cfgMilitaresHtml() {
+        var esc = escaparHtml, lista = cfgMilGarantir(), ativos = lista.filter(function(m) { return m.ativo !== false; }).length;
+        return '<div class="cfg-sec"><div class="cfg-tit"><span class="icon">groups</span>Cadastro de militares</div>' +
+          '<div class="mini" style="margin-bottom:8px">Usado no preenchimento automático dos nomes. ' + ativos + ' ativos de ' + lista.length + '. Valem para todas as subunidades; estas alterações têm botão próprio de salvar.</div>' +
+          '<div class="hist-busca"><span class="icon">search</span><input type="text" id="cfgMilBusca" placeholder="Buscar militar" value="' + esc(cfgMilBusca) + '" oninput="cfgMilBuscar(this.value)" autocomplete="off"></div>' +
+          '<div class="hist-chips"><button type="button" class="hist-chip' + (!cfgMilSub ? ' on' : '') + '" onclick="cfgMilFiltroSub(\'\')">Todas</button>' + subsTodas().map(function(n) { return '<button type="button" class="hist-chip' + (cfgMilSub === n ? ' on' : '') + '" onclick="cfgMilFiltroSub(\'' + esc(n).split("'").join('') + '\')">' + esc(n) + '</button>'; }).join('') + '</div>' +
+          '<div id="cfgMilLista">' + cfgMilHtml() + '</div>' +
+          '<div class="cfg-barra"><button type="button" class="btn btn-tonal" onclick="cfgMilAdd()"><span class="icon">person_add</span>Militar</button><button type="button" class="btn btn-filled" id="btnSalvarMil" onclick="salvarMilitaresCfg()"><span class="icon">save</span>Salvar militares</button></div></div>';
+      }
+      function salvarMilitaresCfg() {
+        var b = document.getElementById('btnSalvarMil'); b.disabled = true; cfgStatus('Salvando militares...', true);
+        google.script.run
+          .withSuccessHandler(function(r) {
+            b.disabled = false;
+            if (!r || !r.sucesso) { cfgStatus((r && r.mensagem) || 'Não foi possível salvar.', false); return; }
+            militaresCadastro = cfgMil.filter(function(m) { return m.ativo !== false && String(m.nome || '').trim(); }).map(function(m) { return { grad: m.grad, num: m.num, nome: m.nome, sub: m.sub }; });
+            cfgStatus(r.mensagem, true);
+          })
+          .withFailureHandler(function(e) { b.disabled = false; cfgStatus('Erro: ' + (e && e.message ? e.message : e), false); })
+          .salvarMilitares(cfgMil, senhaConfig, MODO);
       }
 
       function cfgRegrasHtml() {
@@ -11168,9 +11333,9 @@
           '<button type="button" class="btn btn-tonal" onclick="cfgMoverSub(-1)"><span class="icon">arrow_back</span>Subir na ordem</button><button type="button" class="btn btn-tonal" onclick="cfgMoverSub(1)"><span class="icon">arrow_forward</span>Descer na ordem</button>' +
           '<button type="button" class="btn btn-tonal" onclick="cfgDuplicarSub()"><span class="icon">content_copy</span>Duplicar</button><button type="button" class="btn btn-tonal" onclick="cfgRemoverSub()"><span class="icon">delete</span>Remover</button>' +
           '<button type="button" class="btn btn-filled" onclick="cfgAbrirJuntar()"><span class="icon">merge</span>Criar par com outra subunidade</button></div>' + (s.par ? '<div class="cfg-card"><b>Par: ' + esc((s.componentes || []).join(' + ')) + '</b><div class="mini">Aparece no formulário como opção "' + esc((s.componentes || []).join(' + ')) + '" (um livro só). Pode editar postos, instalações e checklist do par aqui.</div></div>' : '') + '</div>';
-        var abas = [['sub', 'Subunidade'], ['postos', 'Postos'], ['material', 'Material'], ['livro', 'Livro'], ['regras', 'Regras']];
+        var abas = [['sub', 'Subunidade'], ['postos', 'Postos'], ['material', 'Material'], ['livro', 'Livro'], ['militares', 'Militares'], ['regras', 'Regras']];
         var barra = '<div class="cfg-abas">' + abas.map(function(x) { return '<button type="button" class="cfg-aba' + (cfgAba === x[0] ? ' on' : '') + '" onclick="cfgAba = \'' + x[0] + '\'; renderizarConfig()">' + x[1] + '</button>'; }).join('') + '</div>';
-        var corpo = cfgAba === 'postos' ? secPostos : cfgAba === 'material' ? secInst + secFaxina : cfgAba === 'livro' ? cfgLivroHtml(s, secCheck) : cfgAba === 'regras' ? cfgRegrasHtml() : secIdent + secSub;
+        var corpo = cfgAba === 'postos' ? secPostos : cfgAba === 'material' ? secInst + secFaxina : cfgAba === 'livro' ? cfgLivroHtml(s, secCheck) : cfgAba === 'regras' ? cfgRegrasHtml() : cfgAba === 'militares' ? cfgMilitaresHtml() : secIdent + secSub;
         h += barra + corpo;
         var alvo = document.getElementById('conteudoConfig');
         var rolagem = alvo.scrollTop;
