@@ -665,6 +665,12 @@
   .doc-acoes { display: flex; gap: 0; margin-left: auto; flex: none; }
   .doc-acoes .icon-btn { color: var(--md-primary); }
   .doc-acoes .icon-btn:disabled { opacity: .38; }
+  .doc-cab { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; font: 500 14px/20px var(--md-font); color: var(--md-on-surface); }
+  .doc-cab .icon { color: var(--md-primary); font-size: 20px; }
+  .doc-cont { margin-left: auto; font: 400 12px/16px var(--md-font); color: var(--md-on-surface-variant); }
+  .doc-item .doc-acoes { flex: 1 1 100%; justify-content: flex-end; border-top: 1px solid var(--md-outline-variant); margin-top: 4px; padding-top: 4px; }
+  .doc-item { transition: background .15s; } .doc-item:hover { background: var(--md-surface-container-low); }
+  .cfg-sec, .cfg-card, .ficha-card, .doc-item { --field-bg: var(--md-surface-container-lowest); }
   .doc-status { font: 500 14px/20px var(--md-font); letter-spacing: .25px; margin: 0 0 8px; }
   .doc-status:empty { display: none; }
   .doc-status.erro-doc { color: var(--md-error); }
@@ -767,16 +773,25 @@
   /* ===== Histórico de livros (lista agrupada) ===== */
   .hist-busca { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; margin: 0 0 8px; border-radius: 28px; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
   .hist-busca input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: 400 16px/24px var(--md-font); color: var(--md-on-surface); padding: 0; }
-  .hist-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
-  .hist-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--md-outline); background: transparent; color: var(--md-on-surface-variant); font: 500 13px/20px var(--md-font); cursor: pointer; }
+  .hist-filtros { padding: 10px 12px 8px; margin: 0 0 8px; border-radius: 16px; background: var(--md-surface-container); border: 1px solid var(--md-outline-variant); }
+  .hist-chips { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+  .hist-chips::-webkit-scrollbar { display: none; }
+  .hist-chips-in { display: inline-flex; gap: 8px; }
+  .hist-sep { flex: none; width: 1px; height: 20px; background: var(--md-outline-variant); margin: 0 2px; }
+  .hist-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--md-outline); background: transparent; color: var(--md-on-surface-variant); font: 500 13px/20px var(--md-font); cursor: pointer; white-space: nowrap; }
   .hist-chip .icon { font-size: 16px; }
   .hist-chip.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
-  .hist-agrup { display: flex; align-items: center; gap: 0; margin: 0 0 10px; flex-wrap: wrap; }
-  .hist-agrup-rot { font: 500 12px/16px var(--md-font); color: var(--md-on-surface-variant); margin-right: 10px; }
+  .hist-linha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding-top: 8px; border-top: 1px solid var(--md-outline-variant); }
+  .hist-agrup { display: flex; align-items: center; gap: 0; margin: 0; }
+  .hist-agrup-ic { font-size: 18px; color: var(--md-on-surface-variant); margin-right: 8px; }
   .hist-seg { height: 32px; padding: 0 12px; border: 1px solid var(--md-outline); background: transparent; color: var(--md-on-surface-variant); font: 500 13px/20px var(--md-font); cursor: pointer; margin-left: -1px; }
-  .hist-agrup-rot + .hist-seg { margin-left: 0; border-radius: 16px 0 0 16px; }
+  .hist-agrup-ic + .hist-seg { margin-left: 0; border-radius: 16px 0 0 16px; }
   .hist-seg:last-child { border-radius: 0 16px 16px 0; }
   .hist-seg.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  .hist-exp { display: flex; gap: 8px; }
+  .hist-exp .btn { height: 32px; padding: 0 14px 0 10px; font-size: 13px; }
+  .hist-exp .btn .icon { font-size: 16px; }
+  .hist-cont { flex: none; margin-top: 6px; font-size: 12px; }
   .hist-lista { margin-top: 4px; }
   .hist-grupo { position: sticky; top: -1px; z-index: 5; margin: 8px 0 0; padding: 6px 8px; background: var(--md-surface-container); font: 700 12px/16px var(--md-font); letter-spacing: .5px; color: var(--md-on-surface-variant); }
   .hist-row { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--md-outline-variant); }
@@ -832,7 +847,7 @@
   .ficha-tit { display: flex; align-items: center; gap: 8px; font: 500 15px/22px var(--md-font); }
   .ficha-sub { font: 400 12px/16px var(--md-font); color: var(--md-on-surface-variant); margin: 4px 0 10px; }
   .ficha-acoes { display: flex; gap: 8px; margin-top: 4px; }
-  .ficha-acoes .btn { flex: 1; justify-content: center; }
+  .ficha-acoes .btn { flex: 1; justify-content: center; white-space: nowrap; padding: 0 10px; gap: 6px; }
 
   /* ===== Copiar dados do livro anterior ===== */
   .link-copiar { display: none; justify-content: flex-end; margin-top: 8px; }
@@ -2049,23 +2064,27 @@
         <div class="modal-body">
           <div class="abas-slot" data-grupo="livros" data-aba="livros"></div>
           <div class="hist-busca"><span class="icon">search</span><input type="text" id="filtroBusca" oninput="aplicarFiltrosHistorico()" placeholder="Buscar por data, nome ou subunidade" autocomplete="off" aria-label="Buscar livros"></div>
-          <div class="hist-chips" id="chipsSub" role="group" aria-label="Subunidade"></div>
-          <div class="hist-chips" role="group" aria-label="Filtros rápidos">
-            <button type="button" class="hist-chip" id="chipUlt7" aria-pressed="false" onclick="alternarFiltroHistorico('ult7')"><span class="icon">calendar_month</span>Últimos 7 dias</button>
-            <button type="button" class="hist-chip" id="chipAlt" aria-pressed="false" onclick="alternarFiltroHistorico('soAlt')"><span class="icon">edit</span>Só alterados</button>
-          </div>
-          <div class="hist-agrup" role="group" aria-label="Agrupar por">
-            <span class="hist-agrup-rot">Agrupar por</span>
-            <button type="button" class="hist-seg on" data-agrup="dia" onclick="definirAgrupamento('dia')">Dia</button>
-            <button type="button" class="hist-seg" data-agrup="semana" onclick="definirAgrupamento('semana')">Semana</button>
-            <button type="button" class="hist-seg" data-agrup="mes" onclick="definirAgrupamento('mes')">Mês</button>
-            <button type="button" class="hist-seg" data-agrup="sub" onclick="definirAgrupamento('sub')">Subunidade</button>
-          </div>
-
-          <div class="export-bar">
-            <span id="contagemExport" class="export-info"></span>
-            <button type="button" class="btn btn-tonal" onclick="exportarCsv()"><span class="icon">table_view</span>Planilha (CSV)</button>
-            <button type="button" class="btn btn-tonal" onclick="exportarPdfLote()"><span class="icon">picture_as_pdf</span>PDF do período</button>
+          <div class="hist-filtros">
+            <div class="hist-chips" role="group" aria-label="Filtros">
+              <span id="chipsSub" class="hist-chips-in" role="group" aria-label="Subunidade"></span>
+              <span class="hist-sep" aria-hidden="true"></span>
+              <button type="button" class="hist-chip" id="chipUlt7" aria-pressed="false" onclick="alternarFiltroHistorico('ult7')"><span class="icon">calendar_month</span>7 dias</button>
+              <button type="button" class="hist-chip" id="chipAlt" aria-pressed="false" onclick="alternarFiltroHistorico('soAlt')"><span class="icon">edit</span>Alterados</button>
+            </div>
+            <div class="hist-linha">
+              <div class="hist-agrup" role="group" aria-label="Agrupar por">
+                <span class="icon hist-agrup-ic" title="Agrupar por" aria-hidden="true">view_agenda</span>
+                <button type="button" class="hist-seg on" data-agrup="dia" onclick="definirAgrupamento('dia')">Dia</button>
+                <button type="button" class="hist-seg" data-agrup="semana" onclick="definirAgrupamento('semana')">Semana</button>
+                <button type="button" class="hist-seg" data-agrup="mes" onclick="definirAgrupamento('mes')">Mês</button>
+                <button type="button" class="hist-seg" data-agrup="sub" onclick="definirAgrupamento('sub')">Subunidade</button>
+              </div>
+              <div class="hist-exp">
+                <button type="button" class="btn btn-tonal" onclick="exportarCsv()" title="Exportar planilha (CSV)"><span class="icon">table_view</span>CSV</button>
+                <button type="button" class="btn btn-tonal" onclick="exportarPdfLote()" title="Baixar PDF do período"><span class="icon">picture_as_pdf</span>PDF</button>
+              </div>
+            </div>
+            <div id="contagemExport" class="export-info hist-cont"></div>
           </div>
 
           <div id="listaHistorico" class="hist-lista"><div class="hist-vazio">Carregando histórico de livros...</div></div>
@@ -2108,7 +2127,6 @@
         </div>
         <div class="modal-body">
           <div class="abas-slot" data-grupo="livros" data-aba="docs"></div>
-          <p class="modal-intro">PDFs da pasta de documentos do serviço no Google Drive. Imprima, compartilhe ou baixe cada documento.</p>
           <div class="ficha-card">
             <div class="ficha-tit"><span class="icon">fact_check</span>Ficha de conferência do material carga</div>
             <div class="ficha-sub">Para conferir e preencher à mão. Já vem com a última contagem registrada de cada subunidade.</div>
@@ -2120,10 +2138,8 @@
             </div>
             <div id="fichaStatus" class="doc-status" role="status"></div>
           </div>
-          <div class="md-field">
-            <input type="text" id="filtroDocumentos" placeholder=" " oninput="renderizarDocumentos()">
-            <label for="filtroDocumentos">Buscar pelo nome</label>
-          </div>
+          <div class="doc-cab"><span class="icon">folder_open</span><b>PDFs na pasta do Drive</b><span id="contagemDocs" class="doc-cont"></span></div>
+          <div class="hist-busca"><span class="icon">search</span><input type="text" id="filtroDocumentos" oninput="renderizarDocumentos()" placeholder="Buscar pelo nome" autocomplete="off" aria-label="Buscar documentos"></div>
           <div id="docStatus" class="doc-status" role="status"></div>
           <div id="listaDocumentos"></div>
         </div>
@@ -2671,9 +2687,9 @@
           <h3 id="tituloExcluir" class="excluir-titulo">Excluir este livro?</h3>
           <div id="excluirResumo" class="excluir-resumo"></div>
           <div class="excluir-aviso"><b>Não há como voltar atrás.</b> O livro, o PDF e os anexos serão removidos e não poderão ser recuperados.</div>
-          <div class="excluir-resumo" style="margin-top:12px;">Para confirmar, digite o código: <b id="codigoExcluirTxt"></b></div>
+          <div class="excluir-resumo" style="margin:14px 0 22px; text-align:center;">Para confirmar, digite o código:<div id="codigoExcluirTxt" style="font:700 26px/34px var(--md-font); letter-spacing:3px; margin-top:4px;"></div></div>
           <div class="md-field">
-            <input type="text" id="senhaExcluir" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="7" oninput="atualizarBotaoExcluir()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmarExclusao(); }">
+            <input type="text" id="senhaExcluir" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="7" oninput="this.value = normalizaCodigoExclusao(this.value); atualizarBotaoExcluir()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmarExclusao(); }">
             <label for="senhaExcluir">Código de confirmação</label>
           </div>
           <label class="excluir-check"><input type="checkbox" id="checkExcluir" onchange="atualizarBotaoExcluir()"><span>Entendo que a exclusão é definitiva e não pode ser desfeita.</span></label>
@@ -6411,6 +6427,8 @@
           html = '<p class="empty-hint">Nenhum documento corresponde à busca.</p>';
         }
         lista.innerHTML = html;
+        var ct = document.getElementById('contagemDocs');
+        if (ct) ct.textContent = cacheDocumentos.length ? (termo ? total + ' de ' + cacheDocumentos.length : cacheDocumentos.length) + (cacheDocumentos.length === 1 ? ' arquivo' : ' arquivos') : '';
       }
 
       // Busca o PDF no Drive (via servidor) e guarda em memória; chama aoPronto(blob)
@@ -10971,10 +10989,10 @@
 
       function cfgTurnosHtml(p, i) {
         var esc = escaparHtml, t = p.turnos || [];
-        return '<div class="mini" style="margin:6px 0 2px">Horários dos turnos (aparecem no livro e no PDF)</div><div class="cfg-turnos">' +
+        return '<div class="mini" style="margin:6px 0 2px">Horário de cada turno do plantão (opcional)</div><div class="cfg-turnos">' +
           t.map(function(x, k) { return '<div class="md-field"><input type="text" placeholder=" " maxlength="20" value="' + esc(x) + '" oninput="cfgSub().postos[' + i + '].turnos[' + k + '] = this.value"><label>' + (k + 1) + 'º turno</label></div>'; }).join('') +
           (t.length < 4 ? '<button type="button" class="btn btn-tonal" onclick="var q = cfgSub().postos[' + i + ']; q.turnos = q.turnos || []; q.turnos.push(\'\'); renderizarConfig()"><span class="icon">add</span>Turno</button>' : '') +
-          (t.length ? '<button type="button" class="btn btn-tonal" onclick="cfgSub().postos[' + i + '].turnos.pop(); renderizarConfig()"><span class="icon">remove</span></button>' : '') + '</div>';
+          (t.length ? '<button type="button" class="btn btn-tonal" title="Remover o último turno" onclick="cfgSub().postos[' + i + '].turnos.pop(); renderizarConfig()"><span class="icon">remove</span></button>' : '') + '</div><div class="mini">Ex.: 18:00–22:00. Aparece no livro e no PDF, ao lado dos militares de cada turno.</div>';
       }
 
       function cfgLivro() { var s = cfgSub(); s.livro = s.livro || { off: [], extras: [], textos: {} }; s.livro.off = s.livro.off || []; s.livro.extras = s.livro.extras || []; s.livro.textos = s.livro.textos || {}; return s.livro; }
