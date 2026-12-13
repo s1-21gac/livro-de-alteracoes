@@ -2650,9 +2650,10 @@
           <h3 id="tituloExcluir" class="excluir-titulo">Excluir este livro?</h3>
           <div id="excluirResumo" class="excluir-resumo"></div>
           <div class="excluir-aviso"><b>Não há como voltar atrás.</b> O livro, o PDF e os anexos serão removidos e não poderão ser recuperados.</div>
+          <div class="excluir-resumo" style="margin-top:12px;">Para confirmar, digite o código: <b id="codigoExcluirTxt"></b></div>
           <div class="md-field">
-            <input type="password" id="senhaExcluir" placeholder=" " autocomplete="off" oninput="atualizarBotaoExcluir()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmarExclusao(); }">
-            <label for="senhaExcluir">Senha de exclusão</label>
+            <input type="text" id="senhaExcluir" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="7" oninput="atualizarBotaoExcluir()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmarExclusao(); }">
+            <label for="senhaExcluir">Código de confirmação</label>
           </div>
           <label class="excluir-check"><input type="checkbox" id="checkExcluir" onchange="atualizarBotaoExcluir()"><span>Entendo que a exclusão é definitiva e não pode ser desfeita.</span></label>
           <div id="excluirStatus" class="doc-status erro-doc"></div>
@@ -5574,9 +5575,22 @@
       }
 
       // ===================== EXCLUIR LIVRO =====================
+      // Código de confirmação numérico (XXX-XXX), novo a cada vez que a janela abre
+      var codigoExclusaoAtual = '';
+      function novoCodigoExclusao() {
+        var n = String(Math.floor(Math.random() * 900000) + 100000);
+        return n.substring(0, 3) + '-' + n.substring(3);
+      }
+      function normalizaCodigoExclusao(t) {
+        var n = String(t || '').replace(/\D/g, '');
+        return n.length === 6 ? n.substring(0, 3) + '-' + n.substring(3) : n;
+      }
+
       function abrirExclusao() {
         if (!livroEmVisualizacao || !livroEmVisualizacao.dadosJson) return;
         var d = livroEmVisualizacao.dadosJson;
+        codigoExclusaoAtual = novoCodigoExclusao();
+        document.getElementById('codigoExcluirTxt').innerText = codigoExclusaoAtual;
         document.getElementById('excluirResumo').innerHTML = '<b>' + escaparHtml(d.subunidade || '') + ' · ' + escaparHtml(tituloCurtoServico(d)) + '</b><br>Cb Dia ' + escaparHtml(d.caboEntrante || livroEmVisualizacao.cbDia || '-') + ' · Sgt Dia ' + escaparHtml((d.pessoalServico && d.pessoalServico.sgtDia) || livroEmVisualizacao.sgtDia || '-');
         document.getElementById('senhaExcluir').value = '';
         document.getElementById('checkExcluir').checked = false;
@@ -5592,7 +5606,8 @@
       }
 
       function atualizarBotaoExcluir() {
-        var pronto = document.getElementById('senhaExcluir').value.length > 0 && document.getElementById('checkExcluir').checked;
+        var d = livroEmVisualizacao && livroEmVisualizacao.dadosJson;
+        var pronto = !!d && normalizaCodigoExclusao(document.getElementById('senhaExcluir').value) === codigoExclusaoAtual && document.getElementById('checkExcluir').checked;
         document.getElementById('btnConfirmarExcluir').disabled = !pronto;
       }
 
@@ -5623,7 +5638,7 @@
             status.innerText = 'Erro: ' + (erro && erro.message ? erro.message : erro);
             atualizarBotaoExcluir();
           })
-          .excluirLivroServico({ registro: livro.data, subunidade: d.subunidade || livro.subunidade, dataServicoText: d.dataServicoText || livro.dataServico, senha: document.getElementById('senhaExcluir').value }, MODO);
+          .excluirLivroServico({ registro: livro.data, subunidade: d.subunidade || livro.subunidade, dataServicoText: d.dataServicoText || livro.dataServico, codigo: normalizaCodigoExclusao(document.getElementById('senhaExcluir').value), codigoEsperado: codigoExclusaoAtual }, MODO);
       }
 
       function visualizarLivroHtml(index) {
