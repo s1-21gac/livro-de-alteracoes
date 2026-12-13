@@ -1489,7 +1489,7 @@
   .tl-visto div div { font-size: 13px; line-height: 18px; }
   .tl-sel { width: 44px; height: 44px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); display: grid; place-items: center; font: 700 22px/1 var(--md-font); flex: none; }
   .tl-aviso { background: #FFE9C7; color: #6b4400; border-radius: 12px; padding: 10px 14px; font: 500 13px/18px var(--md-font); }
-  .tl-posto { border-top: 1px solid var(--md-outline-variant); padding: 8px 0 4px; margin-top: 6px; }
+  .tl-posto { padding: 6px 0 2px; }
   .tl-pn { font: 500 13px/18px var(--md-font); }
   .tl-mils { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
   .tl-mil { background: var(--md-surface-container); border-radius: 8px; padding: 2px 8px; font-size: 12.5px; }
@@ -2007,7 +2007,7 @@
         <div id="blocoRascunhoServidor" style="display:none;">
           <div class="rasc-dica" id="rascDica">Dados que chegam ao longo do serviço? Salve agora e finalize no término.</div>
           <div class="rasc-sec"><button type="button" id="btnRascunhoServidor" onclick="salvarRascunhoNoServidor()"><span class="icon">edit_note</span><span id="rascRotulo">Salvar rascunho e finalizar ao término do serviço</span></button></div>
-          <div class="rasc-sec rasc-sec-exp"><button type="button" id="btnExportarRascunho" onclick="exportarRascunhoForm()"><span class="icon">picture_as_pdf</span>Exportar rascunho (PDF / visualização)</button></div>
+          <div class="rasc-sec rasc-sec-exp"><button type="button" id="btnExportarRascunho" onclick="exportarRascunhoForm()"><span class="icon">picture_as_pdf</span>Exportar rascunho</button></div>
         </div>
         <nav class="step-nav" aria-label="Navegação entre etapas">
           <div id="navAviso" class="nav-aviso" style="display:none;" role="status"></div>
@@ -2070,7 +2070,7 @@
           <button type="button" id="btnLinkLivro" class="vbar-act" onclick="copiarLinkLivro()" title="Copiar o link direto para este livro"><span class="icon">link</span>Link</button>
           <button type="button" id="btnEditarLivro" class="vbar-act" style="display:none;" onclick="abrirConfirmacaoEdicao()" title="Editar livro (pede um código de confirmação)"><span class="icon">edit</span>Editar</button>
           <button type="button" id="btnPdfSalvo" class="vbar-act" title="Baixar o PDF da parte"><span class="icon">cloud_download</span>Baixar PDF</button>
-          <button type="button" class="vbar-act" onclick="imprimirModalVisualizator()" title="Imprimir / salvar PDF"><span class="icon">print</span>Imprimir</button>
+          <button type="button" class="vbar-act" id="btnImprimirLivro" onclick="imprimirModalVisualizator()" title="Imprimir / salvar PDF"><span class="icon">print</span>Imprimir</button>
           <button type="button" id="btnWhatsLivro" class="vbar-act" title="Encaminhar pelo WhatsApp" onclick="compartilharLivroWhatsApp(livroEmVisualizacao ? cacheLivrosAnteriores.indexOf(livroEmVisualizacao) : -1)"><span class="icon">chat</span>WhatsApp</button>
         </div>
       </div>
@@ -3401,7 +3401,7 @@
           '<div class="rasc-prog"><i style="width:' + pct + '%"></i></div>' +
           '<div class="rasc-b-ac"><span class="rasc-u">Parou na etapa ' + n + ' de ' + total + '</span>' +
             '<button type="button" class="btn btn-filled rasc-cont" onclick="continuarRascunhoServidor(\'' + chave + '\')">Continuar</button></div>' +
-          '<div class="rasc-exp-l"><button type="button" onclick="exportarRascunhoSalvo(\'' + chave + '\')"><span class="icon">picture_as_pdf</span>Exportar PDF / visualização</button></div>' +
+          '<div class="rasc-exp-l"><button type="button" onclick="exportarRascunhoSalvo(\'' + chave + '\')"><span class="icon">picture_as_pdf</span>Ver rascunho</button></div>' +
           '</div>';
       }
 
@@ -3529,7 +3529,7 @@
         fotosPendentes = Promise.resolve();
         preencherTopoVisualizador(dados, livro);
         livroEmVisualizacao = livro;
-        ['btnEditarLivro', 'btnMaisLivro', 'btnLinkLivro', 'btnWhatsLivro'].forEach(function(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
+        ['btnEditarLivro', 'btnMaisLivro', 'btnLinkLivro', 'btnWhatsLivro', 'btnImprimirLivro'].forEach(function(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
         var btnPdf = document.getElementById('btnPdfSalvo');
         btnPdf.style.display = ''; btnPdf.onclick = function() { baixarPdfLivro(); };
         fecharListaRascunhos();
@@ -5429,6 +5429,7 @@
         if (ps.semPlantao || !postos.length) {
           g2 += '<div class="tl-tx tl-fraco">Sem plantão.</div>';
         } else {
+          g2 += '<div class="tl-rot">Plantão</div>';
           postos.forEach(function(posto) {
             var mils = (ps.plantoes && ps.plantoes[posto]) || [];
             var nome = posto.replace(/^Plantão (ao|à|aos|às|do|da|de) /i, '').replace(/^Plantão /i, '');
@@ -5639,7 +5640,7 @@
         preencherTopoVisualizador(d, livro);
         livroEmVisualizacao = livro;
         document.getElementById('btnEditarLivro').style.display = '';
-        ['btnMaisLivro', 'btnLinkLivro', 'btnWhatsLivro'].forEach(function(id) { var el = document.getElementById(id); if (el) el.style.display = ''; });
+        ['btnMaisLivro', 'btnLinkLivro', 'btnWhatsLivro', 'btnImprimirLivro'].forEach(function(id) { var el = document.getElementById(id); if (el) el.style.display = ''; });
         var btnPdf = document.getElementById('btnPdfSalvo');
         btnPdf.style.display = ''; btnPdf.onclick = function() { baixarPdfLivro(); };
         document.getElementById('modalVisualizator').style.display = 'flex';
