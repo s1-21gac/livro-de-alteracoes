@@ -1531,7 +1531,7 @@
   var q = new URLSearchParams(location.search);
   var treino = q.get('modo') === 'treino';
   var pr = {};
-  ['livro', 'sub', 'inst'].forEach(function (k) { if (q.get(k)) pr[k] = String(q.get(k)).substring(0, 60); });
+  ['livro', 'sub', 'inst', 'visto'].forEach(function (k) { if (q.get(k)) pr[k] = String(q.get(k)).substring(0, 60); });
   var base = location.origin + location.pathname;
   var b = document.body;
   b.setAttribute('data-treino', treino ? 'true' : 'false');
@@ -9925,7 +9925,7 @@
       }
 
       function textoWhatsVisto(x) {
-        return '*Visto do Sargento de Dia*\nParte de Serviço - Cabo de Dia - ' + x.sub + '\n' + x.servico + '\nCb Dia: ' + x.cb + '\n\nConfira o livro e dê o visto (ou devolva para correção) neste link:\n' + linkVisto(x.token);
+        return '*Visto do Sargento de Dia*\nParte de Serviço do Cabo de Dia da ' + x.sub + '\n' + x.servico + '\nCb Dia: ' + x.cb + '\n\nO Sgt Dia pode conferir o livro e registrar sua ciência (ou devolver para correção) neste link:\n' + linkVisto(x.token);
       }
 
       function renderizarCartaoVistos() {
