@@ -10813,7 +10813,7 @@
         return '*Visto do Sargento de Dia*\nParte de Serviço do Cabo de Dia da ' + x.sub + '\n' + x.servico + '\nCb Dia: ' + x.cb + '\n\nO Sgt Dia pode conferir o livro e registrar sua ciência (ou devolver para correção) neste link:\n' + linkVisto(x.token);
       }
 
-      var cartaoVistosAberto = true;
+      var cartaoVistosAberto = false;
       function renderizarCartaoVistos() {
         var el = document.getElementById('cartaoVistos');
         if (!el) return;
@@ -10831,15 +10831,29 @@
             : x.status === 'aprovado' ? 'Ciência de <b>' + esc(x.sgt) + '</b> em ' + esc(x.em) + '. Livro registrado.'
             : 'Ninguém deu o visto a tempo. Corrija se preciso e reenvie.';
           var acoes = x.status === 'pendente'
-            ? '<button type="button" onclick="copiarLinkVisto(\'' + t + '\')"><span class="icon">link</span>Copiar link</button><button type="button" onclick="whatsVisto(\'' + t + '\')"><span class="icon">chat</span>WhatsApp</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">close</span>Cancelar envio</button>'
+            ? '<button type="button" onclick="verLivroVisto(\'' + t + '\')"><span class="icon">visibility</span>Ver livro</button><button type="button" onclick="copiarLinkVisto(\'' + t + '\')"><span class="icon">link</span>Copiar link</button><button type="button" onclick="whatsVisto(\'' + t + '\')"><span class="icon">chat</span>WhatsApp</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">close</span>Cancelar envio</button>'
             : x.status === 'aprovado'
               ? '<button type="button" onclick="abrirLivroPorChave(\'' + esc(x.sub) + '\', \'' + esc(x.iso) + '\')"><span class="icon">visibility</span>Ver livro</button>'
-              : '<button type="button" onclick="corrigirVisto(\'' + t + '\')"><span class="icon">edit</span>Corrigir e reenviar</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">delete</span>Descartar</button>';
+              : '<button type="button" onclick="verLivroVisto(\'' + t + '\')"><span class="icon">visibility</span>Ver livro</button><button type="button" onclick="corrigirVisto(\'' + t + '\')"><span class="icon">edit</span>Corrigir e reenviar</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">delete</span>Descartar</button>';
           h += '<div class="vt-it"><div class="vt-l1"><span class="hist-sub ' + classeSub(x.sub) + '">' + esc(x.sub) + '</span><span class="vt-dt">' + esc(titulo) + '</span><span class="vt-pill ' + pill[1] + '">' + pill[0] + '</span></div>' +
             '<div class="vt-u">' + linha + '</div><div class="vt-ac">' + acoes + '</div></div>';
         });
         el.innerHTML = h;
         el.style.display = 'block';
+      }
+
+      // Mostra o livro que está aguardando o visto (ainda não registrado), sem editar nem gerar PDF
+      function verLivroVisto(token) {
+        chamarServidor('obterLivroParaVisto', [token, MODO]).then(function(r) {
+          if (!r || !r.sucesso) { alert((r && r.mensagem) || 'Não foi possível abrir o livro.'); return; }
+          var d = r.dados, livro = { data: d.dataHoraRegistro, dadosJson: d, subunidade: d.subunidade, aguardandoVisto: true };
+          mostrarTelaLivro('#conteudoLivroHtml', livro);
+          fotosPendentes = Promise.resolve();
+          preencherTopoVisualizador(d, livro);
+          livroEmVisualizacao = livro;
+          ['btnEditarLivro', 'btnMaisLivro', 'btnLinkLivro', 'btnWhatsLivro', 'btnImprimirLivro', 'btnPdfSalvo'].forEach(function(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
+          document.getElementById('modalVisualizator').style.display = 'flex';
+        });
       }
 
       function copiarTextoVisto(texto, aviso) {
