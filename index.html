@@ -1695,6 +1695,10 @@
 .pun-pn .pun-sai{background:#fff4d6;color:#7a4f00;border:1px solid #e8c25a}
 .pun-pn .pun-rest{background:var(--md-surface-container-high,#e5e5e5);color:var(--md-on-surface,#222)}
 </style>
+<style>
+.vt-t .rasc-cont-n{margin-left:0}
+.vt-t .rasc-ex{margin-left:auto}
+</style>
 
   </head>
   <body>
@@ -5616,6 +5620,9 @@
                   msgDiv.innerText = textoBase + (ok ? ' PDF da parte salvo no Drive.' : ' Não foi possível guardar o PDF no Drive (' + (motivo || 'erro') + '); gere pelo histórico.');
                 });
               } else {
+                rascunhosServidor = rascunhosServidor.filter(function(x) { return x.chave !== dados.subunidade + '|' + (dados.dataServicoISO || ''); });
+                renderizarCartaoRascunhos();
+                carregarRascunhosServidor();
                 carregarVistos();
                 abrirModalVistoEnviado(resposta.token, dados, resposta.expiraEm);
               }
@@ -10806,14 +10813,16 @@
         return '*Visto do Sargento de Dia*\nParte de Serviço do Cabo de Dia da ' + x.sub + '\n' + x.servico + '\nCb Dia: ' + x.cb + '\n\nO Sgt Dia pode conferir o livro e registrar sua ciência (ou devolver para correção) neste link:\n' + linkVisto(x.token);
       }
 
+      var cartaoVistosAberto = true;
       function renderizarCartaoVistos() {
         var el = document.getElementById('cartaoVistos');
         if (!el) return;
         var lista = vistosLista.filter(function(x) { return x.status !== 'aprovado'; });
         if (!lista.length || modoEdicao) { el.style.display = 'none'; el.innerHTML = ''; return; }
         var esc = escaparHtml;
-        var h = '<div class="vt-t"><span class="icon">fact_check</span>Visto do Sgt Dia<span class="rasc-cont-n">' + lista.length + '</span></div>';
-        lista.forEach(function(x) {
+        var h = '<div class="vt-t"><span class="icon">fact_check</span>Visto do Sgt Dia<span class="rasc-cont-n">' + lista.length + '</span>' +
+          '<button type="button" class="rasc-ex" onclick="cartaoVistosAberto = !cartaoVistosAberto; renderizarCartaoVistos()"><span class="icon">' + (cartaoVistosAberto ? 'expand_less' : 'expand_more') + '</span>' + (cartaoVistosAberto ? 'Ocultar' : 'Ver') + '</button></div>';
+        (cartaoVistosAberto ? lista : []).forEach(function(x) {
           var titulo = textoServicoSigla({ dataServicoISO: x.iso, dataServicoText: x.servico }).replace('Serviço do dia ', 'Serviço ').replace(' para ', '→');
           var pill = { pendente: ['Aguardando visto', 'vt-amb'], devolvido: ['Devolvido para correção', 'vt-verm'], expirado: ['Link expirado', 'vt-cinza'], aprovado: ['Ciência registrada', 'vt-verde'] }[x.status] || [x.status, 'vt-cinza'];
           var t = esc(x.token);
