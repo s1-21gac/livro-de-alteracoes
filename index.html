@@ -1702,6 +1702,17 @@
 <style>
 .vt-nome .ac-excl{margin:6px 0 4px}
 </style>
+<style>
+.reg-opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--md-outline-variant);border-radius:16px;background:var(--md-surface-container-lowest);padding:12px 14px;margin:8px 0;cursor:pointer;font:400 14px/20px var(--md-font);color:var(--md-on-surface)}
+.reg-opt b{display:block;font-weight:600}.reg-opt small{display:block;color:var(--md-on-surface-variant);font-size:13px;line-height:18px;margin-top:2px}
+.reg-opt .icon{color:var(--md-primary);flex:none}
+.reg-opt.rec{border:2px solid var(--md-primary);background:var(--md-secondary-container)}
+.tl-aguard{display:flex;flex-direction:column;gap:6px}
+.tl-aguard-b{display:flex;gap:8px;flex-wrap:wrap}
+.tl-aguard-b button{border:0;background:transparent;color:var(--md-primary);font:500 13px/18px var(--md-font);display:inline-flex;align-items:center;gap:4px;padding:4px 8px;cursor:pointer}
+.tl-semvisto{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.vt-aguard{font-weight:700}
+</style>
 
   </head>
   <body>
@@ -2233,7 +2244,7 @@
           <div id="navAviso" class="nav-aviso" style="display:none;" role="status"></div>
           <button type="button" id="btnVoltar" class="btn-acao btn-ver-anteriores voltar" onclick="voltarEtapa()"><span class="icon">arrow_back</span>Voltar</button>
           <button type="button" id="btnAvancar" class="btn-acao btn-salvar-livro" onclick="avancarEtapa()">Avançar<span class="icon">arrow_forward</span></button>
-          <button type="submit" id="btnSalvar" class="btn-acao btn-salvar-livro" style="display:none;"><span class="icon">send</span>Enviar ao Sgt Dia para ciência</button>
+          <button type="submit" id="btnSalvar" class="btn-acao btn-salvar-livro" style="display:none;"><span class="icon">save</span>Registrar parte</button>
         </nav>
       </form>
     </main>
@@ -2810,13 +2821,26 @@
       </div>
     </div>
 
+    <div id="modalRegistrar" class="modal-overlay">
+      <div class="modal-container pequeno" role="dialog" aria-modal="true" aria-labelledby="tituloRegistrar">
+        <div class="modal-body">
+          <h3 id="tituloRegistrar" class="excluir-titulo">Como registrar a parte?</h3>
+          <div id="registrarResumo" class="excluir-resumo" style="text-align:center"></div>
+          <div class="rasc-info">Confira se os dados estão corretos: a parte será registrada agora.</div>
+          <button type="button" class="reg-opt" onclick="registrarParte(false)"><span class="icon">edit_note</span><span><b>Registrar sem visto do Sgt Dia</b><small>Registra agora. O campo do visto fica em branco e pode ser pedido depois, no livro.</small></span></button>
+          <button type="button" class="reg-opt rec" onclick="registrarParte(true)"><span class="icon">verified</span><span><b>Registrar com visto do Sgt Dia</b><small>Registra agora e gera o link para o Sgt Dia. O visto aparece como "Aguardando visto".</small></span></button>
+          <div class="dialogo-acoes"><button type="button" class="btn btn-tonal" onclick="fecharModalRegistrar()">Cancelar</button></div>
+        </div>
+      </div>
+    </div>
+
     <!-- DIÁLOGO: RASCUNHO SALVO -->
     <div id="modalVistoEnviado" class="modal-overlay">
       <div class="modal-container pequeno" role="dialog" aria-modal="true" aria-labelledby="tituloVistoEnviado">
         <div class="modal-body">
-          <h3 id="tituloVistoEnviado" class="excluir-titulo">Enviado para o visto</h3>
+          <h3 id="tituloVistoEnviado" class="excluir-titulo">Parte registrada · aguardando visto</h3>
           <div id="vistoEnviadoInfo" class="excluir-resumo" style="text-align:center"></div>
-          <div class="rasc-info"><b>O livro ainda NÃO foi registrado.</b> Mande o link abaixo ao Sargento de Dia. Ele confere o livro e dá o visto (aí o livro é registrado) ou devolve para você corrigir.</div>
+          <div class="rasc-info"><b>O livro já está registrado</b> e o visto aparece como "Aguardando visto". Mande o link abaixo ao Sargento de Dia: ele confere o livro e registra a ciência (ou devolve para correção).</div>
           <input type="text" id="vistoEnviadoLink" class="vt-link" readonly onclick="this.select()">
           <div class="dialogo-acoes"><button type="button" class="btn btn-tonal" id="btnCopiarVisto"><span class="icon">link</span>Copiar link</button><button type="button" class="btn btn-tonal" id="btnWhatsVistoModal"><span class="icon">chat</span>WhatsApp</button><button type="button" class="btn btn-filled" onclick="document.getElementById('modalVistoEnviado').style.display='none'">Entendi</button></div>
         </div>
@@ -5523,7 +5547,7 @@
       // Texto do botão final: "Enviar ao Sgt Dia..." ou "Registrar..." conforme a subunidade
       function rotuloBotaoSalvar() {
         var sub = (document.getElementById('subunidade') || {}).value;
-        return cfgSu(sub).exigirVisto === false ? '<span class="icon">save</span>Registrar parte de serviço' : '<span class="icon">send</span>Enviar ao Sgt Dia para ciência';
+        return '<span class="icon">save</span>Registrar parte';
       }
 
       function enviarLivro(event) {
@@ -5546,21 +5570,20 @@
         // Livro aberto para edição: grava a alteração em vez de um novo registro
         if (modoEdicao) { salvarAlteracaoLivro(); return; }
 
+        abrirModalRegistrar();
+      }
+
+      // Escolha ao registrar: sem visto (campo em branco, pode ser pedido depois) ou com visto do Sgt Dia (aguardando)
+      function abrirModalRegistrar() {
+        document.getElementById('registrarResumo').innerText = document.getElementById('subunidade').value + ' · ' + document.getElementById('dataServicoText').value;
+        document.getElementById('modalRegistrar').style.display = 'flex';
+      }
+      function fecharModalRegistrar() { document.getElementById('modalRegistrar').style.display = 'none'; }
+
+      function registrarParte(comVisto) {
+        fecharModalRegistrar();
         var sub = document.getElementById('subunidade').value;
-        var dataTxt = document.getElementById('dataServicoText').value;
-
-        var direto = cfgSu(sub).exigirVisto === false;
-        var confirmou = confirm(direto
-          ? "ATENÇÃO:\n\nVerifique atentamente se todos os dados da " + sub + " estão corretos (" + dataTxt + ").\n\nO livro será REGISTRADO agora, sem ciência do Sargento de Dia.\n\nRegistrar agora?"
-          : "ATENÇÃO:\n\n" +
-            "Verifique atentamente se todos os dados da " + sub + " estão corretos (" + dataTxt + ").\n\n" +
-            "O livro será ENVIADO ao Sargento de Dia para registrar a ciência e só será REGISTRADO depois que ele fizer isso pelo link. Se ele devolver, você corrige e reenvia.\n\n" +
-            "Enviar para a ciência agora?"
-        );
-
-        if (!confirmou) {
-          return;
-        }
+        var direto = true;
 
         var btn = document.getElementById('btnSalvar');
         var msgDiv = document.getElementById('mensagem');
@@ -5568,6 +5591,7 @@
         btn.innerText = direto ? (anexosAtuais.length > 0 ? "Registrando e subindo anexos..." : "Registrando...") : (anexosAtuais.length > 0 ? "Enviando e subindo anexos..." : "Enviando...");
 
         var dados = montarObjetoDadosLivro();
+        if (comVisto) dados.vistoAguardando = true;
         var rascunhoParaVisto = coletarRascunho();
         var anexosEnviados = anexosAtuais.slice();
 
@@ -5616,7 +5640,10 @@
 
               marcarExercicio('livro');
               if (direto) {
-                var textoBase = resposta.mensagem;
+                carregarVistos();
+                if (comVisto && resposta.token) abrirModalVistoEnviado(resposta.token, dados, resposta.expiraEm);
+                else if (comVisto && resposta.avisoVisto) alert(resposta.avisoVisto);
+                var textoBase = resposta.mensagem + (comVisto ? ' Visto do Sgt Dia: aguardando.' : '');
                 if (resposta.codigoVerificacao) dados.codigoVerificacao = resposta.codigoVerificacao;
                 msgDiv.innerText = textoBase + ' Gerando o PDF para guardar no Drive...';
                 salvarPdfNoDrive(dados, resposta, anexosEnviados, function(ok, motivo) {
@@ -5643,7 +5670,7 @@
             btn.innerHTML = rotuloBotaoSalvar();
           });
         var anexosPayload = anexosAtuais.map(function(a) { return { nome: a.nome, mime: a.mime, base64: a.base64 }; });
-        if (direto) chamada.salvarLivroServico(dados, anexosPayload, MODO);
+        if (direto) chamada.salvarLivroServico(dados, anexosPayload, MODO, comVisto ? { rascunho: rascunhoParaVisto } : {});
         else chamada.enviarParaVisto({ dados: dados, rascunho: rascunhoParaVisto, anexos: anexosPayload }, MODO);
       }
 
@@ -6143,7 +6170,7 @@
         var h = '<div class="parte' + (d.rascunho ? ' rascunho' : '') + '">' +
           '<div class="pt-cab"><div class="pt-cab-t"><div class="pt-org">21º GRUPO DE ARTILHARIA DE CAMPANHA</div>' +
           '<div class="pt-desc">' + escaparHtml('Parte do serviço de Cabo de Dia ' + nomeExtensoSubParte(sub, d) + ' ' + periodoServicoParte(d.dataServicoText) + '.') + '</div></div>' +
-          '<div class="pt-visto"><b>VISTO</b>' + (d.vistoSgt ? '<div class="vt-carimbo">Ciência registrada em<br><b>' + escaparHtml(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · ')) + '</b></div>' : '') + '<div><b>' + sgtDiaFormatado + '</b><br>' + linha2Sgt + '</div></div></div>' +
+          '<div class="pt-visto"><b>VISTO</b>' + (d.vistoSgt ? '<div class="vt-carimbo">Ciência registrada em<br><b>' + escaparHtml(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · ')) + '</b></div>' : (d.vistoAguardando ? '<div class="vt-carimbo vt-aguard"><b>Aguardando visto</b></div>' : '')) + '<div><b>' + sgtDiaFormatado + '</b><br>' + linha2Sgt + '</div></div></div>' +
           ptP('1. Recebimento do serviço:', textoRecebimento(d)) +
           htmlSecaoGuarnicao(d) + htmlSecaoMaterial(d) +
           ptP('4. Conservação das instalações:', d.limpezaConservacao || textoLivroCfg(d, 'vazio', 'Em condições.')) + (livroItemLigado('armarios', d) ? htmlArmariosDoc(d) : '') +
@@ -6199,6 +6226,10 @@
         // Situação / visto
         if (d.rascunho) {
           h += '<div class="tl-aviso">RASCUNHO · não é o livro oficial (sem registro, assinatura nem visto)</div>';
+        } else if (!d.vistoSgt && d.vistoAguardando && opc && opc.acoesVisto) {
+          h += '<div class="tl-aviso tl-aguard"><b>Aguardando visto do Sgt Dia</b><div class="tl-aguard-b"><button type="button" onclick="linkVistoDoLivro(\'copiar\')"><span class="icon">link</span>Copiar link</button><button type="button" onclick="linkVistoDoLivro(\'whats\')"><span class="icon">chat</span>WhatsApp</button></div></div>';
+        } else if (!d.vistoSgt && opc && opc.acoesVisto) {
+          h += '<div class="tl-aviso tl-semvisto"><div>Sem visto do Sgt Dia</div><button type="button" class="btn btn-filled" onclick="solicitarVistoDoLivro()"><span class="icon">edit_square</span>Solicitar visto do Sgt Dia</button></div>';
         } else if (d.vistoSgt) {
           h += '<div class="tl-visto"><div class="tl-sel">✓</div><div><b>Ciência registrada pelo Sgt Dia em ' + esc(d.vistoSgt.em) + '</b><div>' + esc(d.vistoSgt.nome) + ' · Sgt Dia ' + esc(unidadeSgtDia(sub)) + '</div></div></div>';
         }
@@ -6308,7 +6339,8 @@
       function mostrarTelaLivro(seletor, livro) {
         var el = document.querySelector(seletor);
         el.className = 'livro-view-box tela-livro-box';
-        el.innerHTML = gerarTelaLivro(livro, { acoesPunido: seletor === '#conteudoLivroHtml' && !!(livro.dadosJson && livro.dadosJson.temPunidos && !livro.dadosJson.rascunho && !livro.rascunho) });
+        var noVisualizador = seletor === '#conteudoLivroHtml', registrado = !!(livro.dadosJson && !livro.dadosJson.rascunho && !livro.rascunho && !livro.aguardandoVisto);
+        el.innerHTML = gerarTelaLivro(livro, { acoesPunido: noVisualizador && !!(livro.dadosJson && livro.dadosJson.temPunidos && registrado), acoesVisto: noVisualizador && registrado });
       }
 
       // Topo do visualizador: chip da subunidade, título curto e situação da assinatura
@@ -8121,6 +8153,7 @@
                      var cx = X0 + wt + 4 + wv / 2;
                      tx('VISTO', cx, y + 2.5, tB, 'bold', TEXTO, 'center');
                      if (d.vistoSgt) { var yc = y + 2.5 + LH(tB) + 1.2; tx('Ciência registrada em', cx, yc, tB, 'normal', TEXTO, 'center'); tx(String(d.vistoSgt.em).replace(/\s+às\s+/, ' · '), cx, yc + LH(tB), tB, 'bold', TEXTO, 'center'); }
+                     else if (d.vistoAguardando) { tx('Aguardando visto', cx, y + 2.5 + LH(tB) + 1.2, tB, 'bold', TEXTO, 'center'); }
                      tx(sgtF, cx, y + h - 2 - LH(tB) * 2, tB, 'bold', TEXTO, 'center');
                      tx('Sgt Dia ' + unidadeSgtDia(sub), cx, y + h - 2 - LH(tB), tB, 'normal', TEXTO, 'center');
                    } });
@@ -10836,12 +10869,49 @@
             ? '<button type="button" onclick="verLivroVisto(\'' + t + '\')"><span class="icon">visibility</span>Ver livro</button><button type="button" onclick="copiarLinkVisto(\'' + t + '\')"><span class="icon">link</span>Copiar link</button><button type="button" onclick="whatsVisto(\'' + t + '\')"><span class="icon">chat</span>WhatsApp</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">close</span>Cancelar envio</button>'
             : x.status === 'aprovado'
               ? '<button type="button" onclick="abrirLivroPorChave(\'' + esc(x.sub) + '\', \'' + esc(x.iso) + '\')"><span class="icon">visibility</span>Ver livro</button>'
-              : '<button type="button" onclick="verLivroVisto(\'' + t + '\')"><span class="icon">visibility</span>Ver livro</button><button type="button" onclick="corrigirVisto(\'' + t + '\')"><span class="icon">edit</span>Corrigir e reenviar</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">delete</span>Descartar</button>';
+              : x.registrado
+                ? '<button type="button" onclick="verLivroVisto(\'' + t + '\')"><span class="icon">visibility</span>Ver livro</button><button type="button" onclick="pedirDeNovoVisto(\'' + t + '\')"><span class="icon">refresh</span>Solicitar de novo</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">close</span>Remover pedido</button>'
+                : '<button type="button" onclick="verLivroVisto(\'' + t + '\')"><span class="icon">visibility</span>Ver livro</button><button type="button" onclick="corrigirVisto(\'' + t + '\')"><span class="icon">edit</span>Corrigir e reenviar</button><button type="button" onclick="cancelarVistoUI(\'' + t + '\')"><span class="icon">delete</span>Descartar</button>';
           h += '<div class="vt-it"><div class="vt-l1"><span class="hist-sub ' + classeSub(x.sub) + '">' + esc(x.sub) + '</span><span class="vt-dt">' + esc(titulo) + '</span><span class="vt-pill ' + pill[1] + '">' + pill[0] + '</span></div>' +
             '<div class="vt-u">' + linha + '</div><div class="vt-ac">' + acoes + '</div></div>';
         });
         el.innerHTML = h;
         el.style.display = 'block';
+      }
+
+      function pedirDeNovoVisto(token) {
+        var x = vistosLista.filter(function(y) { return y.token === token; })[0]; if (!x) return;
+        chamarServidor('solicitarVistoLivro', [{ sub: x.sub, iso: x.iso }, MODO]).then(function(r) {
+          if (!r || !r.sucesso) { alert((r && r.mensagem) || 'Não foi possível solicitar o visto.'); return; }
+          carregarVistos();
+          abrirModalVistoEnviado(r.token, r.dados, r.expiraEm);
+        });
+      }
+
+      // Link do visto do livro aberto (pega o token na lista de vistos já carregada)
+      function tokenVistoDoLivro() {
+        var d = livroEmVisualizacao && livroEmVisualizacao.dadosJson; if (!d) return '';
+        var iso = d.dataServicoISO || isoDoTextoServico(d.dataServicoText), t = '';
+        vistosLista.forEach(function(x) { if (x.sub === d.subunidade && x.iso === iso && x.status !== 'aprovado' && x.token) t = x.token; });
+        return t;
+      }
+      function linkVistoDoLivro(acao) {
+        var t = tokenVistoDoLivro();
+        if (!t) { alert('Link do visto não encontrado. Atualize a lista de vistos ou peça o visto novamente.'); return; }
+        if (acao === 'whats') whatsVisto(t); else copiarLinkVisto(t);
+      }
+      function solicitarVistoDoLivro() {
+        var l = livroEmVisualizacao, d = l && l.dadosJson; if (!d) return;
+        var iso = d.dataServicoISO || isoDoTextoServico(d.dataServicoText);
+        if (!confirm('Solicitar o visto do Sgt Dia para este livro? O livro continua registrado e passa a aparecer como "Aguardando visto".')) return;
+        chamarServidor('solicitarVistoLivro', [{ sub: d.subunidade, iso: iso }, MODO]).then(function(r) {
+          if (!r || !r.sucesso) { alert((r && r.mensagem) || 'Não foi possível solicitar o visto.'); return; }
+          l.dadosJson = r.dados;
+          mostrarTelaLivro('#conteudoLivroHtml', l);
+          carregarVistos();
+          abrirModalVistoEnviado(r.token, r.dados, r.expiraEm);
+          salvarPdfAposAlteracao({ dados: r.dados, pdfIdAnterior: r.pdfIdAnterior }, function() {});
+        });
       }
 
       // Mostra o livro que está aguardando o visto (ainda não registrado), sem editar nem gerar PDF
@@ -10872,9 +10942,15 @@
       }
 
       function cancelarVistoUI(token) {
-        if (!confirm('Cancelar este envio? O link deixa de funcionar e o livro enviado é descartado (você precisará preencher de novo, a menos que tenha salvo rascunho).')) return;
+        var x = vistosLista.filter(function(y) { return y.token === token; })[0] || {};
+        var msg = x.registrado && x.voltaRascunho
+          ? 'Cancelar este envio? O link deixa de funcionar e o livro deixa de estar registrado: ele volta para os RASCUNHOS (os anexos precisam ser incluídos de novo).'
+          : x.registrado
+            ? 'Remover o pedido de visto? O link deixa de funcionar e o livro continua registrado, sem visto do Sgt Dia.'
+            : 'Cancelar este envio? O link deixa de funcionar e o livro enviado é descartado (você precisará preencher de novo, a menos que tenha salvo rascunho).';
+        if (!confirm(msg)) return;
         google.script.run
-          .withSuccessHandler(function(r) { if (!r || !r.sucesso) alert((r && r.mensagem) || 'Não foi possível cancelar.'); carregarVistos(); })
+          .withSuccessHandler(function(r) { if (!r || !r.sucesso) alert((r && r.mensagem) || 'Não foi possível cancelar.'); else if (r.voltouRascunho) { mostrarAvisoRapido('<b>' + escaparHtml(r.mensagem) + '</b>'); carregarRascunhosServidor(); } carregarVistos(); })
           .withFailureHandler(function(erro) { alert('Erro: ' + (erro && erro.message ? erro.message : erro)); })
           .cancelarVisto(token, MODO);
       }
@@ -11017,7 +11093,7 @@
             vistoAtual.r = Object.assign({}, vistoAtual.r, { status: 'aprovado', sgt: nome, em: r.dados.vistoSgt.em, dados: r.dados });
             renderizarTelaVisto();
             document.getElementById('vtAcoes').innerHTML = '<div id="vtStatus" class="vt-status">Guardando o PDF no Drive…</div>';
-            salvarPdfAposAlteracao({ dados: r.dados }, function(ok, motivo) {
+            salvarPdfAposAlteracao({ dados: r.dados, pdfIdAnterior: r.pdfIdAnterior }, function(ok, motivo) {
               document.getElementById('vtStatus').innerText = ok ? 'PDF da parte guardado no Drive. Pode fechar esta página.' : 'Livro registrado. O PDF não foi guardado agora (' + (motivo || 'erro') + '); o Cb Dia pode gerá-lo pelo histórico.';
             });
           })
@@ -11710,7 +11786,7 @@
           '<div class="group-label">Artigo</div><div class="cfg-cores">' + ARTIGOS_CFG.map(function(a) { return '<button type="button" class="hist-chip' + (s.artigo === a ? ' on' : '') + '" onclick="cfgAtualizar(\'artigo\', \'' + a + '\'); renderizarConfig()">' + a + '</button>'; }).join('') + '</div>' +
           '<div class="mini">Vazio = usa o padrão do sistema. Ex.: artigo “à” + “Bateria de Comando”.</div>' +
           '<div class="cfg-previa" id="cfgPrevia"></div>' +
-          '<label class="cfg-sw"><input type="checkbox" ' + (s.exigirVisto !== false ? 'checked ' : '') + 'onchange="cfgSub().exigirVisto = this.checked"><span>Exigir a ciência do Sgt Dia antes de registrar o livro</span></label>';
+          '';
       }
       function cfgPreviaTitulo() {
         var el = document.getElementById('cfgPrevia');
