@@ -1716,6 +1716,12 @@
 <style>
 .arm-outro{margin-top:6px;width:100%}
 </style>
+<style>
+.conf-abs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.conf-ab{border:1px solid var(--outline,#8a9285);background:transparent;border-radius:14px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;color:inherit}
+.conf-ab.on{background:#cfe8c3;border-color:#6a9a5a;font-weight:600;color:#121F0E}
+.conf-ae{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.conf-ae select,.conf-ae input{font:inherit;font-size:13px;padding:6px 8px;min-width:0;width:auto;height:auto;box-sizing:border-box}.conf-ae .ca-pg{width:110px}.conf-ae .ca-nome,.conf-ae .arm-outro{flex:1;width:auto;min-width:140px}
+</style>
 
   </head>
   <body>
@@ -3911,6 +3917,7 @@
       function confSecoes() {
         var l = situacoesInstalacoesAtuais.map(function(s, i) { return { id: s.id, rotulo: rotuloArea(s.label), idx: i, itens: s.materiais, faxina: false }; });
         l.push({ id: 'faxina', rotulo: 'Material de Faxina', idx: -1, itens: materiaisManutencaoAtuais, faxina: true });
+        if (confArmAtivo()) l.push({ id: 'armarios', rotulo: 'Armários', idx: -1, armarios: true, itens: confArm.map(function(x, i) { return { nome: 'arm' + i }; }) });
         return l;
       }
 
@@ -3924,6 +3931,80 @@
         var achado = null;
         lista.forEach(function(m) { if (m && m.nome === nome) achado = m; });
         return achado;
+      }
+
+      // ---- armários na conferência ----
+      var confArm = [];
+      function confArmAtivo() {
+        var sub = document.getElementById('subunidade').value;
+        return !!sub && ((cfgSu(sub).livro || {}).off || []).indexOf('armarios') === -1;
+      }
+      function confArmChave(x) { return String(x.pg || '').trim().toLowerCase() + ' ' + String(x.nome || '').trim().toLowerCase(); }
+      function confArmMontar() {
+        confArm = [];
+        if (!confArmAtivo()) return;
+        capturarArmariosEmMemoria();
+        var radio = document.querySelector('input[name="armariosStatus"]:checked');
+        var atuais = (radio && radio.value === 'Com alteração:') ? armariosListaAtiva.filter(function(a) { return String(a.nome || '').trim() !== ''; }) : [];
+        var ult = ultimoLivroDaSub && ultimoLivroDaSub.armarios && ultimoLivroDaSub.armarios.status === 'Com alteração:' && Array.isArray(ultimoLivroDaSub.armarios.itens) ? ultimoLivroDaSub.armarios.itens : [];
+        var achar = function(lista, x) { return lista.filter(function(y) { return confArmChave(y) === confArmChave(x); })[0]; };
+        ult.forEach(function(u) {
+          if (!u || !String(u.nome || '').trim()) return;
+          var at = achar(atuais, u), base = at || u;
+          confArm.push({ pg: base.pg, nome: base.nome, situacao: base.situacao, outro: base.outro || '', ultimo: true, ultSit: categoriaArmario(u), estado: at ? 'continua' : null });
+        });
+        atuais.forEach(function(a) { if (!achar(ult, a)) confArm.push({ pg: a.pg, nome: a.nome, situacao: a.situacao, outro: a.outro || '', ultimo: false, estado: 'novo' }); });
+        confArm.forEach(function(x, i) { if (x.estado) confFeitos['armarios|arm' + i] = true; });
+      }
+      function confArmEstado(i, est) {
+        var x = confArm[i]; if (!x) return;
+        confArmCapturar();
+        x.estado = est; confFeitos['armarios|arm' + i] = true;
+        renderizarConferencia();
+      }
+      function confArmCapturar() {
+        document.querySelectorAll('#listaConferir .conf-arm').forEach(function(el) {
+          var x = confArm[parseInt(el.getAttribute('data-i'), 10)]; if (!x) return;
+          var p = el.querySelector('.ca-pg'), n = el.querySelector('.ca-nome'), o = el.querySelector('.arm-outro'), sit = el.querySelector('.ca-sit');
+          if (p) x.pg = p.value; if (n) x.nome = n.value; if (o) x.outro = o.value; if (sit) x.situacao = sit.value;
+        });
+      }
+      function confArmAdicionar() {
+        confArmCapturar();
+        confArm.push({ pg: 'Sd EV', nome: '', situacao: SITUACOES_ARMARIO[0], outro: '', ultimo: false, estado: 'novo' });
+        confFeitos['armarios|arm' + (confArm.length - 1)] = true;
+        renderizarConferencia();
+      }
+      function confArmRemover(i) { confArmCapturar(); confArm.splice(i, 1); Object.keys(confFeitos).forEach(function(k) { if (k.indexOf('armarios|') === 0) delete confFeitos[k]; }); confArm.forEach(function(x, j) { if (x.estado) confFeitos['armarios|arm' + j] = true; }); renderizarConferencia(); }
+      function confArmMudarSit(i, v) { confArmCapturar(); if (confArm[i]) confArm[i].situacao = v; renderizarConferencia(); }
+      function htmlConfArmarios() {
+        var esc = escaparHtml;
+        var h = '<div class="conf-u" style="margin:2px 0 8px">Armários com alteração no último livro. Confira se continuam assim.</div>';
+        confArm.forEach(function(x, i) {
+          var feito = !!x.estado, ed = !x.ultimo;
+          var optPg = exercitoPostosGraduacoes.map(function(pg) { return '<option value="' + pg + '"' + (x.pg === pg ? ' selected' : '') + '>' + pg + '</option>'; }).join('');
+          var optSit = SITUACOES_ARMARIO.concat([ARMARIO_OUTRO]).map(function(v) { return '<option value="' + v + '"' + (x.situacao === v ? ' selected' : '') + '>' + v + '</option>'; }).join('');
+          var botao = function(est, rot) { return '<button type="button" class="conf-ab' + (x.estado === est ? ' on' : '') + '" onclick="confArmEstado(' + i + ', \'' + est + '\')">' + rot + '</button>'; };
+          h += '<div class="conf-it conf-arm" data-i="' + i + '"><div class="conf-l1"><span class="icon conf-ck">' + (feito ? 'check_circle' : 'radio_button_unchecked') + '</span><div class="conf-n">' +
+            (x.ultimo && !ed ? '<b>' + esc((x.pg || '') + ' ' + (x.nome || '')) + '</b>' : '<div class="conf-ae"><select class="ca-pg">' + optPg + '</select><input type="text" class="ca-nome" data-ac="1" data-ac-num="1" placeholder="Nº ou nome do dono" value="' + esc(x.nome || '') + '"></div>') +
+            '<div class="conf-u">' + (x.ultimo ? 'Último livro: ' + esc(x.ultSit) : 'Novo neste livro') + '</div>' +
+            (x.estado === 'regularizado' ? '<div class="conf-u" style="color:#2e7d32">Regularizado — sai da lista do livro</div>' : !x.ultimo ? '' : '<div class="conf-u">Situação: ' + esc(x.situacao === ARMARIO_OUTRO ? 'Outro' + (x.outro ? ' — ' + x.outro : '') : (x.situacao || '')) + '</div>') +
+            '<div class="conf-abs">' + (x.ultimo ? botao('continua', 'Continua') + botao('regularizado', 'Regularizado') + botao('mudou', 'Mudou…') : '') + '</div>' +
+            (x.estado === 'mudou' || (!x.ultimo) ? '<div class="conf-ae"><select class="ca-sit" onchange="confArmMudarSit(' + i + ', this.value)">' + optSit + '</select>' + (x.situacao === ARMARIO_OUTRO ? '<input type="text" class="arm-outro" maxlength="80" placeholder="Descreva a situação" value="' + esc(x.outro || '') + '">' : '') + '</div>' : '') +
+            '</div>' + (!x.ultimo ? '<button type="button" class="conf-ex" aria-label="Remover" onclick="confArmRemover(' + i + ')"><span class="icon">close</span></button>' : '') + '</div></div>';
+        });
+        h += '<button type="button" class="btn btn-tonal" style="margin-top:8px" onclick="confArmAdicionar()"><span class="icon">add</span>Adicionar armário com alteração</button>';
+        return h;
+      }
+      function confArmAplicar() {
+        if (!confArmAtivo()) return;
+        confArmCapturar();
+        var finais = confArm.filter(function(x) { return (x.estado === 'continua' || x.estado === 'novo' || x.estado === 'mudou') && String(x.nome || '').trim() !== ''; })
+          .map(function(x) { var o = { pg: x.pg, nome: String(x.nome).trim(), situacao: x.situacao }; if (x.situacao === ARMARIO_OUTRO) o.outro = String(x.outro || '').trim(); return o; });
+        armariosListaAtiva = finais;
+        document.querySelector('input[name="armariosStatus"][value="' + (finais.length ? 'Com alteração:' : 'Sem alteração.') + '"]').checked = true;
+        if (finais.length) { document.getElementById('containerArmariosDetalhes').style.display = 'block'; renderizarTabelaArmarios(); }
+        else toggleArmariosDetalhes(false);
       }
 
       function confNum(v) { return parseInt(v, 10) || 0; }
@@ -3941,6 +4022,7 @@
         capturarManutencaoEmMemoria();
         confFeitos = {};
         confAbertos = {};
+        confArmMontar();
         var secs = confSecoes();
         confSecao = secs.length ? secs[0].id : '';
         renderizarConferencia();
@@ -4002,6 +4084,11 @@
         document.getElementById('chipsConferir').innerHTML = chips;
         document.getElementById('progressoConferir').innerHTML = '<div class="conf-prog-t">' + feitos + ' de ' + total + ' itens conferidos</div><div class="rasc-prog"><i style="width:' + (total ? Math.round(feitos / total * 100) : 0) + '%"></i></div>';
         var sec = secs.filter(function(x) { return x.id === confSecao; })[0] || secs[0];
+        if (sec.armarios) {
+          document.getElementById('listaConferir').innerHTML = htmlConfArmarios();
+          document.getElementById('divergenciasConferir').innerHTML = '';
+          return;
+        }
         var h = '';
         sec.itens.forEach(function(it) {
           var k = sec.id + '|' + it.nome;
@@ -4035,6 +4122,7 @@
         var feitos = Object.keys(confFeitos).length;
         situacoesInstalacoesAtuais.forEach(function(s, i) { renderizarTabelaMaterial(i); });
         renderizarTabelaManutencao();
+        confArmAplicar();
         fecharConferencia();
         rascunhoSujo = true;
         mostrarAvisoRapido('<b>Conferência aplicada ao livro.</b> ' + feitos + (feitos === 1 ? ' item conferido.' : ' itens conferidos.') + ' Revise as tabelas se precisar.');
@@ -6699,6 +6787,18 @@
             return { nome: it.nome, tem: true, ult: temFx ? [celNum(it.existente || 0), celNum(it.falta || 0), celNum(it.defeito || 0)] : ['-', '-', '-'] };
           })
         });
+        if (((cfgSu(sub).livro || {}).off || []).indexOf('armarios') === -1) {
+          var lista = (d && d.armarios && d.armarios.status === 'Com alteração:' && Array.isArray(d.armarios.itens)) ? d.armarios.itens : [];
+          var itA = [];
+          lista.forEach(function(x) {
+            if (!x || !String(x.nome || '').trim()) return;
+            var sit = x.situacao || '';
+            var nm = (String(x.pg || '').trim() + ' ' + String(x.nome).trim()).trim() + (sit === ARMARIO_OUTRO && String(x.outro || '').trim() ? ' (' + String(x.outro).trim() + ')' : '');
+            itA.push({ nome: nm, tem: true, ult: [sit === SITUACOES_ARMARIO[0] ? 'X' : '', sit === SITUACOES_ARMARIO[1] ? 'X' : '', sit === ARMARIO_OUTRO ? 'X' : ''] });
+          });
+          for (var bl = 0; bl < 3; bl++) itA.push({ nome: '', tem: true, ult: ['', '', ''] });
+          secoes.push({ titulo: 'Armários', cols: ['SEM CADEADO', 'DANIFICADO', 'OUTRO'], itens: itA });
+        }
         return { sub: sub, ult: d ? 'Último livro: ' + textoServicoSigla(d) : 'Último livro: nenhum registrado', secoes: secoes };
       }
 
