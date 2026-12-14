@@ -10867,7 +10867,7 @@
 
       function carregarVistos() {
         google.script.run
-          .withSuccessHandler(function(r) { vistosLista = (r && r.sucesso && Array.isArray(r.lista)) ? r.lista : []; renderizarCartaoVistos(); agendarVistos(); })
+          .withSuccessHandler(function(r) { vistosLista = (r && r.sucesso && Array.isArray(r.lista)) ? r.lista : []; renderizarCartaoVistos(); agendarVistos(); if (r && r.migracao && r.migracao.falhas && r.migracao.falhas.length) alert('Não foi possível registrar o livro que aguardava visto:\n' + r.migracao.falhas.join('\n')); })
           .withFailureHandler(function() { vistosLista = []; renderizarCartaoVistos(); })
           .listarVistos(MODO);
       }
@@ -10949,6 +10949,8 @@
 
       // Mostra o livro que está aguardando o visto (ainda não registrado), sem editar nem gerar PDF
       function verLivroVisto(token) {
+        var xv = vistosLista.filter(function(y) { return y.token === token; })[0];
+        if (xv && xv.registrado) { abrirLivroPorChave(xv.sub, xv.iso); return; }
         chamarServidor('obterLivroParaVisto', [token, MODO]).then(function(r) {
           if (!r || !r.sucesso) { alert((r && r.mensagem) || 'Não foi possível abrir o livro.'); return; }
           var d = r.dados, livro = { data: d.dataHoraRegistro, dadosJson: d, subunidade: d.subunidade, aguardandoVisto: true };
