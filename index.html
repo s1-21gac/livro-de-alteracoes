@@ -1699,6 +1699,9 @@
 .vt-t .rasc-cont-n{margin-left:0}
 .vt-t .rasc-ex{margin-left:auto}
 </style>
+<style>
+.vt-nome .ac-excl{margin:6px 0 4px}
+</style>
 
   </head>
   <body>
@@ -6215,8 +6218,7 @@
             g2 += '<div class="tl-posto"><div class="tl-pn">' + esc(nome) + '</div><div class="tl-mils">' +
               (mils.length ? mils.map(function(m, i) {
                 var hr = ps.horarios && ps.horarios[posto] ? String(ps.horarios[posto][i] || '') : '';
-                var ht = horarioTurno(d, posto, hr, true);
-                return '<span class="tl-mil">' + (['1', '2', '3'].indexOf(hr) !== -1 ? '<i>' + hr + 'º</i>' : '') + esc(m) + (ht && ['1', '2', '3'].indexOf(hr) !== -1 ? '<small class="tl-jan">' + esc(ht) + '</small>' : '') + '</span>';
+                return '<span class="tl-mil">' + (['1', '2', '3'].indexOf(hr) !== -1 ? '<i>' + hr + 'º</i>' : '') + esc(m) + '</span>';
               }).join('') : '<span class="tl-mil">-</span>') + '</div></div>';
           });
         }
@@ -7558,7 +7560,7 @@
 
       function carregarMilitares() {
         google.script.run
-          .withSuccessHandler(function(r) { if (r && r.sucesso) militaresCadastro = r.lista || []; atualizarValidacaoCb(); })
+          .withSuccessHandler(function(r) { if (r && r.sucesso) militaresCadastro = r.lista || []; atualizarValidacaoCb(); try { vistoPrepararNome(); } catch (e) {} })
           .withFailureHandler(function() {})
           .listarMilitares();
       }
@@ -10939,14 +10941,13 @@
         var st = r.status;
         if (st === 'pendente') {
           banner.innerHTML = '<div class="vt-msg">Confira o livro abaixo. Ele só será registrado depois da sua ciência. O link vale até <b>' + esc(r.expiraEm) + '</b>.</div>';
-          var nomePadrao = '';
-          try { nomePadrao = localStorage.getItem('siralt_nome_sgt') || ''; } catch (e) {}
-          if (!nomePadrao && d.pessoalServico) nomePadrao = d.pessoalServico.sgtDia || '';
-          acoes.innerHTML = '<div class="vt-nome"><label for="vtNome">Seu nome (Sgt Dia)</label><input type="text" id="vtNome" value="' + esc(nomePadrao) + '" autocomplete="name" placeholder="Ex.: 3º Sgt França"></div>' +
+          sgtVisto = '';
+          acoes.innerHTML = '<div class="vt-nome"><label for="vtNome">Seu nome (Sgt Dia) — escolha na lista</label><input type="text" id="vtNome" value="" autocomplete="off" placeholder="Digite e escolha seu nome" oninput="buscarSgtVisto(this.value)" onfocus="buscarSgtVisto(this.value)"><div id="vtLista" class="ac-excl" hidden></div></div>' +
             '<div id="vtDevBox" style="display:none;"><label for="vtComentario">O que precisa ser corrigido?</label><textarea id="vtComentario" rows="3" placeholder="Descreva o ajuste que o Cb Dia deve fazer"></textarea>' +
             '<div class="vt-bts"><button type="button" class="btn btn-tonal" onclick="document.getElementById(\'vtDevBox\').style.display=\'none\';document.getElementById(\'vtBts\').style.display=\'flex\'">Voltar</button><button type="button" class="btn btn-perigo" id="btnVtDev" onclick="devolverVisto()"><span class="icon">undo</span>Enviar devolução</button></div></div>' +
             '<div class="vt-bts" id="vtBts"><button type="button" class="btn btn-tonal" onclick="document.getElementById(\'vtBts\').style.display=\'none\';document.getElementById(\'vtDevBox\').style.display=\'block\'"><span class="icon">undo</span>Devolver para correção</button>' +
             '<button type="button" class="btn btn-filled" id="btnVtOk" onclick="darVisto()"><span class="icon">verified</span>Registrar ciência</button></div><div id="vtStatus" class="vt-status"></div>';
+          vistoPrepararNome();
         } else if (st === 'aprovado') {
           banner.innerHTML = '<div class="vt-msg vt-ok">Ciência registrada por <b>' + esc(r.sgt) + '</b> em ' + esc(r.em) + '. O livro está registrado.</div>';
         } else if (st === 'devolvido') {
@@ -10958,10 +10959,54 @@
         }
       }
 
+      // O Sgt Dia escolhe o próprio nome no cadastro de militares (se o cadastro não carregou, vale o texto digitado)
+      var sgtVisto = '';
+      function listaSgtVisto() {
+        var lista = (militaresCadastro || []).filter(function(m) { return ['3º Sgt', '2º Sgt', '1º Sgt', 'Cb'].indexOf(gradDoApp(m.grad)) !== -1; });
+        return lista.length ? lista : (militaresCadastro || []);
+      }
+      function vistoNomeAtual() {
+        var inp = document.getElementById('vtNome');
+        if (!militaresCadastro || !militaresCadastro.length) return inp ? inp.value.trim() : '';
+        return sgtVisto;
+      }
+      function buscarSgtVisto(v) {
+        sgtVisto = '';
+        var box = document.getElementById('vtLista'); if (!box) return;
+        var t = normalizarTexto(v).trim();
+        if (!militaresCadastro || !militaresCadastro.length) { box.hidden = true; return; }
+        var base = listaSgtVisto();
+        var ach = base.filter(function(m) { return !t || normalizarTexto(m.grad + ' ' + m.num + ' ' + m.nome).indexOf(t) !== -1; }).slice(0, 6);
+        box.innerHTML = ach.length ? ach.map(function(m) { return '<button type="button" class="ac-excl-it" onclick="escolherSgtVisto(' + militaresCadastro.indexOf(m) + ')"><b>' + escaparHtml(m.nome) + '</b><span>' + escaparHtml([m.grad, m.num ? 'Nº ' + m.num : '', m.sub].filter(function(x) { return x; }).join(' · ')) + '</span></button>'; }).join('') : '<div class="mini" style="padding:8px">Ninguém encontrado no cadastro.</div>';
+        box.hidden = false;
+      }
+      function escolherSgtVisto(i) {
+        var m = militaresCadastro[i]; if (!m) return;
+        sgtVisto = rotuloMilitar(m);
+        document.getElementById('vtNome').value = sgtVisto;
+        document.getElementById('vtLista').hidden = true;
+      }
+      // Sugere o último nome usado ou o Sgt Dia do livro, se estiver no cadastro
+      function vistoPrepararNome() {
+        var inp = document.getElementById('vtNome');
+        if (!inp || sgtVisto || !militaresCadastro || !militaresCadastro.length) return;
+        var cand = [];
+        try { cand.push(localStorage.getItem('siralt_nome_sgt') || ''); } catch (e) {}
+        var d = vistoAtual && vistoAtual.r && vistoAtual.r.dados;
+        if (d && d.pessoalServico) cand.push(d.pessoalServico.sgtDia || '');
+        for (var k = 0; k < cand.length; k++) {
+          var c = normalizarTexto(cand[k]).trim(); if (!c) continue;
+          for (var i = 0; i < militaresCadastro.length; i++) {
+            var m = militaresCadastro[i];
+            if (normalizarTexto(rotuloMilitar(m)).trim() === c || normalizarTexto(m.nome).trim() === c || c.indexOf(normalizarTexto(m.nome).trim()) !== -1) { sgtVisto = rotuloMilitar(m); inp.value = sgtVisto; return; }
+          }
+        }
+      }
+
       function darVisto() {
-        var nome = document.getElementById('vtNome').value.trim();
+        var nome = vistoNomeAtual();
         var st = document.getElementById('vtStatus');
-        if (nome.length < 3) { st.innerText = 'Digite o seu nome para registrar a ciência.'; return; }
+        if (nome.length < 3) { st.innerText = 'Escolha o seu nome na lista de militares.'; return; }
         if (!confirm('Registrar a CIÊNCIA neste livro como "' + nome + '"? O livro será registrado agora e não poderá ser desfeito.')) return;
         try { localStorage.setItem('siralt_nome_sgt', nome); } catch (e) {}
         var b = document.getElementById('btnVtOk');
@@ -10981,9 +11026,9 @@
       }
 
       function devolverVisto() {
-        var nome = document.getElementById('vtNome').value.trim(), com = document.getElementById('vtComentario').value.trim();
+        var nome = vistoNomeAtual(), com = document.getElementById('vtComentario').value.trim();
         var st = document.getElementById('vtStatus');
-        if (nome.length < 3) { st.innerText = 'Digite o seu nome.'; return; }
+        if (nome.length < 3) { st.innerText = 'Escolha o seu nome na lista de militares.'; return; }
         if (com.length < 3) { st.innerText = 'Escreva o que precisa ser corrigido.'; return; }
         var b = document.getElementById('btnVtDev');
         b.disabled = true; st.innerText = 'Enviando…';
