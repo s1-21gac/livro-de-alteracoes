@@ -1722,6 +1722,53 @@
 .conf-ab.on{background:#cfe8c3;border-color:#6a9a5a;font-weight:600;color:#121F0E}
 .conf-ae{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.conf-ae select,.conf-ae input{font:inherit;font-size:13px;padding:6px 8px;min-width:0;width:auto;height:auto;box-sizing:border-box}.conf-ae .ca-pg{width:110px}.conf-ae .ca-nome,.conf-ae .arm-outro{flex:1;width:auto;min-width:140px}
 </style>
+<style>
+.disp-wrap{min-width:0}.disp-cab{display:flex;gap:6px;align-items:center}
+.disp-btn{flex:1;height:40px;border:1px solid var(--outline,#8a9285);border-radius:8px;background:transparent;font:inherit;font-size:14px;text-align:left;padding:0 10px;cursor:pointer;color:inherit}
+.disp-i{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:#3a6b3a;color:#fff;font:italic 700 13px/24px serif;cursor:pointer;padding:0}
+.disp-lista{margin-top:6px;border:1px solid var(--outline,#8a9285);border-radius:8px;max-height:260px;overflow:auto}
+.disp-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 8px}.disp-row:nth-child(even){background:#00000008}
+.disp-op{flex:1;text-align:left;border:0;background:transparent;font:inherit;font-weight:600;cursor:pointer;padding:6px 0;color:inherit}.disp-op.on{color:#2e7d32}
+.disp-rl{flex-basis:100%;font-size:12px;color:#444;background:#fff8d6;border-radius:6px;padding:5px 8px;margin-top:4px}
+.v-term{height:40px;display:flex;align-items:center;font-weight:600}
+.tabela-visita input[type="number"],.tabela-visita input[type="date"]{height:40px;padding:0 8px;font-size:14px;min-width:90px}
+.tabela-visita .v-obs{margin-top:6px;width:100%}
+</style>
+<style>
+/* Visita médica: cartão por militar em telas estreitas; linha única no computador */
+@media (max-width:899px){
+.tabela-visita{min-width:0;display:block}.tabela-visita thead{display:none}.tabela-visita tbody{display:block}
+.tabela-visita tr{display:grid;position:relative;gap:6px 8px;padding:10px 10px 12px;border-bottom:1px solid var(--md-outline-variant);grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
+.tabela-visita tr:last-child{border-bottom:none}
+.tabela-visita td{display:block;border:none;padding:0;text-align:left;min-width:0}
+.tabela-visita td[data-label]::before{content:attr(data-label);display:block;margin-bottom:2px;font:500 11px/14px var(--md-font);letter-spacing:.3px;color:var(--md-on-surface-variant)}
+.tabela-visita td:last-child{position:absolute;top:4px;right:2px}
+.tabela-visita td:nth-child(1){grid-column:1;grid-row:1}.tabela-visita td:nth-child(3){grid-column:2;grid-row:1;padding-right:40px}
+.tabela-visita td:nth-child(2){grid-column:1/-1;grid-row:2}.tabela-visita td:nth-child(4){grid-column:1/-1;grid-row:3}
+.tabela-visita td:nth-child(5){grid-column:1;grid-row:4}.tabela-visita td:nth-child(6){grid-column:2;grid-row:4}.tabela-visita td:nth-child(7){grid-column:1/-1;grid-row:5}
+.tabela-visita .v-term{height:auto}
+}
+@media (min-width:900px){
+.table-wrap:has(.tabela-visita){overflow:visible}
+.tabela-visita{table-layout:fixed;width:100%;min-width:620px}
+.tabela-visita th{padding:8px 4px;font-size:12px}
+.tabela-visita td{padding:6px 4px;vertical-align:top}
+.tabela-visita select,.tabela-visita input[type="text"],.tabela-visita input[type="number"],.tabela-visita input[type="date"]{min-width:0;width:100%;box-sizing:border-box;padding:0 6px}
+.tabela-visita .v-term{height:40px;white-space:nowrap}
+.tabela-visita .v-obs{margin-top:6px}
+}
+/* menu de dispensa: aparece por cima, sem empurrar os campos */
+.disp-wrap{position:relative}.disp-cab .disp-btn{min-width:0;width:auto}.disp-cab .disp-i{min-width:0;margin:0}
+.disp-lista,.disp-wrap>.disp-rl{position:absolute;left:0;z-index:30;box-shadow:0 4px 14px #0004;background:#fff}
+.disp-wrap>.disp-cab+.disp-rl{top:46px;width:min(300px,92vw)}
+.disp-lista{top:46px;width:min(300px,92vw);margin-top:0}
+.disp-wrap>.disp-rl{margin-top:0}
+</style>
+<style>
+.tl-vis .tl-t{table-layout:auto;width:100%}.tl-vis .tl-t th:first-child,.tl-vis .tl-t td:first-child{width:26px;text-align:left}
+.tl-vis .tl-t th:nth-child(2),.tl-vis .tl-t td:nth-child(2){text-align:left;width:38%}
+.tl-vis .tl-t th:nth-child(3),.tl-vis .tl-t td:nth-child(3),.tl-vis .tl-t th:nth-child(4),.tl-vis .tl-t td:nth-child(4){width:44px;padding-left:2px;padding-right:2px}
+</style>
 
   </head>
   <body>
@@ -2124,11 +2171,14 @@
               <table class="tabela-visita">
                 <thead>
                   <tr>
-                    <th style="width: 130px;">P/G</th>
+                    <th style="width: 78px;">P/G</th>
                     <th>Nome do militar</th>
-                    <th style="width: 140px;">Subunidade</th>
-                    <th>Motivo / Diagnóstico / Obs</th>
-                    <th style="width: 56px;"></th>
+                    <th style="width: 92px;">Subunidade</th>
+                    <th style="width: 112px;">Dispensa</th>
+                    <th style="width: 62px;">Dias</th>
+                    <th style="width: 128px;">Data de início</th>
+                    <th style="width: 96px;">Término</th>
+                    <th style="width: 44px;"></th>
                   </tr>
                 </thead>
                 <tbody id="tabelaVisitaBody"></tbody>
@@ -4671,30 +4721,174 @@
         }
       }
 
+      // ===================== VISITA MÉDICA (dispensa, dias, início e término) =====================
+      var LEGENDA_DISP = {
+        A1: 'Atendido',
+        A2: 'Convém ser dispensado de Esforço Físico, Formatura, Marcha, TFM e Serviço',
+        A3: 'Convém ser dispensado de Esforço Físico, Formatura, TFM e Serviço Armado',
+        A4: 'Convém ser dispensado de Esforço Físico, Formatura e TFM',
+        A5: 'Convém convalescer em residência',
+        A6: 'Baixa (Enfermaria, PMN, HCE ou OCS)',
+        A7: 'Alta (Enfermaria, PMN, HCE ou OCS)',
+        B1: 'Convém ser dispensado do uso de coturno (pé direito, esquerdo ou ambos)',
+        B2: 'Convém barbear-se em dias alternados',
+        B3: 'Convém ser dispensado do corte de cabelo',
+        B4: 'Convém ser dispensado para consulta com especialista civil',
+        B5: 'Convém ser dispensado para consulta com especialista militar',
+        B6: 'Convém ser dispensado para consulta com dentista',
+        B7: 'Convém ser dispensado para realização de exame',
+        B8: 'Convém ser encaminhado ao MPOM/MPGU, PMN',
+        B9: 'Convém ser dispensado ao HCE'
+      };
+      var SIGLAS_DISP = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9'];
+
+      function isoParaSigla(iso) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+        return m ? m[3] + ' ' + SIGLAS_MES[parseInt(m[2], 10) - 1] + ' ' + m[1].slice(2) : '';
+      }
+      function siglaParaIso(dia, mes, ano) {
+        var im = SIGLAS_MES.indexOf(String(mes).toUpperCase().replace('Ç', 'C'));
+        if (im < 0) return '';
+        var a = parseInt(ano, 10); if (a < 100) a += 2000;
+        return a + '-' + pad2(im + 1) + '-' + pad2(parseInt(dia, 10));
+      }
+      function somarDiasIso(iso, n) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+        if (!m) return '';
+        var d = new Date(Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10) + n));
+        return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+      }
+      function terminoVisita(v) {
+        var n = parseInt(v && v.dias, 10);
+        return (v && v.inicio && n > 0) ? somarDiasIso(v.inicio, n - 1) : '';
+      }
+      // "A2 - 5 dias - a contar de 15 DEZ 26" -> campos novos; o que não bater fica como observação
+      function parseMotivoVisita(m) {
+        var t = String(m || '').trim();
+        var r = /^([AB][1-9])\s*[-–]\s*(\d+)\s*dias?\s*[-–]\s*(?:a contar de\s*)?(\d{1,2})\s+([A-Za-zÇç]{3})\s+(\d{2,4})$/i.exec(t);
+        if (r && LEGENDA_DISP[r[1].toUpperCase()]) {
+          var iso = siglaParaIso(r[3], r[4], r[5]);
+          if (iso && parseInt(r[2], 10) > 0) return { disp: r[1].toUpperCase(), dias: parseInt(r[2], 10), inicio: iso, obs: '' };
+        }
+        return { disp: '', dias: '', inicio: '', obs: t === 'Não informado' ? '' : t };
+      }
+      function visitaNormalizarForm(v) {
+        if (!v) return v;
+        if (v.disp !== undefined || v.inicio !== undefined) return v;
+        var p = parseMotivoVisita(v.motivo);
+        return { pg: v.pg, nome: v.nome, subunidade: v.subunidade, disp: p.disp, dias: p.dias, inicio: p.inicio, obs: p.obs };
+      }
+      function ordenarVisita(lista) {
+        return lista.slice().sort(function(a, b) {
+          var d = exercitoPostosGraduacoes.indexOf(b.pg) - exercitoPostosGraduacoes.indexOf(a.pg);
+          return d !== 0 ? d : String(a.nome || '').localeCompare(String(b.nome || ''), 'pt');
+        });
+      }
+      // Lista estruturada de um livro (novo: visitaLista; antigo: lê o texto)
+      function visitaItensDe(d) {
+        if (d && Array.isArray(d.visitaLista)) return d.visitaLista;
+        var t = String((d && d.visitaMedica) || '').trim();
+        if (!t || t === 'Não houve.') return [];
+        return ordenarVisita(t.split('\n').map(function(l) { return l.trim(); }).filter(Boolean).map(function(l) {
+          var p = parseLinhaRelacao(l, 'Obs'), m = parseMotivoVisita(p.motivo);
+          if (!p.nome) return { pg: '', nome: '', subunidade: '', disp: '', dias: '', inicio: '', obs: l };
+          return { pg: p.pg, nome: p.nome, subunidade: p.subunidade, disp: m.disp, dias: m.dias, inicio: m.inicio, obs: m.obs };
+        }));
+      }
+      function periodoVisitaTexto(v) {
+        if (v.disp && v.inicio) return isoParaSigla(v.inicio) + ' / ' + isoParaSigla(terminoVisita(v));
+        return v.obs ? 'Obs: ' + v.obs : '-';
+      }
+      function textoVisitaItens(lista) {
+        if (!lista.length) return 'Não houve.';
+        return lista.map(function(v, i) {
+          var base = (i + 1) + '. ' + v.pg + ' ' + v.nome + ' (' + v.subunidade + ')';
+          if (v.disp) return base + ' - ' + v.disp + ' - ' + v.dias + ' dias - ' + isoParaSigla(v.inicio) + ' a ' + isoParaSigla(terminoVisita(v));
+          return base + ' - Obs: ' + (v.obs || 'Não informado');
+        }).join('\n');
+      }
+      function visitaLegendaTexto(lista) {
+        var usadas = SIGLAS_DISP.filter(function(sg) { return lista.some(function(v) { return v.disp === sg; }); });
+        return usadas.length ? 'Legenda: ' + usadas.map(function(sg) { return sg + ' – ' + LEGENDA_DISP[sg]; }).join('; ') + '.' : '';
+      }
+      function visitaLinhasTabela(lista) {
+        return lista.map(function(v, i) {
+          return [String(i + 1), v.pg || '-', v.nome || '-', v.subunidade || '-', v.disp || '-', v.dias ? String(v.dias) : '-', periodoVisitaTexto(v)];
+        });
+      }
+      function htmlVisitaDoc(d, rot) {
+        var l = visitaItensDe(d);
+        if (!l.length) return ptP(rot, 'Não houve.');
+        var leg = visitaLegendaTexto(l);
+        return ptP(rot, '', 'pt-sub') + ptTabela(['Nr', 'P/G', 'Nome', 'SU', 'Disp', 'Dias', 'Início/Término'], visitaLinhasTabela(l).map(function(r) {
+          return r.map(function(c, k) { return { t: c, cls: (k === 0 || k === 4 || k === 5) ? 'c' : '' }; });
+        })) + (leg ? '<p class="pt-leg">' + escaparHtml(leg) + '</p>' : '');
+      }
+      function htmlVisitaTela(d) {
+        var l = visitaItensDe(d);
+        if (!l.length) return tlTexto('Não houve.');
+        var leg = visitaLegendaTexto(l);
+        return '<div class="tl-vis">' + tlTabela(['Nr', 'Militar', 'Disp', 'Dias', 'Início → Término'], l.map(function(v, i) {
+          return [{ t: String(i + 1) }, { t: (v.pg + ' ' + v.nome + ' · ' + v.subunidade).trim() }, { t: v.disp || '-' }, { t: v.dias ? String(v.dias) : '-' },
+            { t: v.disp && v.inicio ? isoParaSigla(v.inicio) + ' → ' + isoParaSigla(terminoVisita(v)) : (v.obs ? 'Obs: ' + v.obs : '-') }];
+        })) + '</div>' + (leg ? '<div class="tl-obs">' + escaparHtml(leg) + '</div>' : '');
+      }
+
       function renderizarTabelaVisita() {
         var tbody = document.getElementById('tabelaVisitaBody');
         if (!tbody) return;
         tbody.innerHTML = '';
-
-        visitaListaAtiva.forEach((v, idx) => {
+        visitaListaAtiva.forEach(function(v, idx) {
           var tr = document.createElement('tr');
-          var optionsPg = exercitoPostosGraduacoes.map(pg => `<option value="${pg}" ${v.pg === pg ? 'selected' : ''}>${pg}</option>`).join('');
-          var optionsSub = subsTodas().map(sub => `<option value="${sub}" ${v.subunidade === sub ? 'selected' : ''}>${sub}</option>`).join('');
-
-          tr.innerHTML = `
-            <td data-label="P/G"><select onchange="visitaListaAtiva[${idx}].pg = this.value">${optionsPg}</select></td>
-            <td data-label="Nome do militar"><input type="text" data-ac="1" placeholder="Nome do militar" value="${v.nome || ''}" oninput="visitaListaAtiva[${idx}].nome = this.value"></td>
-            <td data-label="Subunidade"><select onchange="visitaListaAtiva[${idx}].subunidade = this.value">${optionsSub}</select></td>
-            <td data-label="Motivo / Diagnóstico / Obs"><input type="text" placeholder="Motivo / Diagnóstico / Obs" value="${v.motivo || ''}" oninput="visitaListaAtiva[${idx}].motivo = this.value"></td>
-            <td><button type="button" class="btn-remover-militar" onclick="removerVisita(${idx})" title="Remover"><span class="icon">close</span></button></td>
-          `;
+          var optionsPg = exercitoPostosGraduacoes.map(function(pg) { return '<option value="' + pg + '"' + (v.pg === pg ? ' selected' : '') + '>' + pg + '</option>'; }).join('');
+          var optionsSub = subsTodas().map(function(sub) { return '<option value="' + sub + '"' + (v.subunidade === sub ? ' selected' : '') + '>' + sub + '</option>'; }).join('');
+          var linhasDisp = SIGLAS_DISP.map(function(sg) {
+            return '<div class="disp-row"><button type="button" class="disp-op' + (v.disp === sg ? ' on' : '') + '" onclick="visitaEscolherDisp(' + idx + ', \'' + sg + '\')">' + sg + '</button>' +
+              '<button type="button" class="disp-i" aria-label="Legenda de ' + sg + '" onclick="visitaLegSigla(' + idx + ', \'' + sg + '\')">i</button>' +
+              '<div class="disp-rl" id="dispRl' + idx + sg + '" hidden>' + escaparHtml(LEGENDA_DISP[sg]) + '</div></div>';
+          }).join('');
+          tr.innerHTML =
+            '<td data-label="P/G"><select class="v-pg" onchange="visitaListaAtiva[' + idx + '].pg = this.value">' + optionsPg + '</select></td>' +
+            '<td data-label="Nome do militar"><input type="text" class="v-nome" data-ac="1" placeholder="Nome do militar" value="' + escaparHtml(v.nome || '') + '" oninput="visitaListaAtiva[' + idx + '].nome = this.value"></td>' +
+            '<td data-label="Subunidade"><select class="v-sub" onchange="visitaListaAtiva[' + idx + '].subunidade = this.value">' + optionsSub + '</select></td>' +
+            '<td data-label="Dispensa"><div class="disp-wrap"><div class="disp-cab"><button type="button" class="disp-btn" onclick="visitaAbrirDisp(' + idx + ')">' + (v.disp ? v.disp : 'Escolher') + ' ▾</button>' +
+              '<button type="button" class="disp-i" aria-label="Legenda da sigla escolhida" onclick="visitaLegEscolhida(' + idx + ')">i</button></div>' +
+              '<div class="disp-rl" id="dispSel' + idx + '" hidden>' + (v.disp ? escaparHtml(v.disp + ' — ' + LEGENDA_DISP[v.disp]) : 'Escolha uma sigla.') + '</div>' +
+              '<div class="disp-lista" id="dispLista' + idx + '" hidden>' + linhasDisp + '</div></div>' +
+              (v.obs && !v.disp ? '<input type="text" class="v-obs" maxlength="200" placeholder="Obs (registro antigo)" value="' + escaparHtml(v.obs) + '" oninput="visitaListaAtiva[' + idx + '].obs = this.value">' : '') + '</td>' +
+            '<td data-label="Dias"><input type="number" class="v-dias" min="1" step="1" inputmode="numeric" placeholder="Dias" value="' + escaparHtml(String(v.dias || '')) + '" oninput="visitaMudou(' + idx + ', \'dias\', this.value)"></td>' +
+            '<td data-label="Data de início"><input type="date" class="v-ini" value="' + escaparHtml(v.inicio || '') + '" oninput="visitaMudou(' + idx + ', \'inicio\', this.value)"></td>' +
+            '<td data-label="Data de término"><div class="v-term" id="visTerm' + idx + '">' + (terminoVisita(v) ? isoParaSigla(terminoVisita(v)) : '—') + '</div></td>' +
+            '<td><button type="button" class="btn-remover-militar" onclick="removerVisita(' + idx + ')" title="Remover"><span class="icon">close</span></button></td>';
           tbody.appendChild(tr);
         });
       }
 
+      function visitaMudou(idx, campo, valor) {
+        var v = visitaListaAtiva[idx]; if (!v) return;
+        v[campo] = campo === 'dias' ? (valor === '' ? '' : parseInt(valor, 10) || '') : valor;
+        var el = document.getElementById('visTerm' + idx);
+        if (el) el.textContent = terminoVisita(v) ? isoParaSigla(terminoVisita(v)) : '—';
+        rascunhoSujo = true;
+      }
+      document.addEventListener('click', function(ev) {
+        if (ev.target.closest && ev.target.closest('.disp-wrap')) return;
+        document.querySelectorAll('.disp-lista, .disp-wrap > .disp-rl').forEach(function(el) { el.hidden = true; });
+      });
+      function visitaAbrirDisp(idx) { var el = document.getElementById('dispLista' + idx); var sel = document.getElementById('dispSel' + idx); if (sel) sel.hidden = true; if (el) el.hidden = !el.hidden; }
+      function visitaEscolherDisp(idx, sg) {
+        capturarVisitaEmMemoria();
+        if (visitaListaAtiva[idx]) visitaListaAtiva[idx].disp = sg;
+        rascunhoSujo = true;
+        renderizarTabelaVisita();
+      }
+      function visitaLegSigla(idx, sg) { var el = document.getElementById('dispRl' + idx + sg); if (el) el.hidden = !el.hidden; }
+      function visitaLegEscolhida(idx) { var el = document.getElementById('dispSel' + idx); var l = document.getElementById('dispLista' + idx); if (l) l.hidden = true; if (el) el.hidden = !el.hidden; }
+
       function adicionarVisita() {
         capturarVisitaEmMemoria();
-        visitaListaAtiva.push({ pg: "Sd EV", nome: "", subunidade: subDefault(), motivo: "" });
+        var h = new Date();
+        visitaListaAtiva.push({ pg: "Sd EV", nome: "", subunidade: subDefault(), disp: '', dias: '', inicio: h.getFullYear() + '-' + pad2(h.getMonth() + 1) + '-' + pad2(h.getDate()), obs: '' });
         renderizarTabelaVisita();
       }
 
@@ -4707,17 +4901,39 @@
       function capturarVisitaEmMemoria() {
         var tbody = document.getElementById('tabelaVisitaBody');
         if (!tbody) return;
-        var trs = tbody.querySelectorAll('tr');
-        trs.forEach((tr, i) => {
-          if (visitaListaAtiva[i]) {
-            var selects = tr.querySelectorAll('select');
-            var inputs = tr.querySelectorAll('input[type="text"]');
-            visitaListaAtiva[i].pg = selects[0].value;
-            visitaListaAtiva[i].nome = inputs[0].value;
-            visitaListaAtiva[i].subunidade = selects[1].value;
-            visitaListaAtiva[i].motivo = inputs[1].value;
-          }
+        tbody.querySelectorAll('tr').forEach(function(tr, i) {
+          var v = visitaListaAtiva[i]; if (!v) return;
+          v.pg = tr.querySelector('.v-pg').value;
+          v.nome = tr.querySelector('.v-nome').value;
+          v.subunidade = tr.querySelector('.v-sub').value;
         });
+      }
+
+      // Lista pronta para gravar: só com nome, em ordem de antiguidade
+      function obterVisitaLista() {
+        var status = document.querySelector('input[name="visitaMedicaStatus"]:checked').value;
+        if (status === "Não houve.") return [];
+        capturarVisitaEmMemoria();
+        return ordenarVisita(visitaListaAtiva.filter(function(v) { return String(v.nome || '').trim() !== ''; }).map(function(v) {
+          var o = { pg: v.pg, nome: String(v.nome).trim(), subunidade: v.subunidade, disp: v.disp || '', dias: parseInt(v.dias, 10) || '', inicio: v.inicio || '', obs: v.disp ? '' : String(v.obs || '').trim() };
+          return o;
+        }));
+      }
+
+      // Mensagem de erro (ou "") para os dados da visita médica
+      function erroVisita() {
+        var status = document.querySelector('input[name="visitaMedicaStatus"]:checked').value;
+        if (status === "Não houve.") return '';
+        capturarVisitaEmMemoria();
+        for (var i = 0; i < visitaListaAtiva.length; i++) {
+          var v = visitaListaAtiva[i];
+          if (String(v.nome || '').trim() === '') continue;
+          if (!v.disp && !v.dias && !v.inicio && String(v.obs || '').trim()) continue; // registro antigo mantido como observação
+          if (!v.disp) return 'Visita médica: escolha a dispensa de ' + v.nome + '.';
+          if (!(parseInt(v.dias, 10) > 0)) return 'Visita médica: informe os dias (número inteiro maior que zero) de ' + v.nome + '.';
+          if (!v.inicio) return 'Visita médica: informe a data de início de ' + v.nome + '.';
+        }
+        return '';
       }
 
       function toggleOcorrenciaDetalhes(exibe) {
@@ -5566,10 +5782,7 @@
       function obterTextoVisitaMedica() {
         var status = document.querySelector('input[name="visitaMedicaStatus"]:checked').value;
         if (status === "Não houve.") return "Não houve.";
-        capturarVisitaEmMemoria();
-        var validos = visitaListaAtiva.filter(v => v.nome.trim() !== "");
-        if (validos.length === 0) return "Não houve.";
-        return validos.map((v, idx) => `${idx + 1}. ${v.pg} ${v.nome} (${v.subunidade}) - Obs: ${v.motivo || 'Não informado'}`).join("\n");
+        return textoVisitaItens(obterVisitaLista());
       }
 
       function obterTextoOcorrencias() {
@@ -5625,6 +5838,7 @@
           materiaisManutencao: materiaisManutencaoAtuais,
           pernoite: pernoiteTexto,
           visitaMedica: visitaTexto,
+          visitaLista: obterVisitaLista(),
           ocorrencias: ocorrenciasTexto,
           areaExternaStatus: document.querySelector('input[name="areaExternaStatus"]:checked').value,
           areaExternaObs: document.getElementById('obsAreaExterna').value,
@@ -6043,6 +6257,7 @@
         .parte .pt-t th { background: #e6e6e6; font-weight: 700; font-size: 10px; padding: 3px 5px; border: 1px solid #8c8c8c; text-align: center; }
         .parte .pt-t td { border: 1px solid #8c8c8c; padding: 3px 5px; font-size: 10px; vertical-align: top; }
         .parte .pt-t td.c { text-align: center; }
+        .parte .pt-leg { font-size: 9px; line-height: 1.35; margin: 0 0 6px; }
         .parte .pt-t td.n { text-align: center; font-weight: 700; }
         .parte .pt-t td.m { vertical-align: middle; }
         .parte .pt-t td.c-falta { background: #fbd5d5; }
@@ -6288,7 +6503,7 @@
           ptP('4. Conservação das instalações:', d.limpezaConservacao || textoLivroCfg(d, 'vazio', 'Em condições.')) + (livroItemLigado('armarios', d) ? htmlArmariosDoc(d) : '') +
           (livroItemLigado('pernoite', d) ? ptP('5. Pernoite de militares:', d.pernoite || 'Não houve.') : ptP('5. Pernoite de militares:', NA)) +
           (d.temPunidos ? (livroItemLigado('punidos', d) ? ptLinhas('6. Punidos:', textoPunidos(d), 'Não há.') : ptP('6. Punidos:', NA)) : '') +
-          (livroItemLigado('visita', d) ? ptLinhas(nl(d, 6) + '. Visita médica:', d.visitaMedica, 'Não houve.') : ptP(nl(d, 6) + '. Visita médica:', NA)) +
+          (livroItemLigado('visita', d) ? htmlVisitaDoc(d, nl(d, 6) + '. Visita médica:') : ptP(nl(d, 6) + '. Visita médica:', NA)) +
           (livroItemLigado('area', d) ? ptP(nl(d, 7) + '. Manutenção da área externa:', area) : ptP(nl(d, 7) + '. Manutenção da área externa:', NA)) +
           ptP(nl(d, 8) + '. Ocorrências:', d.ocorrencias || 'Sem alteração.') +
           (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length ? ptP(nl(d, 8) + '.1. Cautelas de material:', '', 'pt-sub') + textoCautelasLivro(d.cautelas).map(function(l) { return '<p class="pt-l">' + escaparHtml(l) + '</p>'; }).join('') : '') +
@@ -6403,7 +6618,7 @@
         h += tlCartao(4, 'Conservação das instalações', g4);
         h += tlCartao(5, 'Pernoite de militares', livroItemLigado('pernoite', d) ? tlTexto(d.pernoite, 'Não houve.') : tlTexto('Não se aplica.'));
         if (d.temPunidos) h += tlCartao(6, 'Punidos', livroItemLigado('punidos', d) ? '<div id="' + (opc && opc.acoesPunido ? 'cardPunidosCorpo' : '') + '">' + tlPunidosCorpo(d, !!(opc && opc.acoesPunido)) + '</div>' : tlTexto('Não se aplica.'));
-        h += tlCartao(nl(d, 6), 'Visita médica', livroItemLigado('visita', d) ? tlTexto(d.visitaMedica, 'Não houve.') : tlTexto('Não se aplica.'));
+        h += tlCartao(nl(d, 6), 'Visita médica', livroItemLigado('visita', d) ? htmlVisitaTela(d) : tlTexto('Não se aplica.'));
         h += tlCartao(nl(d, 7), 'Manutenção da área externa', livroItemLigado('area', d) ? tlTexto((d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')) : tlTexto('Não se aplica.'));
         var g8 = tlTexto(d.ocorrencias, 'Sem alteração.');
         if (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length) g8 += '<div class="tl-rot">Cautelas de material</div>' + textoCautelasLivro(d.cautelas).map(function(l) { return tlTexto(l); }).join('');
@@ -8407,7 +8622,18 @@
           if (ls.length <= 1) { add(itPar(titulo, ls[0] || vazio)); return; }
           add(itPar(titulo, '')); ls.forEach(function(l) { add(itPar('', l)); });
         }
-        if (livroItemLigado('visita', d)) paragrafosLinhas(nl(d, 6) + '. Visita médica:', d.visitaMedica, 'Não houve.'); else add(itPar(nl(d, 6) + '. Visita médica:', 'Não se aplica.'));
+        if (livroItemLigado('visita', d)) {
+          var itV = visitaItensDe(d);
+          if (!itV.length) add(itPar(nl(d, 6) + '. Visita médica:', 'Não houve.'));
+          else {
+            add(itPar(nl(d, 6) + '. Visita médica:', ''));
+            add(itTabela([0.6, 1, 2.4, 1, 0.8, 0.7, 2.6], ['Nr', 'P/G', 'Nome', 'SU', 'Disp', 'Dias', 'Início/Término'], visitaLinhasTabela(itV).map(function(r) {
+              return r.map(function(c, k) { return (k === 0 || k === 4 || k === 5) ? { t: c, al: 'c' } : c; });
+            })));
+            var legV = visitaLegendaTexto(itV);
+            if (legV) add(itPar('', legV));
+          }
+        } else add(itPar(nl(d, 6) + '. Visita médica:', 'Não se aplica.'));
         add(itPar(nl(d, 7) + '. Manutenção da área externa:', livroItemLigado('area', d) ? (d.areaExternaStatus || 'Sem alteração.') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '') : 'Não se aplica.'));
         add(itPar(nl(d, 8) + '. Ocorrências:', d.ocorrencias || 'Sem alteração.'));
         if (livroItemLigado('cautelas', d) && d.cautelas && d.cautelas.length) {
@@ -8782,7 +9008,7 @@
           r.pernoite = pern === 'Não houve.' ? [] : pern.split('\n').map(function(l) { return parseLinhaRelacao(l, 'Motivo'); });
           var vis = d.visitaMedica || 'Não houve.';
           r.visitaStatus = vis === 'Não houve.' ? 'Não houve.' : 'Houve';
-          r.visita = vis === 'Não houve.' ? [] : vis.split('\n').map(function(l) { return parseLinhaRelacao(l, 'Obs'); });
+          r.visita = vis === 'Não houve.' ? [] : visitaItensDe(d).map(function(v) { return { pg: v.pg || 'Sd EV', nome: v.nome || '', subunidade: v.subunidade || subDefault(), disp: v.disp, dias: v.dias, inicio: v.inicio, obs: v.obs }; });
           r.areaStatus = d.areaExternaStatus || 'Sem alteração.'; r.areaObs = d.areaExternaObs || '';
           var oc = d.ocorrencias || 'Sem alteração.';
           r.ocorrenciasStatus = oc === 'Sem alteração.' ? 'Sem alteração.' : 'Relatar:'; r.ocorrencias = oc === 'Sem alteração.' ? '' : oc;
@@ -9091,7 +9317,7 @@
         document.getElementById('containerPunidosDetalhes').style.display = (r.punidosStatus === 'Há punidos:' || (!r.punidosStatus && punidosListaAtiva.length)) ? 'block' : 'none';
         renderizarTabelaPunidos();
 
-        visitaListaAtiva = r.visita || [];
+        visitaListaAtiva = (r.visita || []).map(visitaNormalizarForm);
         marcarRadio('visitaMedicaStatus', r.visitaStatus);
         toggleVisitaDetalhes(r.visitaStatus === 'Houve');
         renderizarTabelaVisita();
@@ -9268,7 +9494,7 @@
         h += blocoRevisao('cleaning_services', '03. Conservação das instalações', 3, txt(d.limpezaConservacao) + (d.armarios ? '<div><b>Armários:</b> ' + txt(textoArmarios(d.armarios)) + '</div>' : ''));
         h += blocoRevisao('bedtime', '04. Pernoite de militares', 4, txt(d.pernoite));
         if (!(((cfgSu(valorCampo('subunidade')).livro || {}).off || []).indexOf('punidos') !== -1)) h += blocoRevisao('gavel', '05. Punidos', 4, txt(textoPunidos({ punidos: obterPunidos() }) || 'Não há punidos.'));
-        h += blocoRevisao('medical_services', '06. Visita médica', 5, txt(d.visitaMedica));
+        h += blocoRevisao('medical_services', '06. Visita médica', 5, htmlVisitaTela(d));
         h += blocoRevisao('yard', '07. Área externa', 6, txt((d.areaExternaStatus || '') + (d.areaExternaObs ? ' ' + d.areaExternaObs : '')));
         h += blocoRevisao('report', '08. Ocorrências', 7, txt(d.ocorrencias) + (d.cautelas && d.cautelas.length ? '<div><b>Cautelas de material:</b> ' + textoCautelasLivro(d.cautelas).map(esc).join('<br>') + '</div>' : ''));
         h += blocoRevisao('swap_horiz', '09. Passagem de serviço', 8, '<div>Passagem para <b>' + esc(d.caboPassagem) + '</b></div>' + textoChecklistLivro(d.passagemChecklist).map(function(l) { return '<div>' + esc(l) + '</div>'; }).join(''));
@@ -12170,6 +12396,7 @@
 
       // Valida os campos de uma etapa; com mostrar=true exibe a mensagem nativa no primeiro inválido
       function validarEtapa(idx, mostrar) {
+        if (etapas[idx].querySelector('#containerVisitaDetalhes')) { var ev = erroVisita(); if (ev) { if (mostrar) alert(ev); return false; } }
         if (idx === 0 && !validarPar(mostrar)) return false;
         if (idx === 0 && !validarCbDia(mostrar)) return false;
         if (etapas[idx].querySelector('#blocoChecklist') && !validarChecklist(mostrar)) return false;
