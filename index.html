@@ -1769,6 +1769,10 @@
 .tl-vis .tl-t th:nth-child(2),.tl-vis .tl-t td:nth-child(2){text-align:left;width:38%}
 .tl-vis .tl-t th:nth-child(3),.tl-vis .tl-t td:nth-child(3),.tl-vis .tl-t th:nth-child(4),.tl-vis .tl-t td:nth-child(4){width:44px;padding-left:2px;padding-right:2px}
 </style>
+<style>
+.disp-btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.disp-lista{overflow-y:auto}
+</style>
 
   </head>
   <body>
@@ -2174,7 +2178,7 @@
                     <th style="width: 78px;">P/G</th>
                     <th>Nome do militar</th>
                     <th style="width: 92px;">Subunidade</th>
-                    <th style="width: 112px;">Dispensa</th>
+                    <th style="width: 124px;">Dispensa</th>
                     <th style="width: 62px;">Dias</th>
                     <th style="width: 128px;">Data de início</th>
                     <th style="width: 96px;">Término</th>
@@ -4851,12 +4855,12 @@
             '<td data-label="P/G"><select class="v-pg" onchange="visitaListaAtiva[' + idx + '].pg = this.value">' + optionsPg + '</select></td>' +
             '<td data-label="Nome do militar"><input type="text" class="v-nome" data-ac="1" placeholder="Nome do militar" value="' + escaparHtml(v.nome || '') + '" oninput="visitaListaAtiva[' + idx + '].nome = this.value"></td>' +
             '<td data-label="Subunidade"><select class="v-sub" onchange="visitaListaAtiva[' + idx + '].subunidade = this.value">' + optionsSub + '</select></td>' +
-            '<td data-label="Dispensa"><div class="disp-wrap"><div class="disp-cab"><button type="button" class="disp-btn" onclick="visitaAbrirDisp(' + idx + ')">' + (v.disp ? v.disp : 'Escolher') + ' ▾</button>' +
+            '<td data-label="Dispensa"><div class="disp-wrap"><div class="disp-cab"><button type="button" class="disp-btn" onclick="visitaAbrirDisp(' + idx + ')">' + (v.disp ? v.disp : 'Sigla') + ' ▾</button>' +
               '<button type="button" class="disp-i" aria-label="Legenda da sigla escolhida" onclick="visitaLegEscolhida(' + idx + ')">i</button></div>' +
               '<div class="disp-rl" id="dispSel' + idx + '" hidden>' + (v.disp ? escaparHtml(v.disp + ' — ' + LEGENDA_DISP[v.disp]) : 'Escolha uma sigla.') + '</div>' +
               '<div class="disp-lista" id="dispLista' + idx + '" hidden>' + linhasDisp + '</div></div>' +
               (v.obs && !v.disp ? '<input type="text" class="v-obs" maxlength="200" placeholder="Obs (registro antigo)" value="' + escaparHtml(v.obs) + '" oninput="visitaListaAtiva[' + idx + '].obs = this.value">' : '') + '</td>' +
-            '<td data-label="Dias"><input type="number" class="v-dias" min="1" step="1" inputmode="numeric" placeholder="Dias" value="' + escaparHtml(String(v.dias || '')) + '" oninput="visitaMudou(' + idx + ', \'dias\', this.value)"></td>' +
+            '<td data-label="Dias"><input type="number" class="v-dias" min="1" step="1" inputmode="numeric" placeholder="Nº" value="' + escaparHtml(String(v.dias || '')) + '" oninput="visitaMudou(' + idx + ', \'dias\', this.value)"></td>' +
             '<td data-label="Data de início"><input type="date" class="v-ini" value="' + escaparHtml(v.inicio || '') + '" oninput="visitaMudou(' + idx + ', \'inicio\', this.value)"></td>' +
             '<td data-label="Data de término"><div class="v-term" id="visTerm' + idx + '">' + (terminoVisita(v) ? isoParaSigla(terminoVisita(v)) : '—') + '</div></td>' +
             '<td><button type="button" class="btn-remover-militar" onclick="removerVisita(' + idx + ')" title="Remover"><span class="icon">close</span></button></td>';
@@ -4875,7 +4879,21 @@
         if (ev.target.closest && ev.target.closest('.disp-wrap')) return;
         document.querySelectorAll('.disp-lista, .disp-wrap > .disp-rl').forEach(function(el) { el.hidden = true; });
       });
-      function visitaAbrirDisp(idx) { var el = document.getElementById('dispLista' + idx); var sel = document.getElementById('dispSel' + idx); if (sel) sel.hidden = true; if (el) el.hidden = !el.hidden; }
+      function visitaAbrirDisp(idx) {
+        var el = document.getElementById('dispLista' + idx); var sel = document.getElementById('dispSel' + idx);
+        if (sel) sel.hidden = true;
+        if (!el) return;
+        el.hidden = !el.hidden;
+        if (el.hidden) return;
+        // abre para baixo se couber (a barra Voltar/Avançar fica por cima do rodapé); senão, abre para cima
+        el.style.top = ''; el.style.bottom = ''; el.style.maxHeight = '';
+        var cab = el.parentElement.getBoundingClientRect();
+        var bn = document.getElementById('btnAvancar') || document.getElementById('btnSalvar');
+        var navTopo = bn && bn.offsetParent !== null ? bn.getBoundingClientRect().top : window.innerHeight;
+        var abaixo = Math.min(window.innerHeight, navTopo) - cab.bottom - 14, acima = cab.top - 90;
+        if (abaixo < 220 && acima > abaixo) { el.style.top = 'auto'; el.style.bottom = '46px'; el.style.maxHeight = Math.max(140, Math.min(300, acima)) + 'px'; }
+        else el.style.maxHeight = Math.max(140, Math.min(300, abaixo)) + 'px';
+      }
       function visitaEscolherDisp(idx, sg) {
         capturarVisitaEmMemoria();
         if (visitaListaAtiva[idx]) visitaListaAtiva[idx].disp = sg;
